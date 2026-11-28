@@ -47,6 +47,8 @@ public class Image
     public int BlankRowsFromBottom;
     public int BlankRowsFromTop;
 
+    private int m_transparentPixelCount = -1;
+
     public Image(Dimension dimension, ImageType imageType, Vec2I offset = default, ResourceNamespace ns = ResourceNamespace.Global) :
         this(new uint[dimension.Area], dimension, imageType, offset, ns)
     {
@@ -376,13 +378,13 @@ public class Image
 
     public int TransparentPixelCount()
     {
-        int count = 0;
+        if (m_transparentPixelCount != -1)
+            return m_transparentPixelCount;
+
+        m_transparentPixelCount = 0;
         for (int i = 0; i < m_pixels.Length; i++)
-        {
-            if ((m_pixels[i] & 0xFF000000) == 0)
-                count++;
-        }
-        return count;
+            m_transparentPixelCount += (int)(((m_pixels[i] & 0xFF000000u) - 1) >> 31);
+        return m_transparentPixelCount;
     }
 
     public Color GetPixel(int x, int y)
@@ -443,16 +445,27 @@ public class Image
     {
         Precondition(!(image.Indices.Length > 0 && Indices.Length == 0), "Image type mismatch");
 
+        var palette = image.ImageType == ImageType.PaletteWithArgb;
         var width = Math.Min(image.Dimension.Width, Dimension.Width);
         var height = Math.Min(image.Dimension.Height, Dimension.Height);
-
-        for (int x = 0; x < width; x++)
+        int srcIndex;
+        int dstIndex;
+        m_transparentPixelCount = 0;
+        for (int y = 0; y < height; y++)
         {
-            for (int y = 0; y < height; y++)
+            srcIndex = y * image.Dimension.Width;
+            dstIndex = y * Dimension.Width;
+            for (int x = 0; x < width; x++)
             {
-                SetPixelUint(x, y, image.GetPixelUint(x, y));
-                if (image.ImageType == ImageType.PaletteWithArgb)
-                    SetIndex(x, y, image.GetIndex(x, y));
+                var pixel = image.m_pixels[srcIndex];
+                m_pixels[dstIndex] = pixel;
+                m_transparentPixelCount += (int)(((pixel & 0xFF000000u) - 1) >> 31);
+
+                if (palette)
+                    m_indices[dstIndex] = image.m_indices[srcIndex];
+
+                srcIndex++;
+                dstIndex++;
             }
         }
     }
