@@ -15,7 +15,7 @@ jobs:
         include:
           - os: ubuntu-22.04
             rid: linux-x64
-            prereqs: sudo apt -y install clang zlib1g libsndfile1-dev libmpg123-dev libglib2.0-dev libasound2-dev patchelf fuse file
+            prereqs: sudo apt update && sudo apt -y install clang zlib1g libsndfile1-dev libmpg123-dev libglib2.0-dev libasound2-dev patchelf fuse file
           - os: windows-2025-vs2026
             rid: win-x64
             prereqs: echo "Hi"
