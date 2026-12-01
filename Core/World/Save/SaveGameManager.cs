@@ -36,10 +36,24 @@ public class SaveGameManager
         public Image? Image = image;
     }
 
-    public const string QuickPrefix = "Quick:";
-    public const string AutoPrefix = "Auto:";
+    public const string LegacyQuickPrefix = "Quick:";
+    public const string LegacyAutoPrefix = "Auto:";
+    public static readonly int MaxLegacyPrefixLength = Math.Max(LegacyQuickPrefix.Length, LegacyAutoPrefix.Length);
+    public static readonly string[] LegacyPrefixes = [LegacyQuickPrefix, LegacyAutoPrefix];
+
+    public const string QuickPrefix = "Quick";
+    public const string AutoPrefix = "Auto";
     public static readonly int MaxPrefixLength = Math.Max(QuickPrefix.Length, AutoPrefix.Length);
-    public static readonly string[] Prefixes = [QuickPrefix, AutoPrefix];
+
+    public static string GetPrefix(SaveGameType type)
+    {
+        return type switch
+        {
+            SaveGameType.Auto => AutoPrefix,
+            SaveGameType.Quick => QuickPrefix,
+            _ => string.Empty,
+        };
+    }
 
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
     private static readonly SaveGameEvent ActiveSaveError = new(null!, null!, "file", false, null, "(Save in progress)");

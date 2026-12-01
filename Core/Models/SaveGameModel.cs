@@ -12,6 +12,7 @@ public class SaveGameModel
     public string WorldFile { get; set; } = string.Empty;
     public string ImageFile { get; set; } = string.Empty;
     public string AppVersion { get; set; } = string.Empty;
+    public int Version { get; set; }
 
     public SaveGameStats? SaveGameStats;
 }

@@ -185,6 +185,7 @@ public class SaveGame
             ImageFile = image == null ? "" : ImageFile,
             Files = worldModel.Files,
             AppVersion = AppVersion.Current.VersionString,
+            Version = 1,
 
             SaveGameStats = new SaveGameStats()
             {

@@ -291,19 +291,20 @@ public partial class MenuLayer
         var verifiedSave = saveRowComponent.VerificationResult == SaveVerificationResult.Success || isTypingTarget;
         var fontName = Constants.Fonts.Options;
         var textColor = verifiedSave ? Color.White : Color.Gray;
+        var legacyPrefix = saveRowComponent.SaveGameVersion < 1;
 
         if (saveRowComponent.TextColor != null)
         {
             textColor = saveRowComponent.TextColor.Value;
         }
-        else
+        else if (legacyPrefix && saveRowComponent.SaveGameType != SaveGameType.Default)
         {
-            foreach (var prefix in SaveGameManager.Prefixes)
+            foreach (var prefix in SaveGameManager.LegacyPrefixes)
             {
                 if (!saveRowComponent.Text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                tokenSpaceCount = SaveGameManager.MaxPrefixLength - prefix.Length;
+                tokenSpaceCount = SaveGameManager.MaxLegacyPrefixLength - prefix.Length;
                 tokenIndex = prefix.Length - 1;
             }
         }
@@ -351,12 +352,28 @@ public partial class MenuLayer
 
             var offsetX = textDimension.Width * tokenSpaceCount;
             textPos.X += offsetX + textTokenArea.Width;
-            var postText = hud.GetEllipsesTextSpan(saveText.AsSpan(tokenIndex + 1), fontName, fontSize, textRowWidth - offsetX - textTokenArea.Width);
-            hud.Text(postText, fontName, fontSize, textPos, color: textColor);
+
+            if (saveText.Length > tokenIndex + 1)
+            {
+                var postText = hud.GetEllipsesTextSpan(saveText.AsSpan(tokenIndex + 1), fontName, fontSize, textRowWidth - offsetX - textTokenArea.Width);
+                hud.Text(postText, fontName, fontSize, textPos, color: textColor);
+            }
         }
         else
         {
-            saveText = hud.GetEllipsesText(saveText, fontName, fontSize, textRowWidth);
+            var offsetX = 0;
+            var prefix = SaveGameManager.GetPrefix(saveRowComponent.SaveGameType);
+            if (!legacyPrefix && prefix.Length > 0)
+            {
+                hud.Text(prefix, fontName, fontSize, textPos, out var prefixArea,
+                    color: verifiedSave ? Color.Orange : textColor);
+
+                tokenSpaceCount = SaveGameManager.MaxPrefixLength - prefix.Length;
+                offsetX += prefixArea.Width + textDimension.Width + (tokenSpaceCount * textDimension.Width);
+            }
+
+            saveText = hud.GetEllipsesText(saveText, fontName, fontSize, textRowWidth - offsetX);
+            textPos.X += offsetX;
             hud.Text(saveText, fontName, fontSize, textPos, color: textColor);
         }
 
