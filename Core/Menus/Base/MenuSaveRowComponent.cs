@@ -23,4 +23,6 @@ public class MenuSaveRowComponent(
     public SaveGame? SaveGame { get; } = saveGame;
     public bool IsAutoOrQuickSave { get; } = isAutoOrQuickSave;
     public SaveVerificationResult VerificationResult { get; } = verificationResult;
+    public SaveGameType SaveGameType { get; } = saveGame?.Type ?? SaveGameType.Default;
+    public int SaveGameVersion { get; } = saveGame?.Model?.Version ?? 0;
 }
