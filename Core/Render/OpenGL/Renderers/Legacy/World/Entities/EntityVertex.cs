@@ -25,4 +25,7 @@ public struct EntityVertex
 
     [VertexAttribute(divisor: 1)]
     public float TextureInfo;
+
+    [VertexAttribute(divisor: 1)]
+    public float ArrayIndex;
 }

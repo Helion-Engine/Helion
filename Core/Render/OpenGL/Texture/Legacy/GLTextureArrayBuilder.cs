@@ -18,6 +18,11 @@ public record struct TextureBucket(Dimension Dimension, DynamicArray<Resources.T
 
 public static class GLTextureArrayBuilder
 {
+
+    const int BaseSize = 32;
+    const int BucketCount = 5;
+    static int MaxTextureSize = BaseSize * (int)Math.Pow(2, BucketCount - 1);
+
     public static void BuildLevel(TextureManager textureManager, LegacyGLTextureManager glTextureManager, IEnumerable<int> flatTextures, IEnumerable<int> wallTexturesRepeat, IEnumerable<int> wallTexturesClamp)
     {
         glTextureManager.DestroyTextureArrays(TextureContext.WorldArray);
@@ -74,9 +79,7 @@ public static class GLTextureArrayBuilder
             }
         }
 
-        const int BaseSize = 32;
-        const int BucketCount = 5;
-        var buckets = CreateTextureBuckets(spriteTextures, BaseSize, BucketCount);
+        var buckets = CreateTextureBuckets(spriteTextures);
         var textureArrayCount = 0;
         for (int i = 0; i < buckets.Length - 1; i++)
         {
@@ -201,7 +204,8 @@ public static class GLTextureArrayBuilder
     private static bool CanTextureArray(Resources.Texture texture)
     {
         // Exclude brightmaps for now. They probably could be made into arrays but like animations the complication may not be worth it.
-        return texture.Image != null && texture.BrightmapImage == null;
+        // Don't array textures that are too large. These rarely (almost never) occur and aren't worth the space so they can live on their own.
+        return texture.Image != null && texture.BrightmapImage == null && texture.Image.Dimension.Width < MaxTextureSize && texture.Image.Dimension.Height <= MaxTextureSize;
     }
 
     private static int SortTexturesByDimensions(Resources.Texture x, Resources.Texture y)
@@ -245,18 +249,13 @@ public static class GLTextureArrayBuilder
         return arrayTexture ? 1 : 0;
     }
 
-    private static TextureBucket[] CreateTextureBuckets(DynamicArray<Resources.Texture> textures, int baseSize, int bucketCount)
+    private static TextureBucket[] CreateTextureBuckets(DynamicArray<Resources.Texture> textures)
     {
-        if (baseSize <= 0)
-            throw new ArgumentException($"Invalid baseSize {baseSize}");
-        if (bucketCount <= 0)
-            throw new ArgumentException($"Invalid bucketCount {bucketCount}");
+        var buckets = new TextureBucket[BucketCount + 1];
 
-        var buckets = new TextureBucket[bucketCount + 1];
-
-        for (int i = 0; i < bucketCount; i++)
+        for (int i = 0; i < BucketCount; i++)
         {
-            var size = baseSize * (int)Math.Pow(2, i);
+            var size = BaseSize * (int)Math.Pow(2, i);
             buckets[i] = new TextureBucket(new Dimension(size, size), new(128));
         }
 
@@ -265,7 +264,7 @@ public static class GLTextureArrayBuilder
 
         foreach (var texture in textures)
         {
-            var index = CanTextureArray(texture) ? GetBucketIndex(texture.Image!.Dimension, baseSize, bucketCount) : overflowBucketIndex;
+            var index = CanTextureArray(texture) ? GetBucketIndex(texture.Image!.Dimension, BaseSize, BucketCount) : overflowBucketIndex;
             buckets[index].Textures.Add(texture);
         }
 

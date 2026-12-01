@@ -65,10 +65,9 @@ public static class VertexOptions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe float EntityPackTextureInfo(int arrayIndex, int paddedWidth, int paddedHeight)
+    public static unsafe float EntityPackTextureInfo(int paddedWidth, int paddedHeight)
     {
-        // 12, 10, and 10 bits
-        int packed = ((arrayIndex & 0xFFF) << 20) | ((paddedWidth & 0x3FF) << 10) | ((paddedHeight & 0x3FF));
+        int packed = ((paddedWidth & 0xFFFF) << 16) | (paddedHeight & 0xFFFF);
         return *(float*)&packed;
     }
 }

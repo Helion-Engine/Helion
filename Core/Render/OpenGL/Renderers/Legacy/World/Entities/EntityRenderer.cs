@@ -298,7 +298,8 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
         vertex.SurfaceOptions = VertexOptions.EntityPackSurface(alpha, fuzz, flipU, colorMapIndex, lightLevel);
         vertex.RenderOptions = VertexOptions.EntityPackRender(
             Renderer.GetLightBufferIndex(sector, WorldStatic.Sector3D && sector.Sectors3D.Length > 0 ? LightBufferType.Wall : LightBufferType.Floor), renderIndex);
-        vertex.TextureInfo = VertexOptions.EntityPackTextureInfo(texture.ArrayIndex, texture.Width, texture.Height);
+        vertex.TextureInfo = VertexOptions.EntityPackTextureInfo(texture.Width, texture.Height);
+        vertex.ArrayIndex = texture.ArrayIndex;
 
         if (entity.Definition.Flags.SpawnCeiling() && m_vanillaRender)
         {
