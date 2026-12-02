@@ -18,6 +18,7 @@
 - Fix HUD autoscale calculation not accounting for window resizes and tweak auto-sizing calculation.
 - Fix allow item dropoff compatibility not functioning by default.
 - Fix brightmap images being used in hud and endcast in place of original image.
+- Update skies to render on lines that have no opening height and facing floor is greater or equal to better match original sky rendering behavior.
 
 ## Misc:
 - General blockmap traversal improvements.
