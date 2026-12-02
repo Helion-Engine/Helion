@@ -1344,7 +1344,15 @@ public partial class GeometryRenderer : IDisposable
         SectorPlane bottom = otherSector.Ceiling;
 
         if (renderSkySide && (!isSky || renderSkySideOnly))
+        {
             RenderSkySide(facingSide, facingSector, otherSector, texture, isFrontSide, out skyVertices2);
+        }
+        else if (UpperOrSkySideIsVisible(TextureManager, facingSide, facingSector, otherSector, out var skyHack) && skyHack &&
+            RenderBlock.IsSkyBlocked(facingSide.Line) && facingSector.Floor.Z >= otherSector.Floor.Z)
+        {
+            RenderSkySide(facingSide, otherSector, otherSector, texture, isFrontSide, out skyVertices2);
+        }
+
         if (renderSkySideOnly)
             return;
 
@@ -1352,6 +1360,7 @@ public partial class GeometryRenderer : IDisposable
 
         if (isSky)
         {
+            // TODO this may be incorrect when RenderBlock.IsBlocked returns false because it has an upper texture.
             if (!renderSkySide || skyVertices2 != null || (TextureManager.IsSkyTexture(otherSide.Sector.Ceiling.TextureHandle) && !RenderBlock.IsBlocked(facingSide, facingSector, otherSector)))
             {
                 vertices = null;
