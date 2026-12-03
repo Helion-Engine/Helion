@@ -19,6 +19,7 @@
 - Fix allow item dropoff compatibility not functioning by default.
 - Fix brightmap images being used in hud and endcast in place of original image.
 - Update skies to render on lines that have no opening height and facing floor is greater or equal to better match original sky rendering behavior.
+- Fix A_LineEffect not resetting with single activation specials. Fixes Eye Juice final boss not exiting level.
 
 ## Misc:
 - General blockmap traversal improvements.
