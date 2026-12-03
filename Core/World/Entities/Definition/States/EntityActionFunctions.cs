@@ -2941,7 +2941,8 @@ public static class EntityActionFunctions
         DummyLine.Flags = flags;
 
         EntityActivateSpecial args = new(ActivationContext.CrossLine, entity, DummyLine, true);
-        WorldStatic.World.SpecialManager.TryAddActivatedLineSpecial(args);
+        if (WorldStatic.World.SpecialManager.TryAddActivatedLineSpecial(args) && !DummyLine.Flags.Repeat)
+            DummyLine.SetActivated(false);
     }
 
     public static bool CreateLineEffectSpecial(EntityFrame frame, LineSpecial lineSpecial,
