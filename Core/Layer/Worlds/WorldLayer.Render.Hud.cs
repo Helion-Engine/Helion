@@ -66,6 +66,7 @@ public partial class WorldLayer
     private int m_renderTextCount;
     private int m_renderTextPad;
     private int m_renderFontHeight;
+    private double m_renderTimeThreshold;
 
     private readonly List<WorldMessage> m_messages = [];
 
@@ -184,6 +185,7 @@ public partial class WorldLayer
         m_renderTextCount = 0;
         m_renderTextPad = 0;
         m_renderFontHeight = hud.MeasureText(" ", Constants.Fonts.Options, m_infoFontSize).Height;
+        m_renderTimeThreshold = m_config.Developer.Profiler.TimeMarkThreshold.Value;
         var showAll = m_config.Developer.Profiler.ShowAll;
         DrawRenderStats(hud, showAll);
         DrawProfileTimes(hud, showAll);
@@ -211,8 +213,8 @@ public partial class WorldLayer
         if (showAll || m_config.Developer.Profiler.World.Value)
         {
             var world = hud.Profiler.World;
-            DrawDebugLine(hud, $"Player:           {world.TickPlayer.LastFrameMilliseconds:N2}");
-            DrawDebugLine(hud, $"Entity:           {world.TickEntity.LastFrameMilliseconds:N2}");
+            DrawDebugLine(hud, $"Player:            {world.TickPlayer.DisplayedMilliseconds:N2}", GetTimeColor(world.TickPlayer.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Entity:            {world.TickEntity.DisplayedMilliseconds:N2}", GetTimeColor(world.TickEntity.DisplayedMilliseconds));
             m_renderTextPad++;
             drawTotal = true;
         }
@@ -220,25 +222,34 @@ public partial class WorldLayer
         if (showAll || m_config.Developer.Profiler.Render.Value)
         {
             var render = hud.Profiler.Render;
-            DrawDebugLine(hud, $"World:            {render.World.LastFrameMilliseconds:N2}");
-            DrawDebugLine(hud, $"World Flood Fill: {render.WorldFloodFill.LastFrameMilliseconds:N2}");
-            DrawDebugLine(hud, $"World Geometry:   {render.WorldGeometry.LastFrameMilliseconds:N2}");
-            DrawDebugLine(hud, $"World Traversal:  {render.WorldTraversal.LastFrameMilliseconds:N2}");
-            DrawDebugLine(hud, $"Swap Buffers:     {render.SwapBuffers.LastFrameMilliseconds:N2}");
+            DrawDebugLine(hud, $"Misc Layers:       {hud.Profiler.Render.MiscLayers.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Render.MiscLayers.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World:             {render.World.DisplayedMilliseconds:N2}", GetTimeColor(render.World.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World Flood Fill:  {render.WorldFloodFill.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldFloodFill.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World Geometry:    {render.WorldGeometry.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldGeometry.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World Transparent: {render.WorldTransparent.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTransparent.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World Traversal:   {render.WorldTraversal.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTraversal.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Swap Buffers:      {render.SwapBuffers.DisplayedMilliseconds:N2}", GetTimeColor(render.SwapBuffers.DisplayedMilliseconds));
             m_renderTextPad++;
             drawTotal = true;
         }
 
         if (showAll || m_config.Developer.Profiler.Misc.Value)
         {
-            DrawDebugLine(hud, $"Input:            {hud.Profiler.Input.LastFrameMilliseconds:N2}");
-            DrawDebugLine(hud, $"Logic:            {hud.Profiler.Logic.LastFrameMilliseconds:N2}");
+            DrawDebugLine(hud, $"Input:             {hud.Profiler.Input.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Input.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Logic:             {hud.Profiler.Logic.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Logic.DisplayedMilliseconds));
             m_renderTextPad++;
             drawTotal = true;
         }
 
         if (drawTotal)
-            DrawDebugLine(hud, $"Total:            {hud.Profiler.Global.LastFrameMilliseconds:N2}");
+            DrawDebugLine(hud, $"Total:             {hud.Profiler.Global.DisplayedMilliseconds:N2}");
+    }
+
+    private Color GetTimeColor(double milliseconds)
+    {
+        if (milliseconds > m_renderTimeThreshold)
+            return Color.Red;
+        return Color.White;
     }
 
     private void DrawBspStats(IHudRenderContext hud)

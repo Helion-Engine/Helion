@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
@@ -5,15 +6,21 @@ namespace Helion.Util.Profiling;
 
 public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
 {
+    private static readonly Stopwatch StaticStopwatch = Stopwatch.StartNew();
+    public static long ElapsedTicks => StaticStopwatch.ElapsedTicks;
+    public static readonly TimeSpan UpdateFrequency = TimeSpan.FromMilliseconds(100);
     private static readonly double TicksToMs = 1000.0 / Stopwatch.Frequency;
 
     private readonly Stopwatch m_stopwatch = new();
     private long m_totalTicks;
+    private long m_lastElasped;
 
     public double FrameMilliseconds => m_stopwatch.ElapsedTicks * TicksToMs;
     public double TotalMilliseconds => m_totalTicks * TicksToMs;
 
     public double LastFrameMilliseconds { get; private set; }
+    // Only updates per UpdateFrequency
+    public double DisplayedMilliseconds { get; private set; }
 
     public override List<ProfilerPath> Profilers { get; } = [];
 
@@ -26,6 +33,13 @@ public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
     {
         m_stopwatch.Stop();
         LastFrameMilliseconds = FrameMilliseconds;
+
+        if (StaticStopwatch.ElapsedTicks - m_lastElasped >= UpdateFrequency.Ticks)
+        {
+            DisplayedMilliseconds = FrameMilliseconds;
+            m_lastElasped = StaticStopwatch.ElapsedTicks;
+        }
+
         m_totalTicks += m_stopwatch.ElapsedTicks;
     }
 

@@ -629,8 +629,8 @@ public partial class Renderer : IProfileRenderCounts, IDisposable
         if (!virtualFrameBufferDraw)
             DrawVirtualFramebufferToMain();
 
-        LastDrawCounts = RenderProfiler.DrawCounts;
-        LastVertexCounts = RenderProfiler.VertexCounts;
+        LastDrawCounts = RenderProfiler.DisplayDrawCounts;
+        LastVertexCounts = RenderProfiler.DisplayVertexCounts;
     }
 
     private void DrawHudImagesAction()

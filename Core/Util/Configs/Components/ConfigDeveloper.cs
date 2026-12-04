@@ -1,5 +1,6 @@
 using Helion.Util.Configs.Impl;
 using Helion.Util.Configs.Values;
+using static Helion.Util.Configs.Values.ConfigFilters;
 
 namespace Helion.Util.Configs.Components;
 
@@ -25,6 +26,9 @@ public class ConfigDeveloperProfiler : ConfigElement<ConfigDeveloperProfiler>
 
     [ConfigInfo("Shows values times from miscellaneous profilers.")]
     public readonly ConfigValue<bool> Misc = new(false);
+
+    [ConfigInfo("The threshold for marking time values in red.")]
+    public readonly ConfigValue<double> TimeMarkThreshold = new(2, Greater(0.0));
 }
 
 public class ConfigDeveloperRender : ConfigElement<ConfigDeveloperRender>
