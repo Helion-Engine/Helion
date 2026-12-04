@@ -29,12 +29,12 @@ public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
         m_stopwatch.Start();
     }
 
-    public void Stop()
+    public void Stop(bool recordDisplay = true)
     {
         m_stopwatch.Stop();
         LastFrameMilliseconds = FrameMilliseconds;
 
-        if (StaticStopwatch.ElapsedTicks - m_lastElasped >= UpdateFrequency.Ticks)
+        if (recordDisplay && StaticStopwatch.ElapsedTicks - m_lastElasped >= UpdateFrequency.Ticks)
         {
             DisplayedMilliseconds = FrameMilliseconds;
             m_lastElasped = StaticStopwatch.ElapsedTicks;
