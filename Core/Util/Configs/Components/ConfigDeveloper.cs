@@ -3,7 +3,31 @@ using Helion.Util.Configs.Values;
 
 namespace Helion.Util.Configs.Components;
 
-public class ConfigDeveloperRender: ConfigElement<ConfigDeveloperRender>
+public class ConfigDeveloperProfiler : ConfigElement<ConfigDeveloperProfiler>
+{
+    [ConfigInfo("Shows values for adaptive render mode.")]
+    public readonly ConfigValue<bool> AdaptiveMode = new(false);
+
+    [ConfigInfo("Shows all values for profilers and render counts.")]
+    public readonly ConfigValue<bool> ShowAll = new(false);
+
+    [ConfigInfo("Shows values for draw counts.")]
+    public readonly ConfigValue<bool> DrawCounts = new(false);
+
+    [ConfigInfo("Shows values for vertex counts.")]
+    public readonly ConfigValue<bool> VertexCounts = new(false);
+
+    [ConfigInfo("Shows values times from the world profiler.")]
+    public readonly ConfigValue<bool> World = new(false);
+
+    [ConfigInfo("Shows values times from the render profiler.")]
+    public readonly ConfigValue<bool> Render = new(false);
+
+    [ConfigInfo("Shows values times from miscellaneous profilers.")]
+    public readonly ConfigValue<bool> Misc = new(false);
+}
+
+public class ConfigDeveloperRender : ConfigElement<ConfigDeveloperRender>
 {
     [ConfigInfo("Draw rendering debug information.", save: false)]
     public readonly ConfigValue<bool> Debug = new(false);
@@ -13,14 +37,12 @@ public class ConfigDeveloperRender: ConfigElement<ConfigDeveloperRender>
 
     [ConfigInfo("Locks rendering to current state.", save: false)]
     public readonly ConfigValue<bool> Lock = new(false);
-
-    [ConfigInfo("Shows values for adaptive render mode.")]
-    public readonly ConfigValue<bool> DebugAdaptiveMode = new(false);
 }
 
 public class ConfigDeveloper: ConfigElement<ConfigDeveloper>
 {
     public readonly ConfigDeveloperRender Render = new();
+    public readonly ConfigDeveloperProfiler Profiler = new();
 
     [ConfigInfo("Mark flooded areas on the automap.", save: true)]
     public readonly ConfigValue<bool> MarkFlood = new(false);

@@ -90,7 +90,7 @@ public class Window : GameWindow, IWindow
         m_profiler = profiler;
 
         CursorState = config.Mouse.Focus ? CursorState.Grabbed : CursorState.Hidden;
-        Renderer = new(this, config, archiveCollection, tracker, profiler.Render);
+        Renderer = new(this, config, archiveCollection, tracker, profiler);
 
         KeyDown += Window_KeyDown;
         KeyUp += Window_KeyUp;
@@ -120,7 +120,7 @@ public class Window : GameWindow, IWindow
     public void RecreateRenderer(IWorld? world)
     {
         Renderer.Dispose();
-        Renderer = new(this, m_config, m_archiveCollection, m_fpsTracker, m_profiler.Render);
+        Renderer = new(this, m_config, m_archiveCollection, m_fpsTracker, m_profiler);
 
         if (world != null)
         {

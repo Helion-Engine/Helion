@@ -11,6 +11,8 @@ using Helion.Resources;
 using Helion.Resources.Archives.Collection;
 using Helion.Resources.Definitions.Zdoom;
 using Helion.Util;
+using Helion.Util.Profiling;
+using Helion.Util.Profiling.Timers;
 using System;
 
 namespace Helion.Render.Common.Renderers;
@@ -32,6 +34,9 @@ public interface IHudRenderContext : IDisposable
     /// </summary>
     IRendererTextureManager Textures { get; }
     ArchiveCollection ArchiveCollection { get; }
+    ref DrawCounts GetRenderDrawCounts();
+    ref DrawCounts GetRenderVertexCounts();
+    Profiler Profiler { get; }
 
     int Width => Dimension.Width;
     int Height => Dimension.Height;
