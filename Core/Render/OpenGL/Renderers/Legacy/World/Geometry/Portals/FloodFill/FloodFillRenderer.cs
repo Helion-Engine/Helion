@@ -346,9 +346,15 @@ public class FloodFillRenderer(WorldRenderPrograms renderPrograms, LegacyGLTextu
             info.Pipeline.DrawArrays();
 
             if (m_renderMode == FloodFillRenderMode.Dynamic)
+            {
                 m_renderProfiler.DrawCounts.FloodFillDynamic++;
+                m_renderProfiler.VertexCounts.FloodFillDynamic += info.Pipeline.Vbo.Count;
+            }
             else
+            {
                 m_renderProfiler.DrawCounts.FloodFillStatic++;
+                m_renderProfiler.VertexCounts.FloodFillStatic += info.Pipeline.Vbo.Count;
+            }
         }
     }
 

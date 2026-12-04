@@ -25,7 +25,7 @@ public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMe
     private readonly RenderData<TVertex> m_healthBarData;
     private bool m_disposed;
 
-    public RenderDataManager(IRenderProgramHandle program, GLLegacyTexture healthBarTexture, RenderDataPool<TVertex> renderDataPoolArray, RenderDataPool<TVertex> renderDataPoolOverflow, Action? onDraw = null)
+    public RenderDataManager(IRenderProgramHandle program, GLLegacyTexture healthBarTexture, RenderDataPool<TVertex> renderDataPoolArray, RenderDataPool<TVertex> renderDataPoolOverflow, Action<int>? onDraw = null)
     {
         Assert.Precondition(RenderStyleLookup.Length == (int)RenderStyle.Count, "Render style lookup size mismatch");
 
@@ -39,7 +39,7 @@ public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMe
         m_healthBarData = new(program, 8192, healthBarTexture);
     }
 
-    private static RenderDataCollection<TVertex>[] CreateRenderDataStyleArray(RenderDataCollectionMode mode, RenderDataPool<TVertex> renderDataPool, Action? onDraw)
+    private static RenderDataCollection<TVertex>[] CreateRenderDataStyleArray(RenderDataCollectionMode mode, RenderDataPool<TVertex> renderDataPool, Action<int>? onDraw)
     {
         var renderDataStylesArray = new RenderDataCollection<TVertex>[(int)RenderDataStyle.Count];
         for (int i = 0; i < renderDataStylesArray.Length; i++)

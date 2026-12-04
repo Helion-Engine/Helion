@@ -186,6 +186,7 @@ public class LegacyHudRenderer : HudRenderer
             m_pipeline.DrawArrays();
             data.Texture.Unbind();
             m_renderProfiler.DrawCounts.HudElements++;
+            m_renderProfiler.VertexCounts.HudElements += data.Vertices.Length;
         }
 
         m_pipeline.Unbind();

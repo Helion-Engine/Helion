@@ -54,6 +54,7 @@ public partial class Renderer : IDisposable
     public readonly GLSurface Default;
     public readonly RenderProfiler RenderProfiler;
     public DrawCounts LastDrawCounts;
+    public DrawCounts LastVertexCounts;
     private GLFramebuffer m_mainFramebuffer;
     private GLFramebuffer? m_virtualFramebuffer;
     private GLFramebuffer m_worldFramebuffer;
@@ -628,6 +629,7 @@ public partial class Renderer : IDisposable
             DrawVirtualFramebufferToMain();
 
         LastDrawCounts = RenderProfiler.DrawCounts;
+        LastVertexCounts = RenderProfiler.VertexCounts;
     }
 
     private void DrawHudImagesAction()

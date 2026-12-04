@@ -12,12 +12,12 @@ public sealed class RenderWorldDataManager : StyleRendererBase, IDisposable
 {
     private readonly RenderWorldDataPool m_pool;
     private readonly GeometryTypeLookup<RenderWorldDataList> m_lookup;
-    private readonly Action? m_onDraw;
+    private readonly Action<int>? m_onDraw;
     private RenderWorldData? m_coverWalls;
 
     public bool BufferCoverWalls = true;
 
-    public RenderWorldDataManager(IRenderProgramHandle program, Action? onDraw)
+    public RenderWorldDataManager(IRenderProgramHandle program, Action<int>? onDraw)
     {
         m_pool = new(program, 1024);
         m_onDraw = onDraw;

@@ -5,13 +5,13 @@ using System.Collections.Generic;
 
 namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
 
-public class RenderWorldDataList(RenderWorldDataPool pool, Action? onDraw)
+public class RenderWorldDataList(RenderWorldDataPool pool, Action<int>? onDraw)
 {
     public List<RenderWorldData> RenderData = [];
     private RenderWorldData?[] m_allRenderData = new RenderWorldData?[1024];
     private readonly DynamicArray<RenderWorldData> m_dataToRender = new(1024);
     private readonly RenderWorldDataPool m_pool = pool;
-    private readonly Action? m_onDraw = onDraw;
+    private readonly Action<int>? m_onDraw = onDraw;
     private int m_renderCount;
 
     public void Reset()
@@ -61,8 +61,9 @@ public class RenderWorldDataList(RenderWorldDataPool pool, Action? onDraw)
     {
         for (int i = 0; i < m_dataToRender.Length; i++)
         {
-            if (m_dataToRender[i].Draw())
-                m_onDraw?.Invoke();
+            var data = m_dataToRender[i];
+            if (data.Draw())
+                m_onDraw?.Invoke(data.Pipeline.Vbo.Count);
         }
     }
 
