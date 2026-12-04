@@ -13,10 +13,10 @@ public class ConfigDeveloperProfiler : ConfigElement<ConfigDeveloperProfiler>
     public readonly ConfigValue<bool> ShowAll = new(false);
 
     [ConfigInfo("Shows values for draw counts.")]
-    public readonly ConfigValue<bool> DrawCounts = new(false);
+    public readonly ConfigValue<bool> Draw = new(false);
 
     [ConfigInfo("Shows values for vertex counts.")]
-    public readonly ConfigValue<bool> VertexCounts = new(false);
+    public readonly ConfigValue<bool> Vertex = new(false);
 
     [ConfigInfo("Shows values times from the world profiler.")]
     public readonly ConfigValue<bool> World = new(false);

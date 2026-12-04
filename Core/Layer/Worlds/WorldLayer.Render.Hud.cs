@@ -194,13 +194,13 @@ public partial class WorldLayer
 
     private void DrawRenderStats(IHudRenderContext hud, bool showAll)
     {
-        if (showAll || m_config.Developer.Profiler.DrawCounts)
+        if (showAll || m_config.Developer.Profiler.Draw)
         {
             ref var counts = ref hud.GetRenderDrawCounts();
             RenderDrawCountLines(hud, counts, "Draw Count");
         }
         
-        if (showAll || m_config.Developer.Profiler.VertexCounts)
+        if (showAll || m_config.Developer.Profiler.Vertex)
         {
             ref var counts = ref hud.GetRenderVertexCounts();
             RenderDrawCountLines(hud, counts, "Vertex Count");
