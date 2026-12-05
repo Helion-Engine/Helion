@@ -36,7 +36,7 @@ public class RenderProfiler : ProfileComponent<RenderProfiler>
     public DrawCounts DisplayDrawCounts;
     public DrawCounts DisplayVertexCounts;
 
-    private long m_lastUpdate;
+    private double m_lastUpdate;
 
     public override List<ProfilerPath> Profilers { get; } = [];
 
@@ -69,11 +69,11 @@ public class RenderProfiler : ProfileComponent<RenderProfiler>
         WorldFloodFill.Reset();
         Automap.Reset();
 
-        if (ProfilerStopwatch.ElapsedTicks - m_lastUpdate >= ProfilerStopwatch.UpdateFrequency.Ticks)
+        if (ProfilerStopwatch.ElapsedMilliseconds - m_lastUpdate >= ProfilerStopwatch.UpdateFrequency.Milliseconds)
         {
             DisplayDrawCounts = DrawCounts;
             DisplayVertexCounts = VertexCounts;
-            m_lastUpdate = ProfilerStopwatch.ElapsedTicks;
+            m_lastUpdate = ProfilerStopwatch.ElapsedMilliseconds;
         }
 
         DrawCounts = default;
