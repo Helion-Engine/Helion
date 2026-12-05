@@ -67,6 +67,8 @@ public partial class WorldLayer
     private int m_renderTextPad;
     private int m_renderFontHeight;
     private double m_renderTimeThreshold;
+    private string m_hudMessageFont;
+    private string m_hudInfoFont;
 
     private readonly List<WorldMessage> m_messages = [];
 
@@ -102,6 +104,8 @@ public partial class WorldLayer
         m_mapHeaderFontSize = Math.Max((int)(m_scale * MapFontSize), 20);
         m_padding = (int)(4 * m_scale);
         m_viewport = hud.Dimension;
+        m_hudMessageFont = m_config.Hud.MessageFont.Value == HudFont.Doom ? SmallHudFont : Constants.Fonts.Options;
+        m_hudInfoFont = m_config.Hud.InfoFont.Value == HudFont.Doom ? FixedNumberFont : Constants.Fonts.Options;
 
         StatusBarLayoutDef? activeSbarLayout = GetActiveStatusBarLayout();
 
@@ -354,7 +358,7 @@ public partial class WorldLayer
         pos.Y -= offsetY;
 
         string text = World.MapInfo.GetDisplayNameWithPrefix(World.ArchiveCollection.Language);
-        hud.Text(text, SmallHudFont, m_mapHeaderFontSize, pos, both: Align.BottomLeft);
+        hud.Text(text, m_hudMessageFont, m_mapHeaderFontSize, pos, both: Align.BottomLeft);
     }
 
     private void DrawPause(IHudRenderContext hud)
@@ -393,8 +397,8 @@ public partial class WorldLayer
                     renderStat.String.Clear();
                     (int current, int max) = renderStat.GetValues(World);
                     renderStat.String = AppendStatString(renderStat.String, current, max);
-                    renderStat.RenderLabel = SetRenderableString(renderStat.Label, renderStat.RenderLabel, FixedNumberFont, m_infoFontSize, useDoomScale: false);
-                    renderStat.RenderValue = SetRenderableString(renderStat.String.AsSpan(), renderStat.RenderValue, FixedNumberFont, m_infoFontSize,
+                    renderStat.RenderLabel = SetRenderableString(renderStat.Label, renderStat.RenderLabel, m_hudInfoFont, m_infoFontSize, useDoomScale: false);
+                    renderStat.RenderValue = SetRenderableString(renderStat.String.AsSpan(), renderStat.RenderValue, m_hudInfoFont, m_infoFontSize,
                         GetStatColor(current, max), useDoomScale: false);
                 }
             }
@@ -440,7 +444,7 @@ public partial class WorldLayer
                 m_timeString.Append(':');
                 m_timeString.Append(ts.Seconds, 2);
 
-                SetRenderableString(m_timeString.AsSpan(), m_renderTimeString, FixedNumberFont, m_infoFontSize, useDoomScale: false);
+                SetRenderableString(m_timeString.AsSpan(), m_renderTimeString, m_hudInfoFont, m_infoFontSize, useDoomScale: false);
             }
 
             hud.Text(m_renderTimeString, labelPos, both: Align.TopRight, alpha: m_hudAlpha);
@@ -534,7 +538,7 @@ public partial class WorldLayer
         str.Append("FPS: ");
         str.Append($"{Math.Min((int)Math.Round(fps), 9999),4:####}");
 
-        SetRenderableString(str.AsSpan(), renderableString, FixedNumberFont, m_infoFontSize, useDoomScale: false);
+        SetRenderableString(str.AsSpan(), renderableString, m_hudInfoFont, m_infoFontSize, useDoomScale: false);
         hud.Text(renderableString, (-m_padding - m_hudPaddingX, y), both: Align.TopRight, alpha: m_hudAlpha);
 
         y += renderableString.DrawArea.Height + FpsMessageSpacing;
@@ -939,7 +943,7 @@ public partial class WorldLayer
                 lastMessageTime = timeSinceMessage;
             }
 
-            int fontSize = (int)(1.25 * hud.GetFontMaxHeight(SmallHudFont));
+            int fontSize = (int)(1.25 * hud.GetFontMaxHeight(m_hudMessageFont));
             int slideOffsetY = m_messages.Count <= 1 ? 0 : CalculateSlide(hud, lastMessageTime);
             var scale = GetDoomScale(hud, out _);
             var width = m_config.Hud.Width.Value * 320.0 * scale.X / m_scale;
@@ -961,11 +965,11 @@ public partial class WorldLayer
                     renderMessageLength = StringBuffer.StringLength(m_renderMessageBufferString);
                 }
 
-                hud.LineWrap(renderMessageString, SmallHudFont, fontSize, (int)width, m_lineWrapStrings, out int _, length: renderMessageLength);
+                hud.LineWrap(renderMessageString, m_hudMessageFont, fontSize, (int)width, m_lineWrapStrings, out int _, length: renderMessageLength);
 
                 foreach (var line in m_lineWrapStrings)
                 {
-                    hud.Text(line.Source.AsSpan(line.Start, line.Length), SmallHudFont, fontSize, (LeftOffset + m_hudPaddingX, offsetY + slideOffsetY),
+                    hud.Text(line.Source.AsSpan(line.Start, line.Length), m_hudMessageFont, fontSize, (LeftOffset + m_hudPaddingX, offsetY + slideOffsetY),
                         out Dimension drawArea, window: Align.TopLeft, scale: m_scale, alpha: msg.Alpha * m_hudAlpha);
                     offsetY += drawArea.Height + MessageSpacing;
                 }               
@@ -1017,11 +1021,11 @@ public partial class WorldLayer
         
         int yPos = m_viewport.Height / 3;
 
-        hud.LineWrap(centerMsg.Message, SmallHudFont, m_infoFontSize, m_viewport.Width, m_lineWrapStrings, out _);
+        hud.LineWrap(centerMsg.Message, m_hudMessageFont, m_infoFontSize, m_viewport.Width, m_lineWrapStrings, out _);
 
         foreach (var line in m_lineWrapStrings)
         {
-            hud.Text(line.Source.AsSpan(line.Start, line.Length), SmallHudFont, m_infoFontSize, (0, yPos),
+            hud.Text(line.Source.AsSpan(line.Start, line.Length), m_hudMessageFont, m_infoFontSize, (0, yPos),
                 out Dimension drawArea, both: Align.TopMiddle, alpha: alpha * m_hudAlpha);
             yPos += drawArea.Height + MessageSpacing;
         }
@@ -1041,7 +1045,7 @@ public partial class WorldLayer
         if (timeSinceMessage < SlideNanoRange)
             return 0;
 
-        var dim = hud.MeasureText("I", SmallHudFont, 8);
+        var dim = hud.MeasureText("I", m_hudMessageFont, 8);
         double frac = 1.0 - (double)(Constants.MaxMessageVisibleTimeNanos - timeSinceMessage) / MessageTransitionSpan;
         return (int)(-(dim.Height + MessageSpacing) * frac * m_config.Hud.GetHudScaled(1));
     }

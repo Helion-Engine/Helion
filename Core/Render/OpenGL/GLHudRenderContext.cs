@@ -252,10 +252,13 @@ public class GLHudRenderContext : IHudRenderContext
         m_commands.DrawText(renderableString, pos.X, pos.Y, alpha, m_context.DrawPalette);
     }
 
-    public int GetFontMaxHeight(string font)
+    public int GetFontMaxHeight(string font, int defaultSize = 8)
     {
-        Font? fontObj = m_archiveCollection.GetFont(font);
-        return fontObj?.MaxHeight / fontObj?.UpscalingFactor ?? 0;
+        var fontObj = m_archiveCollection.GetFont(font);
+        if (fontObj == null || fontObj.IsTrueTypeFont)
+            return defaultSize;
+
+        return fontObj.MaxHeight / Math.Max(1, fontObj.UpscalingFactor);
     }
 
     public Dimension MeasureText(ReadOnlySpan<char> text, string font, int fontSize, int maxWidth = int.MaxValue,
