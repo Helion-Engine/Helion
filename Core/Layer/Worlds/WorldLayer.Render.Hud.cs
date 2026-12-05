@@ -243,6 +243,7 @@ public partial class WorldLayer
             DrawDebugLine(hud, $"World Transparent: {render.WorldTransparent.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTransparent.DisplayedMilliseconds));
             DrawDebugLine(hud, $"World Traversal:   {render.WorldTraversal.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTraversal.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Swap Buffers:      {render.SwapBuffers.DisplayedMilliseconds:N2}", GetTimeColor(render.SwapBuffers.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Render Total:      {render.Total.DisplayedMilliseconds:N2}", GetTimeColor(render.Total.DisplayedMilliseconds));
             m_renderTextPad++;
             drawTotal = true;
         }
