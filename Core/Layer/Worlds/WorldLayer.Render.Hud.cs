@@ -225,7 +225,7 @@ public partial class WorldLayer
 
         if (showAll || m_config.Profiler.Misc.Value)
         {
-            DrawDebugLine(hud, $"Automap:           {hud.Profiler.Automap.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Automap.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Automap Data:      {hud.Profiler.Automap.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Automap.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Input:             {hud.Profiler.Input.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Input.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Logic:             {hud.Profiler.Logic.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Logic.DisplayedMilliseconds));
             m_renderTextPad++;

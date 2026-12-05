@@ -40,7 +40,7 @@ namespace Helion.Render;
 
 public record struct FieldOfViewInfo(float Width, float Height, float FovY);
 
-public partial class Renderer : IProfileRenderCounts, IDisposable
+public partial class Renderer : IProfilerRenderCounts, IDisposable
 {
     public const float ZNearMin = 0.2f;
     public const float ZNearMax = 7.9f;

@@ -13,7 +13,7 @@ public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
 
     private readonly Stopwatch m_stopwatch = new();
     private long m_totalTicks;
-    private double m_lastElasped;
+    private double m_lastElapsed;
 
     public double FrameMilliseconds => m_stopwatch.ElapsedTicks * TicksToMs;
     public double TotalMilliseconds => m_totalTicks * TicksToMs;
@@ -34,10 +34,10 @@ public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
         m_stopwatch.Stop();
         LastFrameMilliseconds = FrameMilliseconds;
 
-        if (recordDisplay && ElapsedMilliseconds - m_lastElasped >= UpdateFrequency.Milliseconds)
+        if (recordDisplay && ElapsedMilliseconds - m_lastElapsed >= UpdateFrequency.Milliseconds)
         {
             DisplayedMilliseconds = FrameMilliseconds;
-            m_lastElasped = ElapsedMilliseconds;
+            m_lastElapsed = ElapsedMilliseconds;
         }
 
         m_totalTicks += m_stopwatch.ElapsedTicks;
@@ -52,6 +52,8 @@ public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
     {
         Reset();
         Stop();
+        DisplayedMilliseconds = 0;
+        LastFrameMilliseconds = 0;
     }
 
     public override string ToString() => $"Frame = {FrameMilliseconds:0.######} ms, LastFrame = {LastFrameMilliseconds:0.######} Total = {TotalMilliseconds:0.####} ms";

@@ -28,7 +28,7 @@ public class GLHudRenderContext : IHudRenderContext
     private readonly RenderCommands m_commands;
     private readonly Stack<ResolutionInfo> m_resolutionInfos = new();
     private readonly ArchiveCollection m_archiveCollection;
-    private readonly IProfileRenderCounts m_profileRenderCounts;
+    private readonly IProfilerRenderCounts m_profileRenderCounts;
     public IRendererTextureManager Textures { get; }
     public ref DrawCounts GetRenderDrawCounts() => ref m_profileRenderCounts.GetDrawCounts();
     public ref DrawCounts GetRenderVertexCounts() => ref m_profileRenderCounts.GetVertexCounts();
@@ -49,7 +49,7 @@ public class GLHudRenderContext : IHudRenderContext
     public Dimension WindowDimension => m_context?.Dimension ?? (800, 600);
 
     public GLHudRenderContext(ArchiveCollection archiveCollection, RenderCommands commands,
-        IRendererTextureManager textureManager, IProfileRenderCounts profileRenderCounts, Profiler profiler)
+        IRendererTextureManager textureManager, IProfilerRenderCounts profileRenderCounts, Profiler profiler)
     {
         m_archiveCollection = archiveCollection;
         m_commands = commands;

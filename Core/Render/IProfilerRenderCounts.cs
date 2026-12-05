@@ -2,7 +2,7 @@
 
 namespace Helion.Render;
 
-public interface IProfileRenderCounts
+public interface IProfilerRenderCounts
 {
     public ref DrawCounts GetDrawCounts();
     public ref DrawCounts GetVertexCounts();
