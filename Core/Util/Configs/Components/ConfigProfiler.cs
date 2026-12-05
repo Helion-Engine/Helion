@@ -1,4 +1,5 @@
 ﻿using Helion.Util.Configs.Impl;
+using Helion.Util.Configs.Options;
 using Helion.Util.Configs.Values;
 using static Helion.Util.Configs.Values.ConfigFilters;
 
@@ -6,11 +7,16 @@ namespace Helion.Util.Configs.Components;
 
 public class ConfigDeveloperProfiler : ConfigElement<ConfigDeveloperProfiler>
 {
-    [ConfigInfo("Shows values for adaptive render mode.")]
-    public readonly ConfigValue<bool> AdaptiveMode = new(false);
+    [ConfigInfo("", save: false, legacy: true)]
+    [OptionMenu(OptionSectionType.Misc, "", disabled: true, spacer: true)]
+    public readonly ConfigValueHeader ProfilerHeader = new("Profiler");
 
     [ConfigInfo("Shows all values for profilers and render counts.")]
+    [OptionMenu(OptionSectionType.Misc, "Show")]
     public readonly ConfigValue<bool> All = new(false);
+
+    [ConfigInfo("Shows values for adaptive render mode.")]
+    public readonly ConfigValue<bool> AdaptiveMode = new(false);
 
     [ConfigInfo("Shows values for draw counts.")]
     public readonly ConfigValue<bool> Draw = new(false);
