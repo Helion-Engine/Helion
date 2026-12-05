@@ -72,8 +72,8 @@ public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMe
 
     public void RenderHealthBars()
     {
-        m_onDraw?.Invoke(m_healthBarData.Pipeline.Vbo.Count);
-        m_healthBarData.Draw();
+        if (m_healthBarData.Draw())
+            m_onDraw?.Invoke(m_healthBarData.Pipeline.Vbo.Count);
     }
 
     public RenderData<TVertex> GetByRenderStyle(RenderStyle style, GLLegacyTexture texture, GLLegacyTexture? brightmapTexture = null)
