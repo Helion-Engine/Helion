@@ -17,6 +17,7 @@ public interface IConfig
     ConfigConsole Console { get; }
     ConfigController Controller { get; }
     ConfigDeveloper Developer { get; }
+    ConfigDeveloperProfiler Profiler { get; }
     ConfigFiles Files { get; }
     ConfigGame Game { get; }
     ConfigHud Hud { get; }

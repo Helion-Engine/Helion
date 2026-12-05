@@ -138,7 +138,7 @@ public partial class WorldLayer
 
             DrawBottomHud(hud, automapVisible, activeSbarLayout);
 
-            DrawDeveloperStats(hud);
+            DrawProfilerStats(hud);
 
             DrawHudEffects(hud);
             hud.DrawPalette(false);
@@ -184,27 +184,27 @@ public partial class WorldLayer
         }
     }
 
-    private void DrawDeveloperStats(IHudRenderContext hud)
+    private void DrawProfilerStats(IHudRenderContext hud)
     {
         m_renderTextCount = 0;
         m_renderTextPad = 0;
         m_renderFontHeight = hud.MeasureText(" ", Constants.Fonts.Hud, m_infoFontSize).Height;
-        m_renderTimeThreshold = m_config.Developer.Profiler.TimeMarkThreshold.Value;
-        var showAll = m_config.Developer.Profiler.ShowAll;
-        DrawRenderStats(hud, showAll);
+        m_renderTimeThreshold = m_config.Profiler.TimeMarkThreshold.Value;
+        var showAll = m_config.Profiler.All;
+        DrawRenderProfilerStats(hud, showAll);
         DrawProfileTimes(hud, showAll);
         DrawBspStats(hud);
     }
 
-    private void DrawRenderStats(IHudRenderContext hud, bool showAll)
+    private void DrawRenderProfilerStats(IHudRenderContext hud, bool showAll)
     {
-        if (showAll || m_config.Developer.Profiler.Draw)
+        if (showAll || m_config.Profiler.Draw)
         {
             ref var counts = ref hud.GetRenderDrawCounts();
             RenderDrawCountLines(hud, counts, "Draw Count");
         }
         
-        if (showAll || m_config.Developer.Profiler.Vertex)
+        if (showAll || m_config.Profiler.Vertex)
         {
             ref var counts = ref hud.GetRenderVertexCounts();
             RenderDrawCountLines(hud, counts, "Vertex Count");
@@ -214,7 +214,7 @@ public partial class WorldLayer
     private void DrawProfileTimes(IHudRenderContext hud, bool showAll)
     {
         var drawTotal = false;
-        if (showAll || m_config.Developer.Profiler.World.Value)
+        if (showAll || m_config.Profiler.World.Value)
         {
             var world = hud.Profiler.World;
             DrawDebugLine(hud, $"Player:            {world.TickPlayer.DisplayedMilliseconds:N2}", GetTimeColor(world.TickPlayer.DisplayedMilliseconds));
@@ -223,7 +223,16 @@ public partial class WorldLayer
             drawTotal = true;
         }
 
-        if (showAll || m_config.Developer.Profiler.Render.Value)
+        if (showAll || m_config.Profiler.Misc.Value)
+        {
+            DrawDebugLine(hud, $"Automap:           {hud.Profiler.Automap.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Automap.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Input:             {hud.Profiler.Input.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Input.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Logic:             {hud.Profiler.Logic.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Logic.DisplayedMilliseconds));
+            m_renderTextPad++;
+            drawTotal = true;
+        }
+
+        if (showAll || m_config.Profiler.Render.Value)
         {
             var render = hud.Profiler.Render;
             DrawDebugLine(hud, $"Automap:           {render.Automap.DisplayedMilliseconds:N2}", GetTimeColor(render.Automap.DisplayedMilliseconds));
@@ -234,16 +243,6 @@ public partial class WorldLayer
             DrawDebugLine(hud, $"World Transparent: {render.WorldTransparent.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTransparent.DisplayedMilliseconds));
             DrawDebugLine(hud, $"World Traversal:   {render.WorldTraversal.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTraversal.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Swap Buffers:      {render.SwapBuffers.DisplayedMilliseconds:N2}", GetTimeColor(render.SwapBuffers.DisplayedMilliseconds));
-            m_renderTextPad++;
-            drawTotal = true;
-        }
-
-        if (showAll || m_config.Developer.Profiler.Misc.Value)
-        {
-            DrawDebugLine(hud, $"Automap:           {hud.Profiler.Automap.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Automap.DisplayedMilliseconds));
-            DrawDebugLine(hud, $"Input:             {hud.Profiler.Input.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Input.DisplayedMilliseconds));
-            DrawDebugLine(hud, $"Logic:             {hud.Profiler.Logic.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Logic.DisplayedMilliseconds));
-            //
             m_renderTextPad++;
             drawTotal = true;
         }
@@ -261,7 +260,7 @@ public partial class WorldLayer
 
     private void DrawBspStats(IHudRenderContext hud)
     {
-        if (!m_config.Developer.Profiler.AdaptiveMode.Value)
+        if (!m_config.Profiler.AdaptiveMode.Value)
             return;
 
         var bspHeuristics = World.GetBspHeuristics();

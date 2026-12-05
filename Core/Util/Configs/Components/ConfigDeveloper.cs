@@ -4,33 +4,6 @@ using static Helion.Util.Configs.Values.ConfigFilters;
 
 namespace Helion.Util.Configs.Components;
 
-public class ConfigDeveloperProfiler : ConfigElement<ConfigDeveloperProfiler>
-{
-    [ConfigInfo("Shows values for adaptive render mode.")]
-    public readonly ConfigValue<bool> AdaptiveMode = new(false);
-
-    [ConfigInfo("Shows all values for profilers and render counts.")]
-    public readonly ConfigValue<bool> ShowAll = new(false);
-
-    [ConfigInfo("Shows values for draw counts.")]
-    public readonly ConfigValue<bool> Draw = new(false);
-
-    [ConfigInfo("Shows values for vertex counts.")]
-    public readonly ConfigValue<bool> Vertex = new(false);
-
-    [ConfigInfo("Shows values times from the world profiler.")]
-    public readonly ConfigValue<bool> World = new(false);
-
-    [ConfigInfo("Shows values times from the render profiler.")]
-    public readonly ConfigValue<bool> Render = new(false);
-
-    [ConfigInfo("Shows values times from miscellaneous profilers.")]
-    public readonly ConfigValue<bool> Misc = new(false);
-
-    [ConfigInfo("The threshold for marking time values in red.")]
-    public readonly ConfigValue<double> TimeMarkThreshold = new(2, Greater(0.0));
-}
-
 public class ConfigDeveloperRender : ConfigElement<ConfigDeveloperRender>
 {
     [ConfigInfo("Draw rendering debug information.", save: false)]
@@ -43,10 +16,9 @@ public class ConfigDeveloperRender : ConfigElement<ConfigDeveloperRender>
     public readonly ConfigValue<bool> Lock = new(false);
 }
 
-public class ConfigDeveloper: ConfigElement<ConfigDeveloper>
+public class ConfigDeveloper : ConfigElement<ConfigDeveloper>
 {
     public readonly ConfigDeveloperRender Render = new();
-    public readonly ConfigDeveloperProfiler Profiler = new();
 
     [ConfigInfo("Mark flooded areas on the automap.", save: true)]
     public readonly ConfigValue<bool> MarkFlood = new(false);
