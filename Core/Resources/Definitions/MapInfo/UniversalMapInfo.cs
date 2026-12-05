@@ -206,10 +206,11 @@ public partial class MapInfoDefinition
         {
             if (!m_newClusterDefs.TryGetValue(mapDef.MapName, out var existingCluster))
             {
-                if (IsChangingCluster(mapDef) && MapInfo.TryGetCluster(mapDef.Cluster, out existingCluster))
+                if (IsChangingCluster(mapDef, out var nextCluster) && MapInfo.TryGetCluster(mapDef.Cluster, out existingCluster))
                 {
                     existingCluster = existingCluster.Clone(MapInfo.GetNewClusterNumber());
                     m_newClusterDefs[mapDef.MapName] = existingCluster;
+                    nextCluster?.EnterText.Clear();
                 }
             }
 
@@ -239,15 +240,16 @@ public partial class MapInfoDefinition
         }
     }
 
-    private bool IsChangingCluster(MapInfoDef mapDef)
+    private bool IsChangingCluster(MapInfoDef mapDef, out ClusterDef? nextCluster)
     {
+        nextCluster = null;
         var nextMapResult = MapInfo.GetNextMap(mapDef);
         var nextMapInfo = nextMapResult.MapInfo;
         if (nextMapInfo == null)
             return false;
 
         var cluster = MapInfo.GetCluster(mapDef.Cluster);
-        var nextCluster = MapInfo.GetCluster(nextMapInfo.Cluster);
+        nextCluster = MapInfo.GetCluster(nextMapInfo.Cluster);
         return cluster != null && nextCluster != null && cluster != nextCluster;
     }
 
