@@ -24,6 +24,7 @@
 - Fix brightmap images being used in hud and endcast in place of original image.
 - Update skies to render on lines that have no opening height and facing floor is greater or equal to better match original sky rendering behavior.
 - Fix A_LineEffect not resetting with single activation specials. Fixes Eye Juice final boss not exiting level.
+- Fix UMAPINFO intertext clear not clearing enter text of next cluster.
 
 ## Misc:
 - General blockmap traversal improvements.
