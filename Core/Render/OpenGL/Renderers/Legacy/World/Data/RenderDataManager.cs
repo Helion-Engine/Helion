@@ -23,6 +23,7 @@ public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMe
 
     private readonly RenderDataCollection<TVertex>[][] m_renderData;
     private readonly RenderData<TVertex> m_healthBarData;
+    private readonly Action<int>? m_onDraw;
     private bool m_disposed;
 
     public RenderDataManager(IRenderProgramHandle program, GLLegacyTexture healthBarTexture, RenderDataPool<TVertex> renderDataPoolArray, RenderDataPool<TVertex> renderDataPoolOverflow, Action<int>? onDraw = null)
@@ -37,6 +38,7 @@ public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMe
         m_renderData[1] = CreateRenderDataStyleArray(RenderDataCollectionMode.Pinned, renderDataPoolArray, onDraw);
 
         m_healthBarData = new(program, 8192, healthBarTexture);
+        m_onDraw = onDraw;
     }
 
     private static RenderDataCollection<TVertex>[] CreateRenderDataStyleArray(RenderDataCollectionMode mode, RenderDataPool<TVertex> renderDataPool, Action<int>? onDraw)
@@ -68,8 +70,11 @@ public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMe
 
     public RenderData<TVertex> GetHealthBarData() => m_healthBarData;
 
-    public void RenderHealthBars() =>
+    public void RenderHealthBars()
+    {
+        m_onDraw?.Invoke(m_healthBarData.Pipeline.Vbo.Count);
         m_healthBarData.Draw();
+    }
 
     public RenderData<TVertex> GetByRenderStyle(RenderStyle style, GLLegacyTexture texture, GLLegacyTexture? brightmapTexture = null)
     {
