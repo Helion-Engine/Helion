@@ -67,8 +67,8 @@ public partial class WorldLayer
     private int m_renderTextPad;
     private int m_renderFontHeight;
     private double m_renderTimeThreshold;
-    private string m_hudMessageFont;
-    private string m_hudInfoFont;
+    private string m_hudMessageFont = SmallHudFont;
+    private string m_hudInfoFont = FixedNumberFont;
 
     private readonly List<WorldMessage> m_messages = [];
 
@@ -104,8 +104,8 @@ public partial class WorldLayer
         m_mapHeaderFontSize = Math.Max((int)(m_scale * MapFontSize), 20);
         m_padding = (int)(4 * m_scale);
         m_viewport = hud.Dimension;
-        m_hudMessageFont = m_config.Hud.MessageFont.Value == HudFont.Doom ? SmallHudFont : Constants.Fonts.Options;
-        m_hudInfoFont = m_config.Hud.InfoFont.Value == HudFont.Doom ? FixedNumberFont : Constants.Fonts.Options;
+        m_hudMessageFont = m_config.Hud.MessageFont.Value == HudFont.Doom ? SmallHudFont : Constants.Fonts.Hud;
+        m_hudInfoFont = m_config.Hud.InfoFont.Value == HudFont.Doom ? FixedNumberFont : Constants.Fonts.Hud;
 
         StatusBarLayoutDef? activeSbarLayout = GetActiveStatusBarLayout();
 
@@ -188,7 +188,7 @@ public partial class WorldLayer
     {
         m_renderTextCount = 0;
         m_renderTextPad = 0;
-        m_renderFontHeight = hud.MeasureText(" ", Constants.Fonts.Options, m_infoFontSize).Height;
+        m_renderFontHeight = hud.MeasureText(" ", Constants.Fonts.Hud, m_infoFontSize).Height;
         m_renderTimeThreshold = m_config.Developer.Profiler.TimeMarkThreshold.Value;
         var showAll = m_config.Developer.Profiler.ShowAll;
         DrawRenderStats(hud, showAll);
@@ -226,7 +226,8 @@ public partial class WorldLayer
         if (showAll || m_config.Developer.Profiler.Render.Value)
         {
             var render = hud.Profiler.Render;
-            DrawDebugLine(hud, $"Misc Layers:       {hud.Profiler.Render.MiscLayers.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Render.MiscLayers.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Automap:           {render.Automap.DisplayedMilliseconds:N2}", GetTimeColor(render.Automap.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Misc Layers:       {render.MiscLayers.DisplayedMilliseconds:N2}", GetTimeColor(render.MiscLayers.DisplayedMilliseconds));
             DrawDebugLine(hud, $"World:             {render.World.DisplayedMilliseconds:N2}", GetTimeColor(render.World.DisplayedMilliseconds));
             DrawDebugLine(hud, $"World Flood Fill:  {render.WorldFloodFill.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldFloodFill.DisplayedMilliseconds));
             DrawDebugLine(hud, $"World Geometry:    {render.WorldGeometry.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldGeometry.DisplayedMilliseconds));
@@ -239,8 +240,10 @@ public partial class WorldLayer
 
         if (showAll || m_config.Developer.Profiler.Misc.Value)
         {
+            DrawDebugLine(hud, $"Automap:           {hud.Profiler.Automap.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Automap.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Input:             {hud.Profiler.Input.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Input.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Logic:             {hud.Profiler.Logic.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Logic.DisplayedMilliseconds));
+            //
             m_renderTextPad++;
             drawTotal = true;
         }
@@ -289,9 +292,8 @@ public partial class WorldLayer
 
     private void DrawDebugLine(IHudRenderContext hud, string text, Color color)
     {
-        var font = Constants.Fonts.Options;
         var pad = new Vec2I(m_padding, -m_renderFontHeight * m_renderTextCount - m_padding * (m_renderTextPad + 1));
-        hud.Text(text, font, m_infoFontSize, pad, out _, TextAlign.Center, both: Align.BottomLeft, color: color, alpha: m_hudAlpha);
+        hud.Text(text, Constants.Fonts.Hud, m_infoFontSize, pad, out _, TextAlign.Center, both: Align.BottomLeft, color: color, alpha: m_hudAlpha);
         m_renderTextCount++;
     }
 

@@ -864,6 +864,8 @@ public class GameLayerManager : IGameLayerManager
     {
         if (!worldLayer.DrawAutomap)
         {
+            // Clear the automap profiler data when not drawing the automap to avoid stale data
+            m_profiler.Automap.Clear();
             worldLayer.RenderHud(m_ctx, RenderHudOptions.Hud | RenderHudOptions.Crosshair | RenderHudOptions.Weapon);
             return;
         }

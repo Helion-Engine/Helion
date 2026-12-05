@@ -107,7 +107,7 @@ public partial class Renderer : IProfileRenderCounts, IDisposable
         Textures = new LegacyGLTextureManager(config, archiveCollection);
         m_worldRenderer = new LegacyWorldRenderer(config, archiveCollection, Textures, m_renderPrograms.WorldRenderPrograms, RenderProfiler);
         m_hudRenderer = new LegacyHudRenderer(config, Textures, m_renderPrograms.HudProgram, RenderProfiler);
-        m_automapRenderer = new LegacyAutomapRenderer(archiveCollection);
+        m_automapRenderer = new LegacyAutomapRenderer(archiveCollection, profiler.Automap);
         m_transitionRenderer = new TransitionRenderer(window);
         Default = new(window, this, profiler);
         m_useVirtualBuffer = ShouldUseVirtualBuffer();

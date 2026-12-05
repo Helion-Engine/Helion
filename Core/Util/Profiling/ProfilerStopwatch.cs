@@ -48,5 +48,11 @@ public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
         m_stopwatch.Reset();
     }
 
+    public void Clear()
+    {
+        Reset();
+        Stop();
+    }
+
     public override string ToString() => $"Frame = {FrameMilliseconds:0.######} ms, LastFrame = {LastFrameMilliseconds:0.######} Total = {TotalMilliseconds:0.####} ms";
 }
