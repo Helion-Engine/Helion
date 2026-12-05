@@ -107,6 +107,7 @@ public class LegacyHudRenderer : HudRenderer
             for (int j = 0; j < sentence.Glyphs.Length; j++)
             {
                 ref var glyph = ref sentence.Glyphs.Data[j];
+
                 float left = drawAreaLeft + (glyph.Location.Min.X * drawAreaWidth) + sentence.Offset.X;
                 float top = drawAreaTop + (glyph.Location.Min.Y * drawAreaHeight) + sentence.Offset.Y;
                 float right = drawAreaLeft + (glyph.Location.Max.X * drawAreaWidth) + sentence.Offset.X;
@@ -186,6 +187,7 @@ public class LegacyHudRenderer : HudRenderer
             m_pipeline.DrawArrays();
             data.Texture.Unbind();
             m_renderProfiler.DrawCounts.HudElements++;
+            m_renderProfiler.VertexCounts.HudElements += data.Vertices.Length;
         }
 
         m_pipeline.Unbind();

@@ -79,9 +79,10 @@ public partial class LegacyWorldRenderer : WorldRenderer
         m_vanillaRender = config.Render.VanillaRender;
     }
 
-    private void OnDynamicDraw()
+    private void OnDynamicDraw(int vertexCount)
     {
         m_renderProfiler.DrawCounts.GeometryDynamic++;
+        m_renderProfiler.VertexCounts.GeometryDynamic += vertexCount;
     }
 
     ~LegacyWorldRenderer()

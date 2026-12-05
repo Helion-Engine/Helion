@@ -11,6 +11,8 @@ using Helion.Resources;
 using Helion.Resources.Archives.Collection;
 using Helion.Resources.Definitions.Zdoom;
 using Helion.Util;
+using Helion.Util.Profiling;
+using Helion.Util.Profiling.Timers;
 using System;
 
 namespace Helion.Render.Common.Renderers;
@@ -32,6 +34,9 @@ public interface IHudRenderContext : IDisposable
     /// </summary>
     IRendererTextureManager Textures { get; }
     ArchiveCollection ArchiveCollection { get; }
+    ref DrawCounts GetRenderDrawCounts();
+    ref DrawCounts GetRenderVertexCounts();
+    Profiler Profiler { get; }
 
     int Width => Dimension.Width;
     int Height => Dimension.Height;
@@ -117,7 +122,7 @@ public interface IHudRenderContext : IDisposable
         Align window = Align.TopLeft, Align anchor = Align.TopLeft, Align? both = null, int maxWidth = int.MaxValue,
         int maxHeight = int.MaxValue, Color? color = null, float scale = 1.0f, float alpha = 1.0f);
 
-    int GetFontMaxHeight(string font);
+    int GetFontMaxHeight(string font, int defaultFontSize = 8);
 
     Dimension MeasureText(string text, string font, int fontSize, int maxWidth = int.MaxValue,
         int maxHeight = int.MaxValue, float scale = 1.0f)

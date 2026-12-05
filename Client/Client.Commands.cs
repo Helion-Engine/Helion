@@ -18,6 +18,7 @@ using Helion.Util.Consoles.Commands;
 using Helion.Util.Extensions;
 using Helion.Util.Loggers;
 using Helion.Util.Parser;
+using Helion.Util.Profiling.Timers;
 using Helion.Util.RandomGenerators;
 using Helion.World;
 using Helion.World.Cheats;
@@ -660,16 +661,26 @@ public partial class Client
     [ConsoleCommand("drawcounts", "Logs the draw counts of the renderer.")]
     private void DrawCounts(ConsoleCommandEventArgs args)
     {
-        ref var counts = ref m_window.Renderer.LastDrawCounts;
-        HelionLog.Info($"GeometryStatic:   {counts.GeometryStatic}");
-        HelionLog.Info($"GeometryDynamic:  {counts.GeometryDynamic}");
-        HelionLog.Info($"FloodFillStatic:  {counts.FloodFillStatic}");
-        HelionLog.Info($"FloodFillDynamic: {counts.FloodFillDynamic}");
-        HelionLog.Info($"Skies:            {counts.Skies}");
-        HelionLog.Info($"Sprites:          {counts.Sprites}");
-        HelionLog.Info($"HudElements:      {counts.HudElements}");
-        HelionLog.Info($"Level Total:      {counts.LevelTotal()}");
-        HelionLog.Info($"Total:            {counts.Total()}");
+        LogDrawCounts(ref m_window.Renderer.LastDrawCounts);
+    }
+
+    [ConsoleCommand("vertexcounts", "Logs the vertex counts of the renderer.")]
+    private void VertexCounts(ConsoleCommandEventArgs args)
+    {
+        LogDrawCounts(ref m_window.Renderer.LastVertexCounts);
+    }
+
+    private static void LogDrawCounts(ref DrawCounts counts)
+    {
+        HelionLog.Info($"GeometryStatic:   {counts.GeometryStatic:N0}");
+        HelionLog.Info($"GeometryDynamic:  {counts.GeometryDynamic:N0}");
+        HelionLog.Info($"FloodFillStatic:  {counts.FloodFillStatic:N0}");
+        HelionLog.Info($"FloodFillDynamic: {counts.FloodFillDynamic:N0}");
+        HelionLog.Info($"Skies:            {counts.Skies:N0}");
+        HelionLog.Info($"Sprites:          {counts.Sprites:N0}");
+        HelionLog.Info($"HudElements:      {counts.HudElements:N0}");
+        HelionLog.Info($"Level Total:      {counts.LevelTotal():N0}");
+        HelionLog.Info($"Total:            {counts.Total():N0}");
     }
 
     private void DoUseCommand(ConsoleCommandEventArgs args)

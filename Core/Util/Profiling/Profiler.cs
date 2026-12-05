@@ -17,6 +17,7 @@ public sealed class Profiler : ProfileComponent<Profiler>
     public readonly GCProfiler GarbageCollection = new();
     public readonly ProfilerStopwatch Global = new();
     public readonly ProfilerStopwatch Input = new();
+    public readonly ProfilerStopwatch Automap = new();
     public readonly ProfilerStopwatch Logic = new();
     public readonly RenderProfiler Render = new();
     public readonly WorldProfiler World = new();
@@ -59,6 +60,7 @@ public sealed class Profiler : ProfileComponent<Profiler>
         Global.Reset();
         Input.Reset();
         Logic.Reset();
+        Automap.Reset();
         Render.ResetAll();
         World.ResetAll();
     }

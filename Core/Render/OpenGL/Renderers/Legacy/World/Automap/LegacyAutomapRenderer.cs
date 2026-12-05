@@ -15,6 +15,7 @@ using Helion.Resources.Archives.Collection;
 using Helion.Util;
 using Helion.Util.Configs;
 using Helion.Util.Container;
+using Helion.Util.Profiling;
 using Helion.World;
 using Helion.World.Cheats;
 using Helion.World.Entities;
@@ -41,6 +42,7 @@ public class LegacyAutomapRenderer : IDisposable
     private readonly AutomapColorPoints m_highlightColorPoints = new();
     private readonly List<Color> m_transferColors = [];
     private readonly DynamicArray<Entity> m_mapMarkers = [];
+    private readonly ProfilerStopwatch m_profiler;
 
     private float m_offsetX;
     private float m_offsetY;
@@ -93,9 +95,10 @@ public class LegacyAutomapRenderer : IDisposable
         m_keyImageColor = automap.ImageKeyColor;
     }
 
-    public LegacyAutomapRenderer(ArchiveCollection archiveCollection)
+    public LegacyAutomapRenderer(ArchiveCollection archiveCollection, ProfilerStopwatch profiler)
     {
         m_archiveCollection = archiveCollection;
+        m_profiler = profiler;
         m_shader = new();
         m_pipeline = new(new RenderProgramHandle<AutomapShader>(m_shader), new StreamVertexBuffer<AutomapVertex>("Automap"), "Automap");
     }
@@ -107,6 +110,7 @@ public class LegacyAutomapRenderer : IDisposable
 
     public void Render(IWorld world, RenderInfo renderInfo)
     {
+        m_profiler.Start();
         m_flashTime = WorldStatic.World.GameTicker / (int)(Constants.TicksPerSecond / 3) % 2 == 0;
         SetColors();
 
@@ -139,6 +143,7 @@ public class LegacyAutomapRenderer : IDisposable
 
         GL.LineWidth(1.25f);
         RenderElements(world, renderInfo, m_highlightVboRanges, m_flashTime ? 0.25f : 0);
+        m_profiler.Stop();
     }
 
     private void RenderElements(IWorld world, RenderInfo renderInfo, List<ColorRange> vboRanges, float changeColorAmount = 0)

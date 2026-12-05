@@ -9,6 +9,12 @@ using static Helion.Util.Configs.Values.ConfigFilters;
 
 namespace Helion.Util.Configs.Components;
 
+public enum HudFont
+{
+    Doom,
+    Helion
+}
+
 public static class HudView
 {
     public static int GetWeaponOffset(StatusBarLayoutDef? activeStatusBar)
@@ -234,6 +240,14 @@ public class ConfigHud: ConfigElement<ConfigHud>
     [ConfigInfo("Font upscaling ratio (1 - 5); uses xBRZ algorithm to improve text readability", restartRequired: true)]
     [OptionMenu(OptionSectionType.Hud, "Font Upscale Ratio", sliderMin: 1, sliderMax: 5, sliderStep: 1)]
     public readonly ConfigValue<int> FontUpscalingFactor = new(1, Clamp(1, 5));
+
+    [ConfigInfo("Font to use for messages on the HUD.")]
+    [OptionMenu(OptionSectionType.Hud, "Message Font")]
+    public readonly ConfigValue<HudFont> MessageFont = new(HudFont.Doom);
+
+    [ConfigInfo("Font to use for info on the HUD.")]
+    [OptionMenu(OptionSectionType.Hud, "Info Font")]
+    public readonly ConfigValue<HudFont> InfoFont = new(HudFont.Doom);
 
     // Stats and diagnostics
 

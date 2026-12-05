@@ -1,9 +1,10 @@
 using Helion.Util.Configs.Impl;
 using Helion.Util.Configs.Values;
+using static Helion.Util.Configs.Values.ConfigFilters;
 
 namespace Helion.Util.Configs.Components;
 
-public class ConfigDeveloperRender: ConfigElement<ConfigDeveloperRender>
+public class ConfigDeveloperRender : ConfigElement<ConfigDeveloperRender>
 {
     [ConfigInfo("Draw rendering debug information.", save: false)]
     public readonly ConfigValue<bool> Debug = new(false);
@@ -13,12 +14,9 @@ public class ConfigDeveloperRender: ConfigElement<ConfigDeveloperRender>
 
     [ConfigInfo("Locks rendering to current state.", save: false)]
     public readonly ConfigValue<bool> Lock = new(false);
-
-    [ConfigInfo("Shows values for adaptive render mode.")]
-    public readonly ConfigValue<bool> DebugAdaptiveMode = new(false);
 }
 
-public class ConfigDeveloper: ConfigElement<ConfigDeveloper>
+public class ConfigDeveloper : ConfigElement<ConfigDeveloper>
 {
     public readonly ConfigDeveloperRender Render = new();
 

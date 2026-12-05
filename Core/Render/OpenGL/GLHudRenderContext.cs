@@ -15,6 +15,8 @@ using Helion.Resources;
 using Helion.Resources.Archives.Collection;
 using Helion.Resources.Definitions.Zdoom;
 using Helion.Util.Extensions;
+using Helion.Util.Profiling;
+using Helion.Util.Profiling.Timers;
 using System;
 using System.Collections.Generic;
 using Font = Helion.Graphics.Fonts.Font;
@@ -26,7 +28,11 @@ public class GLHudRenderContext : IHudRenderContext
     private readonly RenderCommands m_commands;
     private readonly Stack<ResolutionInfo> m_resolutionInfos = new();
     private readonly ArchiveCollection m_archiveCollection;
+    private readonly IProfilerRenderCounts m_profileRenderCounts;
     public IRendererTextureManager Textures { get; }
+    public ref DrawCounts GetRenderDrawCounts() => ref m_profileRenderCounts.GetDrawCounts();
+    public ref DrawCounts GetRenderVertexCounts() => ref m_profileRenderCounts.GetVertexCounts();
+    public Profiler Profiler { get; private set; }
     public ArchiveCollection ArchiveCollection => m_archiveCollection;
     private HudRenderContext? m_context;
 
@@ -43,11 +49,13 @@ public class GLHudRenderContext : IHudRenderContext
     public Dimension WindowDimension => m_context?.Dimension ?? (800, 600);
 
     public GLHudRenderContext(ArchiveCollection archiveCollection, RenderCommands commands,
-        IRendererTextureManager textureManager)
+        IRendererTextureManager textureManager, IProfilerRenderCounts profileRenderCounts, Profiler profiler)
     {
         m_archiveCollection = archiveCollection;
         m_commands = commands;
+        m_profileRenderCounts = profileRenderCounts;
         Textures = textureManager;
+        Profiler = profiler;
     }
 
     internal void Begin(HudRenderContext context)
@@ -244,10 +252,13 @@ public class GLHudRenderContext : IHudRenderContext
         m_commands.DrawText(renderableString, pos.X, pos.Y, alpha, m_context.DrawPalette);
     }
 
-    public int GetFontMaxHeight(string font)
+    public int GetFontMaxHeight(string font, int defaultSize = 8)
     {
-        Font? fontObj = m_archiveCollection.GetFont(font);
-        return fontObj?.MaxHeight / fontObj?.UpscalingFactor ?? 0;
+        var fontObj = m_archiveCollection.GetFont(font);
+        if (fontObj == null || fontObj.IsTrueTypeFont)
+            return defaultSize;
+
+        return fontObj.MaxHeight / Math.Max(1, fontObj.UpscalingFactor);
     }
 
     public Dimension MeasureText(ReadOnlySpan<char> text, string font, int fontSize, int maxWidth = int.MaxValue,

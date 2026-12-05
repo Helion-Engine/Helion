@@ -24,11 +24,11 @@ public class RenderDataCollection<[DynamicallyAccessedMembers(DynamicallyAccesse
     private readonly DynamicArray<RenderData<TVertex>> m_dataToRender = new(2048);
     private readonly RenderDataPool<TVertex> m_renderDataPool;
     private readonly RenderDataCollectionMode m_mode;
-    private readonly Action? m_onDraw;
+    private readonly Action<int>? m_onDraw;
     private int m_renderCount;
     private bool m_disposed;
     
-    public RenderDataCollection(RenderDataPool<TVertex> renderDataPool, RenderDataCollectionMode mode, Action? onDraw = null)
+    public RenderDataCollection(RenderDataPool<TVertex> renderDataPool, RenderDataCollectionMode mode, Action<int>? onDraw = null)
     {
         m_renderDataPool = renderDataPool;
         m_mode = mode;
@@ -111,8 +111,9 @@ public class RenderDataCollection<[DynamicallyAccessedMembers(DynamicallyAccesse
 
         for (int i = 0; i < m_dataToRender.Length; i++)
         {
-            if (m_dataToRender[i].Draw())
-                m_onDraw?.Invoke();
+            var data = m_dataToRender[i];
+            if (data.Draw())
+                m_onDraw?.Invoke(data.Pipeline.Vbo.Count);
         }
     }
     

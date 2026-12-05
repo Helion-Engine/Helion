@@ -72,9 +72,10 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
         m_renderProfiler = renderProfiler;
     }
 
-    private void OnDraw()
+    private void OnDraw(int vertexCount)
     {
         m_renderProfiler.DrawCounts.Sprites++;
+        m_renderProfiler.VertexCounts.Sprites += vertexCount;
     }
 
     ~EntityRenderer()

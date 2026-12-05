@@ -23,9 +23,10 @@ public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMe
 
     private readonly RenderDataCollection<TVertex>[][] m_renderData;
     private readonly RenderData<TVertex> m_healthBarData;
+    private readonly Action<int>? m_onDraw;
     private bool m_disposed;
 
-    public RenderDataManager(IRenderProgramHandle program, GLLegacyTexture healthBarTexture, RenderDataPool<TVertex> renderDataPoolArray, RenderDataPool<TVertex> renderDataPoolOverflow, Action? onDraw = null)
+    public RenderDataManager(IRenderProgramHandle program, GLLegacyTexture healthBarTexture, RenderDataPool<TVertex> renderDataPoolArray, RenderDataPool<TVertex> renderDataPoolOverflow, Action<int>? onDraw = null)
     {
         Assert.Precondition(RenderStyleLookup.Length == (int)RenderStyle.Count, "Render style lookup size mismatch");
 
@@ -37,9 +38,10 @@ public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMe
         m_renderData[1] = CreateRenderDataStyleArray(RenderDataCollectionMode.Pinned, renderDataPoolArray, onDraw);
 
         m_healthBarData = new(program, 8192, healthBarTexture);
+        m_onDraw = onDraw;
     }
 
-    private static RenderDataCollection<TVertex>[] CreateRenderDataStyleArray(RenderDataCollectionMode mode, RenderDataPool<TVertex> renderDataPool, Action? onDraw)
+    private static RenderDataCollection<TVertex>[] CreateRenderDataStyleArray(RenderDataCollectionMode mode, RenderDataPool<TVertex> renderDataPool, Action<int>? onDraw)
     {
         var renderDataStylesArray = new RenderDataCollection<TVertex>[(int)RenderDataStyle.Count];
         for (int i = 0; i < renderDataStylesArray.Length; i++)
@@ -68,8 +70,11 @@ public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMe
 
     public RenderData<TVertex> GetHealthBarData() => m_healthBarData;
 
-    public void RenderHealthBars() =>
-        m_healthBarData.Draw();
+    public void RenderHealthBars()
+    {
+        if (m_healthBarData.Draw())
+            m_onDraw?.Invoke(m_healthBarData.Pipeline.Vbo.Count);
+    }
 
     public RenderData<TVertex> GetByRenderStyle(RenderStyle style, GLLegacyTexture texture, GLLegacyTexture? brightmapTexture = null)
     {

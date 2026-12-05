@@ -112,6 +112,7 @@ public class LegacySkyRenderer(ArchiveCollection archiveCollection, WorldRenderP
                 
             GL.Enable(EnableCap.DepthTest);
             m_renderProfiler.DrawCounts.Skies++;
+            m_renderProfiler.VertexCounts.Skies += sky.Vbo.Count;
         }
 
         GL.Disable(EnableCap.StencilTest);

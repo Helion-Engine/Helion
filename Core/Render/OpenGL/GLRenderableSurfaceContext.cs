@@ -5,6 +5,7 @@ using Helion.Render.Common.Context;
 using Helion.Render.Common.Renderers;
 using Helion.Render.OpenGL.Commands;
 using Helion.Render.OpenGL.Commands.Types;
+using Helion.Util.Profiling;
 using Helion.Window;
 using Helion.World;
 
@@ -20,12 +21,12 @@ public class GLRenderableSurfaceContext : IRenderableSurfaceContext
     private readonly GLWorldRenderContext m_worldRenderContext;
     private Box2I m_viewport;
 
-    internal GLRenderableSurfaceContext(Renderer renderer, GLSurface surface)
+    internal GLRenderableSurfaceContext(Renderer renderer, GLSurface surface, Profiler profiler)
     {
         m_renderer = renderer;
         Surface = surface;
         Commands = new(renderer.m_config, renderer.RenderDimension, renderer.Window.ClientDimension, renderer.DrawInfo, renderer.m_fpsTracker);
-        m_hudRenderContext = new(renderer.m_archiveCollection, Commands, renderer.Textures);
+        m_hudRenderContext = new(renderer.m_archiveCollection, Commands, renderer.Textures, renderer, profiler);
         m_worldRenderContext = new(Commands);
         m_window = renderer.Window;
     }

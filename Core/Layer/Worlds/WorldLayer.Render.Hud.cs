@@ -22,6 +22,7 @@ using Helion.Util.Configs.Components;
 using Helion.Util.Configs.Extensions;
 using Helion.Util.Consoles;
 using Helion.Util.Extensions;
+using Helion.Util.Profiling.Timers;
 using Helion.Util.Timing;
 using Helion.World;
 using Helion.World.Entities;
@@ -62,6 +63,13 @@ public partial class WorldLayer
     private int m_infoFontSize = DebugFontSize;
     private int m_mapHeaderFontSize = MapFontSize;
     private Dimension m_viewport;
+    private int m_renderTextCount;
+    private int m_renderTextPad;
+    private int m_renderFontHeight;
+    private double m_renderTimeThreshold;
+    private string m_hudMessageFont = SmallHudFont;
+    private string m_hudInfoFont = FixedNumberFont;
+
     private readonly List<WorldMessage> m_messages = [];
 
     private string m_weaponSprite = StringBuffer.GetStringExact(6);
@@ -78,13 +86,11 @@ public partial class WorldLayer
     private readonly SpanString m_timeString = new();
     private readonly SpanString m_renderMessageSpan = new(128);
     private readonly SpanString m_hudMessageSpan = new(128);
-    private readonly SpanString m_bspString = new();
 
     private readonly RenderableString m_renderFpsString;
     private readonly RenderableString m_renderFpsMinString;
     private readonly RenderableString m_renderFpsMaxString;
     private readonly RenderableString m_renderTimeString;
-    private readonly RenderableString m_renderBspString;
 
     private readonly RenderStat[] m_renderStats;
 
@@ -98,6 +104,8 @@ public partial class WorldLayer
         m_mapHeaderFontSize = Math.Max((int)(m_scale * MapFontSize), 20);
         m_padding = (int)(4 * m_scale);
         m_viewport = hud.Dimension;
+        m_hudMessageFont = m_config.Hud.MessageFont.Value == HudFont.Doom ? SmallHudFont : Constants.Fonts.Hud;
+        m_hudInfoFont = m_config.Hud.InfoFont.Value == HudFont.Doom ? FixedNumberFont : Constants.Fonts.Hud;
 
         StatusBarLayoutDef? activeSbarLayout = GetActiveStatusBarLayout();
 
@@ -118,20 +126,20 @@ public partial class WorldLayer
             SetHudPadding(hud);
 
             int topRightY = m_padding / 2;
-            
+
             if ((sbarCoverage & StatusBarCoverage.FPS) == 0)
                 DrawFPS(hud, ref topRightY);
-                
+
             DrawPosition(hud, ref topRightY);
 
-            DrawStatInfo(hud, automapVisible, (0, topRightY), ref topRightY, 
+            DrawStatInfo(hud, automapVisible, (0, topRightY), ref topRightY,
                 suppressStats: (sbarCoverage & StatusBarCoverage.Stats) != 0,
                 suppressTime: (sbarCoverage & StatusBarCoverage.Time) != 0);
 
-            DrawBspStats(hud);
-
             DrawBottomHud(hud, automapVisible, activeSbarLayout);
-            
+
+            DrawProfilerStats(hud);
+
             DrawHudEffects(hud);
             hud.DrawPalette(false);
 
@@ -156,10 +164,10 @@ public partial class WorldLayer
 
             if (hasCenteredMessage)
                 DrawCenterMessages(hud);
-            
+
             if ((sbarCoverage & StatusBarCoverage.Messages) == 0)
                 DrawRecentConsoleMessages(hud);
-            
+
             DrawPause(hud);
 
             if (automapVisible && m_config.Hud.AutoMap.MapTitle && (sbarCoverage & StatusBarCoverage.MapTitle) == 0)
@@ -175,7 +183,120 @@ public partial class WorldLayer
             hud.FillBox((0, 0, hud.Width, hud.Height), color, alpha: alpha);
         }
     }
-    
+
+    private void DrawProfilerStats(IHudRenderContext hud)
+    {
+        m_renderTextCount = 0;
+        m_renderTextPad = 0;
+        m_renderFontHeight = hud.MeasureText(" ", Constants.Fonts.Hud, m_infoFontSize).Height;
+        m_renderTimeThreshold = m_config.Profiler.TimeMarkThreshold.Value;
+        var showAll = m_config.Profiler.All;
+        DrawRenderProfilerStats(hud, showAll);
+        DrawProfileTimes(hud, showAll);
+        DrawBspStats(hud);
+    }
+
+    private void DrawRenderProfilerStats(IHudRenderContext hud, bool showAll)
+    {
+        if (showAll || m_config.Profiler.Draw)
+        {
+            ref var counts = ref hud.GetRenderDrawCounts();
+            RenderDrawCountLines(hud, counts, "Draw Count");
+        }
+        
+        if (showAll || m_config.Profiler.Vertex)
+        {
+            ref var counts = ref hud.GetRenderVertexCounts();
+            RenderDrawCountLines(hud, counts, "Vertex Count");
+        }
+    }
+
+    private void DrawProfileTimes(IHudRenderContext hud, bool showAll)
+    {
+        var drawTotal = false;
+        if (showAll || m_config.Profiler.World.Value)
+        {
+            var world = hud.Profiler.World;
+            DrawDebugLine(hud, $"Player:            {world.TickPlayer.DisplayedMilliseconds:N2}", GetTimeColor(world.TickPlayer.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Entity:            {world.TickEntity.DisplayedMilliseconds:N2}", GetTimeColor(world.TickEntity.DisplayedMilliseconds));
+            m_renderTextPad++;
+            drawTotal = true;
+        }
+
+        if (showAll || m_config.Profiler.Misc.Value)
+        {
+            DrawDebugLine(hud, $"Automap Data:      {hud.Profiler.Automap.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Automap.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Input:             {hud.Profiler.Input.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Input.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Logic:             {hud.Profiler.Logic.DisplayedMilliseconds:N2}", GetTimeColor(hud.Profiler.Logic.DisplayedMilliseconds));
+            m_renderTextPad++;
+            drawTotal = true;
+        }
+
+        if (showAll || m_config.Profiler.Render.Value)
+        {
+            var render = hud.Profiler.Render;
+            DrawDebugLine(hud, $"Automap:           {render.Automap.DisplayedMilliseconds:N2}", GetTimeColor(render.Automap.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Misc Layers:       {render.MiscLayers.DisplayedMilliseconds:N2}", GetTimeColor(render.MiscLayers.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World:             {render.World.DisplayedMilliseconds:N2}", GetTimeColor(render.World.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World Flood Fill:  {render.WorldFloodFill.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldFloodFill.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World Geometry:    {render.WorldGeometry.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldGeometry.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World Transparent: {render.WorldTransparent.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTransparent.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World Traversal:   {render.WorldTraversal.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTraversal.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Swap Buffers:      {render.SwapBuffers.DisplayedMilliseconds:N2}", GetTimeColor(render.SwapBuffers.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Render Total:      {render.Total.DisplayedMilliseconds:N2}", GetTimeColor(render.Total.DisplayedMilliseconds));
+            m_renderTextPad++;
+            drawTotal = true;
+        }
+
+        if (drawTotal)
+            DrawDebugLine(hud, $"Total:             {hud.Profiler.Global.DisplayedMilliseconds:N2}");
+    }
+
+    private Color GetTimeColor(double milliseconds)
+    {
+        if (milliseconds > m_renderTimeThreshold)
+            return Color.Red;
+        return Color.White;
+    }
+
+    private void DrawBspStats(IHudRenderContext hud)
+    {
+        if (!m_config.Profiler.AdaptiveMode.Value)
+            return;
+
+        var bspHeuristics = World.GetBspHeuristics();
+        if (bspHeuristics == null)
+            return;
+
+        DrawDebugLine(hud, $"Smooth Time (us): {bspHeuristics.Info.SmoothTime}");
+        DrawDebugLine(hud, $"Above Threshold: {bspHeuristics.Info.AboveThresholdCount}");
+        DrawDebugLine(hud, $"Below Threshold: {bspHeuristics.Info.BelowThresholdCount}");
+        DrawDebugLine(hud, $"Segs: {bspHeuristics.Info.SegCount:N0}");
+        DrawDebugLine(hud, bspHeuristics.Info.UseBsp ? "BSP" : "Static", bspHeuristics.Info.UseBsp ? Color.Yellow : Color.White);
+    }
+
+    private void RenderDrawCountLines(IHudRenderContext hud, DrawCounts counts, string title)
+    {
+        DrawDebugLine(hud, $"HudElements:       {counts.HudElements:N0}");
+        DrawDebugLine(hud, $"Skies:             {counts.Skies:N0}");
+        DrawDebugLine(hud, $"FloodFillDynamic:  {counts.FloodFillDynamic:N0}");
+        DrawDebugLine(hud, $"FloodFillStatic:   {counts.FloodFillStatic:N0}");
+        DrawDebugLine(hud, $"GeometryDynamic:   {counts.GeometryDynamic:N0}");
+        DrawDebugLine(hud, $"GeometryStatic:    {counts.GeometryStatic:N0}");
+        DrawDebugLine(hud, $"Sprites:           {counts.Sprites:N0}");
+        DrawDebugLine(hud, $"{title}: {counts.Total():N0} (Level: {counts.LevelTotal():N0})");
+        m_renderTextPad++;
+    }
+
+    private void DrawDebugLine(IHudRenderContext hud, string text) => DrawDebugLine(hud, text, Color.White);
+
+    private void DrawDebugLine(IHudRenderContext hud, string text, Color color)
+    {
+        var pad = new Vec2I(m_padding, -m_renderFontHeight * m_renderTextCount - m_padding * (m_renderTextPad + 1));
+        hud.Text(text, Constants.Fonts.Hud, m_infoFontSize, pad, out _, TextAlign.Center, both: Align.BottomLeft, color: color, alpha: m_hudAlpha);
+        m_renderTextCount++;
+    }
+
     public StatusBarLayoutDef? GetActiveStatusBarLayout()
     {
         if (!WorldStatic.World.DrawHud)
@@ -239,7 +360,7 @@ public partial class WorldLayer
         pos.Y -= offsetY;
 
         string text = World.MapInfo.GetDisplayNameWithPrefix(World.ArchiveCollection.Language);
-        hud.Text(text, SmallHudFont, m_mapHeaderFontSize, pos, both: Align.BottomLeft);
+        hud.Text(text, m_hudMessageFont, m_mapHeaderFontSize, pos, both: Align.BottomLeft);
     }
 
     private void DrawPause(IHudRenderContext hud)
@@ -278,8 +399,8 @@ public partial class WorldLayer
                     renderStat.String.Clear();
                     (int current, int max) = renderStat.GetValues(World);
                     renderStat.String = AppendStatString(renderStat.String, current, max);
-                    renderStat.RenderLabel = SetRenderableString(renderStat.Label, renderStat.RenderLabel, FixedNumberFont, m_infoFontSize, useDoomScale: false);
-                    renderStat.RenderValue = SetRenderableString(renderStat.String.AsSpan(), renderStat.RenderValue, FixedNumberFont, m_infoFontSize,
+                    renderStat.RenderLabel = SetRenderableString(renderStat.Label, renderStat.RenderLabel, m_hudInfoFont, m_infoFontSize, useDoomScale: false);
+                    renderStat.RenderValue = SetRenderableString(renderStat.String.AsSpan(), renderStat.RenderValue, m_hudInfoFont, m_infoFontSize,
                         GetStatColor(current, max), useDoomScale: false);
                 }
             }
@@ -325,7 +446,7 @@ public partial class WorldLayer
                 m_timeString.Append(':');
                 m_timeString.Append(ts.Seconds, 2);
 
-                SetRenderableString(m_timeString.AsSpan(), m_renderTimeString, FixedNumberFont, m_infoFontSize, useDoomScale: false);
+                SetRenderableString(m_timeString.AsSpan(), m_renderTimeString, m_hudInfoFont, m_infoFontSize, useDoomScale: false);
             }
 
             hud.Text(m_renderTimeString, labelPos, both: Align.TopRight, alpha: m_hudAlpha);
@@ -333,31 +454,6 @@ public partial class WorldLayer
         }
 
         topRightY = labelPos.Y;
-    }
-
-    private void DrawBspStats(IHudRenderContext hud)
-    {
-        if (!m_config.Developer.Render.DebugAdaptiveMode.Value)
-            return;
-
-        var bspHeuristics = World.GetBspHeuristics();
-        if (bspHeuristics == null)
-            return;
-
-        m_bspString.Clear();
-        var x = hud.MeasureText("        ", FixedNumberFont, m_infoFontSize).Width;
-
-        m_bspString.Append(bspHeuristics.Info.UseBsp ? "BSP (" : "Static (");
-        m_bspString.Append(bspHeuristics.Info.SegCount);
-        m_bspString.Append('/');
-        m_bspString.Append(bspHeuristics.Info.BelowThresholdCount);
-        m_bspString.Append('/');
-        m_bspString.Append(bspHeuristics.Info.AboveThresholdCount);
-        m_bspString.Append('/');
-        m_bspString.Append(bspHeuristics.Info.SmoothTime);
-        m_bspString.Append(')');
-        SetRenderableString(m_bspString.AsSpan(), m_renderBspString, FixedNumberFont, m_infoFontSize, useDoomScale: false);
-        hud.Text(m_renderBspString, (-x, m_padding / 2), Align.TopMiddle, alpha: m_hudAlpha);
     }
 
     private static SpanString AppendStatString(SpanString str, int current, int max)
@@ -444,7 +540,7 @@ public partial class WorldLayer
         str.Append("FPS: ");
         str.Append($"{Math.Min((int)Math.Round(fps), 9999),4:####}");
 
-        SetRenderableString(str.AsSpan(), renderableString, FixedNumberFont, m_infoFontSize, useDoomScale: false);
+        SetRenderableString(str.AsSpan(), renderableString, m_hudInfoFont, m_infoFontSize, useDoomScale: false);
         hud.Text(renderableString, (-m_padding - m_hudPaddingX, y), both: Align.TopRight, alpha: m_hudAlpha);
 
         y += renderableString.DrawArea.Height + FpsMessageSpacing;
@@ -849,7 +945,7 @@ public partial class WorldLayer
                 lastMessageTime = timeSinceMessage;
             }
 
-            int fontSize = (int)(1.25 * hud.GetFontMaxHeight(SmallHudFont));
+            int fontSize = (int)(1.25 * hud.GetFontMaxHeight(m_hudMessageFont));
             int slideOffsetY = m_messages.Count <= 1 ? 0 : CalculateSlide(hud, lastMessageTime);
             var scale = GetDoomScale(hud, out _);
             var width = m_config.Hud.Width.Value * 320.0 * scale.X / m_scale;
@@ -871,11 +967,11 @@ public partial class WorldLayer
                     renderMessageLength = StringBuffer.StringLength(m_renderMessageBufferString);
                 }
 
-                hud.LineWrap(renderMessageString, SmallHudFont, fontSize, (int)width, m_lineWrapStrings, out int _, length: renderMessageLength);
+                hud.LineWrap(renderMessageString, m_hudMessageFont, fontSize, (int)width, m_lineWrapStrings, out int _, length: renderMessageLength);
 
                 foreach (var line in m_lineWrapStrings)
                 {
-                    hud.Text(line.Source.AsSpan(line.Start, line.Length), SmallHudFont, fontSize, (LeftOffset + m_hudPaddingX, offsetY + slideOffsetY),
+                    hud.Text(line.Source.AsSpan(line.Start, line.Length), m_hudMessageFont, fontSize, (LeftOffset + m_hudPaddingX, offsetY + slideOffsetY),
                         out Dimension drawArea, window: Align.TopLeft, scale: m_scale, alpha: msg.Alpha * m_hudAlpha);
                     offsetY += drawArea.Height + MessageSpacing;
                 }               
@@ -927,11 +1023,11 @@ public partial class WorldLayer
         
         int yPos = m_viewport.Height / 3;
 
-        hud.LineWrap(centerMsg.Message, SmallHudFont, m_infoFontSize, m_viewport.Width, m_lineWrapStrings, out _);
+        hud.LineWrap(centerMsg.Message, m_hudMessageFont, m_infoFontSize, m_viewport.Width, m_lineWrapStrings, out _);
 
         foreach (var line in m_lineWrapStrings)
         {
-            hud.Text(line.Source.AsSpan(line.Start, line.Length), SmallHudFont, m_infoFontSize, (0, yPos),
+            hud.Text(line.Source.AsSpan(line.Start, line.Length), m_hudMessageFont, m_infoFontSize, (0, yPos),
                 out Dimension drawArea, both: Align.TopMiddle, alpha: alpha * m_hudAlpha);
             yPos += drawArea.Height + MessageSpacing;
         }
@@ -951,7 +1047,7 @@ public partial class WorldLayer
         if (timeSinceMessage < SlideNanoRange)
             return 0;
 
-        var dim = hud.MeasureText("I", SmallHudFont, 8);
+        var dim = hud.MeasureText("I", m_hudMessageFont, 8);
         double frac = 1.0 - (double)(Constants.MaxMessageVisibleTimeNanos - timeSinceMessage) / MessageTransitionSpan;
         return (int)(-(dim.Height + MessageSpacing) * frac * m_config.Hud.GetHudScaled(1));
     }

@@ -362,6 +362,7 @@ public static class Constants
         public const string VGA = "Ac437_IBM_VGA_8x16";
         public const string IbmSemiBoldOutline = "IBMPlexMono-SemiBold-Outline";
         public const string Options = IbmSemiBoldOutline;
+        public const string Hud = IbmSemiBoldOutline;
     };
 
     public static class LightBuffer

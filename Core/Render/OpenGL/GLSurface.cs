@@ -1,6 +1,7 @@
 using System;
 using Helion.Geometry;
 using Helion.Render.Common.Renderers;
+using Helion.Util.Profiling;
 using Helion.Window;
 
 namespace Helion.Render.OpenGL;
@@ -14,11 +15,11 @@ public class GLSurface : IRenderableSurface
     private readonly GLRenderableSurfaceContext ctx;
     private Dimension m_overrideDimension;
 
-    public GLSurface(IWindow window, Renderer renderer)
+    public GLSurface(IWindow window, Renderer renderer, Profiler profiler)
     {
         m_window = window;
         m_renderer = renderer;
-        ctx = new GLRenderableSurfaceContext(renderer, this);
+        ctx = new GLRenderableSurfaceContext(renderer, this, profiler);
     }
 
     public void Render(Action<IRenderableSurfaceContext> action)

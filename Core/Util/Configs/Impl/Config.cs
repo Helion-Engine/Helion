@@ -25,6 +25,7 @@ public class Config : ConfigElement<Config>, IConfig
     public ConfigConsole Console { get; } = new();
     public ConfigController Controller { get; } = new();
     public ConfigDeveloper Developer { get; } = new();
+    public ConfigDeveloperProfiler Profiler { get; } = new();
     public ConfigFiles Files { get; } = new();
     public ConfigGame Game { get; } = new();
     public ConfigHud Hud { get; } = new();
