@@ -947,8 +947,8 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public bool ShouldApplyGravity()
     {
         return
-            !Flags.NoGravity() &&
-            !(WaterSubmersionLevel >= SubmersionLevel.MoreThanHalf && HasMovementZ) &&
+            !Flags.NoGravity() &
+            !(WaterSubmersionLevel >= SubmersionLevel.MoreThanHalf & HasMovementZ) &
             !OnGround;
     }
 

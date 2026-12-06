@@ -603,12 +603,20 @@ public class ListedConfigSection : IOptionSection
 
     private void AdvanceToValidRow(int direction)
     {
+        SetValidRowIndex(direction);
+
+        if (m_currentRowIndex > 0 && m_currentRowIndex < m_configValues.Count && m_configValues[m_currentRowIndex].Attr.Disabled)
+            AdvanceToValidRow(direction);
+
+        m_soundManager.PlayStaticSound(MenuSounds.Cursor);
+    }
+
+    private void SetValidRowIndex(int direction)
+    {
         m_currentRowIndex += direction;
         if (m_currentRowIndex < 0)
             m_currentRowIndex += m_configValues.Count + 1;
         m_currentRowIndex %= m_configValues.Count + 1;
-
-        m_soundManager.PlayStaticSound(MenuSounds.Cursor);
     }
 
     private bool Flash()
@@ -771,7 +779,8 @@ public class ListedConfigSection : IOptionSection
 
             int maxHeight = Math.Max(attrArea.Height, valueArea.Height);
             var rowDimensions = new Box2I((0, y + OffsetY), (hud.Dimension.Width, y + maxHeight + OffsetY));
-            m_menuPositionList.Add(rowDimensions, i);
+            if (!attr.Disabled)
+                m_menuPositionList.Add(rowDimensions, i);
 
             y += maxHeight + m_config.Window.GetMenuScaled(3);
         }
