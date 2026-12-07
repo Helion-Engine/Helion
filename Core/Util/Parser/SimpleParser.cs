@@ -105,7 +105,7 @@ public class SimpleParser
                 if (i >= length)
                     break;
 
-                if (!m_isQuote &&
+                if (!m_isQuote && !multiLineComment &&
                     (m_commentCallback == null && currentChar == '/' && nextChar == '/') || (m_commentCallback != null && m_commentCallback(data, lineStartIndex - i, i)))
                 {
                     if (i > 0)
