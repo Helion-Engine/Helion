@@ -397,6 +397,35 @@ test3";
         parser.IsDone().Should().Be(true);
     }
 
+    [Fact(DisplayName = "Multiline comment with single line comment is ignored")]
+    public void MultiLineCommentWithSingleLineCommentIsIgnored()
+    {
+        string data = @"/*comment
+here
+// comment
+line // end of line comment
+*/
+exittext 
+";
+        SimpleParser parser = new();
+        parser.Parse(data);
+        parser.ConsumeString().Should().Be("exittext");
+    }
+
+    [Fact(DisplayName = "Multiline comment with single quote")]
+    public void MultilineCommentWithSingleQuote()
+    {
+        string data = @"/*comment
+""here
+// comment
+*/
+exittext 
+";
+        SimpleParser parser = new();
+        parser.Parse(data);
+        parser.ConsumeString().Should().Be("exittext");
+    }
+
     [Fact(DisplayName = "Multiline intermission text with blank lines parses correctly")]
     public void MultiLineIntermissionTextWithBlankLinesParses()
     {
