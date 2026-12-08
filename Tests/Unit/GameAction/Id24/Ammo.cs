@@ -43,6 +43,14 @@ public class Ammo
         InventoryUtil.AssertAmount(Player, "Shell", 40);
     }
 
+    [Fact(DisplayName = "Box ammo with custom pickup")]
+    public void BoxAmmoWithCustomPickup()
+    {
+        var item = GameActions.CreateEntity(World, "*deh/entity42068", ItemPos);
+        World.PerformItemPickup(Player, item);
+        InventoryUtil.AssertAmount(Player, "Shell", 40);
+    }
+
     [Fact(DisplayName = "Backpack ammo")]
     public void BackpackAmmo()
     {
@@ -120,5 +128,14 @@ Dropped box ammo = 7
 Dropped backpack ammo = 10
 Dropped weapon ammo = 12
 Deathmatch weapon ammo = 14
+Pickup ammo type = 1
+Pickup ammo category = 1
+
+Thing 42069 (Test Shellbox)
+ID # = 15000
+Width = 1048576
+Initial frame = 877
+Pickup ammo type = 1
+Pickup ammo category = 1
 ";
 }

@@ -110,6 +110,7 @@ public class DehackedApplier
     private readonly DehackedDefinition m_dehacked;
     private readonly Dictionary<int, EntityFrame> m_newEntityFrameLookup = [];
     private readonly Dictionary<int, string> m_newSpriteLookup = [];
+    private readonly List<DehackedThing> m_applyPickupAmmo = [];
     private EntityDefinition? m_playerDefinition;
     private int m_ammoDefIndex;
 
@@ -150,6 +151,8 @@ public class DehackedApplier
         ApplyCheats(dehacked);
         ApplyMisc(dehacked, definitionEntries, composer);
 
+        ApplyPickupAmmoType(dehacked, composer);
+
         ApplyBexText(dehacked, definitionEntries.Language);
         ApplyBexPars(dehacked, definitionEntries.MapInfoDefinition);
 
@@ -157,6 +160,21 @@ public class DehackedApplier
             DefinitionStateApplier.SetDefinitionStateIndices(definitionEntries.EntityFrameTable, definition);
 
         RemoveLabels.Clear();
+    }
+
+    private void ApplyPickupAmmoType(DehackedDefinition dehacked, EntityDefinitionComposer composer)
+    {
+        foreach (var thing in m_applyPickupAmmo)
+        {
+            if (thing.PickupAmmoType.HasValue && thing.PickupAmmoCategory.HasValue)
+            {
+                var definition = GetEntityDefinition(dehacked, thing, composer);
+                if (definition == null)
+                    continue;
+
+                ApplyPickupAmmoType(thing, dehacked, composer, definition, thing.PickupAmmoType.Value, thing.PickupAmmoCategory.Value);
+            }
+        }
     }
 
     private void ApplySounds(DehackedDefinition dehacked, SoundInfoDefinition soundInfoDef)
@@ -750,8 +768,8 @@ public class DehackedApplier
                 properties.Inventory.PickupSound = GetSound(thing.PickupSound.Value);
             if (!string.IsNullOrEmpty(thing.PickupMessage))
                 properties.Inventory.PickupMessage = GetDehackedMessageLookup(thing.PickupMessage, true);
-            if (thing.PickupAmmoType.HasValue && thing.PickupAmmoCategory.HasValue)
-                ApplyPickupAmmoType(thing, dehacked, composer, definition, thing.PickupAmmoType.Value, thing.PickupAmmoCategory.Value);
+            if (thing.PickupAmmoType.HasValue || thing.PickupAmmoCategory.HasValue)
+                m_applyPickupAmmo.Add(thing);
             if (thing.SelfDamageFactor.HasValue)
                 properties.SelfDamageFactor = thing.SelfDamageFactor.Value;
             if (thing.BloodColor.HasValue)
@@ -791,7 +809,10 @@ public class DehackedApplier
 
         var ammoDef = composer.GetByName(ammoLookup[type]);
         if (ammoDef == null)
+        {
+            Log.Warn("Failed to find definition for ammo type {type} for {number} {name}", type, thing.Number, thing.Name);
             return;
+        }
 
         var newAmmo = new EntityDefinition(0, $"*deh/{thing.Number}/AmmoPickup{m_ammoDefIndex++}", null, ammoDef.ParentClassNames);
         newAmmo.Properties.Inventory.Amount = ammoDef.Properties.Inventory.Amount;
