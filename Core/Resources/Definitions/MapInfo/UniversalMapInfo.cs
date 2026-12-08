@@ -208,9 +208,14 @@ public partial class MapInfoDefinition
             {
                 if (IsChangingCluster(mapDef, out var nextCluster) && MapInfo.TryGetCluster(mapDef.Cluster, out existingCluster))
                 {
+                    MapInfo.RemoveCluster(existingCluster.ClusterNum);
                     existingCluster = existingCluster.Clone(MapInfo.GetNewClusterNumber());
                     m_newClusterDefs[mapDef.MapName] = existingCluster;
-                    nextCluster?.EnterText.Clear();
+                    if (!secret)
+                        nextCluster?.EnterText.Clear();
+                    MapInfo.AddCluster(existingCluster);
+                    mapDef.Cluster = existingCluster.ClusterNum;
+                    mapDef.ClusterDef = existingCluster;
                 }
             }
 

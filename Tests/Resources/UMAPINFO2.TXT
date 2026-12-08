@@ -1,0 +1,23 @@
+map map01
+{
+	next = "MAP02"
+	levelname = "The MAP01"
+	intertext = clear
+}
+
+map map02
+{
+	levelname = "The MAP02"
+}
+
+map map03
+{
+	secretnext = "MAP04"
+	levelname = "The MAP03"
+	intertextsecret = clear
+}
+
+map map04
+{
+	levelname = "The MAP04 secret"
+}
