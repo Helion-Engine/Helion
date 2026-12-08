@@ -381,4 +381,110 @@ public class UMapInfo
         var e1m2 = mapInfoDef.MapInfo.GetMap("e1m2").MapInfo;
         e1m2!.GetDisplayNameWithPrefix(language).Should().Be("Chemical Storage");
     }
+
+    [Fact(DisplayName = "Intertext clear")]
+    public void IntertextClear()
+    {
+        var mapInfoDef = new MapInfoDefinition();
+
+        var map1 = new MapInfoDef()
+        {
+            MapName = "MAP01",
+            Next = "MAP02",
+            Cluster = 1
+        };
+
+        var map2 = new MapInfoDef()
+        {
+            MapName = "MAP02",
+            Cluster = 2
+        };
+
+        mapInfoDef.MapInfo.AddOrReplaceMap(map1);
+        mapInfoDef.MapInfo.AddOrReplaceMap(map2);
+
+        mapInfoDef.MapInfo.AddCluster(new ClusterDef(1)
+        {
+            ExitText = ["cluster 1 exit text"],
+            SecretExitText = ["cluster 1 secret exit text"]
+        });
+
+        mapInfoDef.MapInfo.AddCluster(new ClusterDef(2)
+        {
+            EnterText = ["cluster 2 enter text"],
+        });
+
+        var map = mapInfoDef.MapInfo.GetMap("MAP01");
+        map.MapInfo.Should().NotBeNull();
+        map.MapInfo.Cluster.Should().Be(1);
+
+        var cluster = mapInfoDef.MapInfo.GetCluster(map1.Cluster);
+        var nextCluster = mapInfoDef.MapInfo.GetCluster(map2.Cluster);
+        cluster.Should().NotBeNull();
+        nextCluster.Should().NotBeNull();
+        cluster.ExitText.Count.Should().Be(1);
+        nextCluster.EnterText.Count.Should().Be(1);
+
+        mapInfoDef.ParseUniversalMapInfo(IWadBaseType.Doom2, File.ReadAllText("Resources/UMAPINFO2.TXT"));
+        cluster = mapInfoDef.MapInfo.GetCluster(map1.Cluster);
+        nextCluster = mapInfoDef.MapInfo.GetCluster(map2.Cluster);
+        cluster.Should().NotBeNull();
+        nextCluster.Should().NotBeNull();
+        cluster.ExitText.Count.Should().Be(0);
+        nextCluster.EnterText.Count.Should().Be(0);
+        cluster.SecretExitText.Count.Should().Be(1);
+    }
+
+    [Fact(DisplayName = "IntertextSecret clear")]
+    public void IntertextSecretClear()
+    {
+        var mapInfoDef = new MapInfoDefinition();
+
+        var map3 = new MapInfoDef()
+        {
+            MapName = "MAP03",
+            Next = "MAP04",
+            Cluster = 3
+        };
+
+        var map4 = new MapInfoDef()
+        {
+            MapName = "MAP04",
+            Cluster = 4
+        };
+
+        mapInfoDef.MapInfo.AddOrReplaceMap(map3);
+        mapInfoDef.MapInfo.AddOrReplaceMap(map4);
+
+        mapInfoDef.MapInfo.AddCluster(new ClusterDef(3)
+        {
+            ExitText = ["cluster 3 exit text"],
+            SecretExitText = ["cluster 3 secret exit text"]
+        });
+
+        mapInfoDef.MapInfo.AddCluster(new ClusterDef(4)
+        {
+            EnterText = ["cluster 4 enter text"],
+        });
+
+        var map = mapInfoDef.MapInfo.GetMap("MAP03");
+        map.MapInfo.Should().NotBeNull();
+        map.MapInfo.Cluster.Should().Be(3);
+
+        var cluster = mapInfoDef.MapInfo.GetCluster(map3.Cluster);
+        var nextCluster = mapInfoDef.MapInfo.GetCluster(map4.Cluster);
+        cluster.Should().NotBeNull();
+        nextCluster.Should().NotBeNull();
+        cluster.ExitText.Count.Should().Be(1);
+        nextCluster.EnterText.Count.Should().Be(1);
+
+        mapInfoDef.ParseUniversalMapInfo(IWadBaseType.Doom2, File.ReadAllText("Resources/UMAPINFO2.TXT"));
+        cluster = mapInfoDef.MapInfo.GetCluster(map3.Cluster);
+        nextCluster = mapInfoDef.MapInfo.GetCluster(map4.Cluster);
+        cluster.Should().NotBeNull();
+        nextCluster.Should().NotBeNull();
+        cluster.ExitText.Count.Should().Be(1);
+        nextCluster.EnterText.Count.Should().Be(1);
+        cluster.SecretExitText.Count.Should().Be(0);
+    }
 }
