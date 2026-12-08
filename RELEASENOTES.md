@@ -26,6 +26,7 @@
 - Fix A_LineEffect not resetting with single activation specials. Fixes Eye Juice final boss not exiting level.
 - Fix UMAPINFO intertext clear not clearing enter text of next cluster.
 - Fix UMAPINFO incorrectly parsing data before a single line comment inside a multi-line comment.
+- Fix pickup ammo type on custom items causing custom ammo amounts not to work.
 
 ## Misc:
 - General blockmap traversal improvements.
