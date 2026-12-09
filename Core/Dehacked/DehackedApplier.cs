@@ -1,29 +1,30 @@
+using Helion.Graphics.Palettes;
+using Helion.Maps.Shared;
 using Helion.Resources.Definitions;
+using Helion.Resources.Definitions.Decorate.Properties.Enums;
 using Helion.Resources.Definitions.Decorate.States;
 using Helion.Resources.Definitions.Language;
 using Helion.Resources.Definitions.MapInfo;
 using Helion.Resources.Definitions.SoundInfo;
 using Helion.Util;
+using Helion.Util.Extensions;
 using Helion.World.Cheats;
 using Helion.World.Entities;
 using Helion.World.Entities.Definition;
 using Helion.World.Entities.Definition.Composer;
 using Helion.World.Entities.Definition.Flags;
 using Helion.World.Entities.Definition.Properties;
+using Helion.World.Entities.Definition.Properties.Components;
 using Helion.World.Entities.Definition.States;
+using Helion.World.Entities.Inventories;
 using NLog;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
-using Helion.World.Entities.Definition.Properties.Components;
-using static Helion.Dehacked.DehackedDefinition;
-using Helion.Maps.Shared;
-using Helion.Graphics.Palettes;
-using System.Runtime.CompilerServices;
 using System.Globalization;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.Util.Extensions;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
+using static Helion.Dehacked.DehackedDefinition;
 
 namespace Helion.Dehacked;
 
@@ -113,6 +114,7 @@ public class DehackedApplier
     private readonly Dictionary<int, EntityFrame> m_newEntityFrameLookup = [];
     private readonly Dictionary<int, string> m_newSpriteLookup = [];
     private readonly List<DehackedThing> m_applyPickupAmmo = [];
+    private readonly List<DehackedThing> m_applyPickupWeapon = [];
     private EntityDefinition? m_playerDefinition;
     private int m_ammoDefIndex;
 
@@ -154,6 +156,7 @@ public class DehackedApplier
         ApplyMisc(dehacked, definitionEntries, composer);
 
         ApplyPickupAmmoType(dehacked, composer);
+        ApplyPickupWeaponType(dehacked, composer);
 
         ApplyBexText(dehacked, definitionEntries.Language);
         ApplyBexPars(dehacked, definitionEntries.MapInfoDefinition);
@@ -162,6 +165,18 @@ public class DehackedApplier
             DefinitionStateApplier.SetDefinitionStateIndices(definitionEntries.EntityFrameTable, definition);
 
         RemoveLabels.Clear();
+    }
+
+    private void ApplyPickupWeaponType(DehackedDefinition dehacked, EntityDefinitionComposer composer)
+    {
+        foreach (var thing in m_applyPickupWeapon)
+        {
+            var definition = GetEntityDefinition(dehacked, thing, composer);
+            if (definition == null || !thing.PickupWeaponType.HasValue)
+                continue;
+
+            SetWeaponType(thing, dehacked, composer, definition, thing.PickupWeaponType.Value);
+        }
     }
 
     private void ApplyPickupAmmoType(DehackedDefinition dehacked, EntityDefinitionComposer composer)
@@ -230,7 +245,7 @@ public class DehackedApplier
         {
             var weaponDef = GetWeaponDefinition(weapon.WeaponNumber, composer);
             if (weaponDef == null)
-                continue;
+                weaponDef = CreateNewWeapon(weapon, composer);
 
             // Deselect and select are backwards in dehacked...
             if (weapon.DeselectFrame.HasValue)
@@ -286,7 +301,6 @@ public class DehackedApplier
         if (setWeaponSlot)
             RemapWeaponSlotPriorities(dehacked, composer, gameDef);
 
-
         if (setInitialRaised)
         {
             // Adding a new weapon will change which one helion selects by default.
@@ -301,6 +315,22 @@ public class DehackedApplier
             if (m_playerDefinition != null && m_playerDefinition.Properties.Player.StartItem.Count(x => x.ForceInitialWeaponRaise) > 1)
                 Log.Error("More than one initial raise weapon set");
         }
+    }
+
+    private EntityDefinition CreateNewWeapon(DehackedWeapon dehackedWeapon, EntityDefinitionComposer composer)
+    {
+        if (m_dehacked.WeaponDefinitionLookup.TryGetValue(dehackedWeapon.WeaponNumber, out var weapon))
+            return weapon;
+
+        var name = GetDehackedName(dehackedWeapon.WeaponNumber, "weapon");
+        weapon = new EntityDefinition(composer.GetNextId(), name, null, [Inventory.WeaponClassName])
+        {
+            DehackedName = $"Weapon ({dehackedWeapon.WeaponNumber})"
+        };
+
+        composer.Add(weapon);
+        m_dehacked.WeaponDefinitionLookup[dehackedWeapon.WeaponNumber] = weapon;
+        return weapon;
     }
 
     private static EntityDefinition? GetWeaponByIdDefinition(DehackedDefinition dehacked, EntityDefinitionComposer composer, int id)
@@ -802,7 +832,7 @@ public class DehackedApplier
             if (thing.PickupItemType.HasValue)
                 SetPickupItemType(thing, dehacked, composer, definition, (int)thing.PickupItemType.Value);
             if (thing.PickupWeaponType.HasValue)
-                SetWeaponType(thing, dehacked, composer, definition, thing.PickupWeaponType.Value);
+                m_applyPickupWeapon.Add(thing);
             if (thing.PickupSound.HasValue)
                 properties.Inventory.PickupSound = GetSound(thing.PickupSound.Value);
             if (!string.IsNullOrEmpty(thing.PickupMessage))
@@ -853,7 +883,7 @@ public class DehackedApplier
             return;
         }
 
-        var newAmmo = new EntityDefinition(0, $"*deh/{thing.Number}/AmmoPickup{m_ammoDefIndex++}", null, ammoDef.ParentClassNames);
+        var newAmmo = new EntityDefinition(composer.GetNextId(), $"*deh/{thing.Number}/AmmoPickup{m_ammoDefIndex++}", null, ammoDef.ParentClassNames);
         newAmmo.Properties.Inventory.Amount = ammoDef.Properties.Inventory.Amount;
         newAmmo.Properties.Inventory.MaxAmount = ammoDef.Properties.Inventory.MaxAmount;
         newAmmo.Properties.Ammo = ammoDef.Properties.Ammo;
@@ -917,6 +947,12 @@ public class DehackedApplier
 
     private static void SetWeaponType(DehackedThing thing, DehackedDefinition dehacked, EntityDefinitionComposer composer, EntityDefinition definition, int weaponType)
     {
+        if (dehacked.WeaponDefinitionLookup.TryGetValue(weaponType, out var newWeaponDef))
+        {
+            definition.Properties.AddTranslatedPickup(newWeaponDef);
+            return;
+        }
+
         if (weaponType < 0 || weaponType >= Constants.Id24WeaponsById.Length)
         {
             Log.Warn("Invalid weapon pickup type {type} for {number} {name}", weaponType, thing.Number, thing.Name);
@@ -1009,7 +1045,7 @@ public class DehackedApplier
 
     private EntityDefinition GetNewActorDefinition(int index, EntityDefinitionComposer composer, DehackedThing thing)
     {
-        if (m_dehacked.DefinitionLookup.TryGetValue(index, out var existingDef))
+        if (m_dehacked.EntityDefinitionLookup.TryGetValue(index, out var existingDef))
             return existingDef;
 
         var newName = GetDehackedActorName(index);
@@ -1027,12 +1063,15 @@ public class DehackedApplier
         definition.Properties.MonsterMovementSpeed = 0;
         definition.Properties.MissileMovementSpeed = 0;
         composer.Add(definition);
-        m_dehacked.DefinitionLookup[index] = definition;
+        m_dehacked.EntityDefinitionLookup[index] = definition;
         return definition;
     }
 
     public static string GetDehackedActorName(int index) =>
-        $"*deh/entity{index}";
+        GetDehackedName(index, "entity");
+
+    public static string GetDehackedName(int index, string type) =>
+        $"*deh/{type}{index}";
 
     private static string GetDehackedMessageLookup(string mnemonic, bool prefix)
     {

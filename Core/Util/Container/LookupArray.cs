@@ -16,9 +16,9 @@ public class LookupArray<T>(int initialCapacity = 32)
 
     public bool TryGetValue(int key, [NotNullWhen(true)] out T? value)
     {
-        if (key >= m_items.Data.Length)
+        if (key < 0 || key >= m_items.Data.Length)
         {
-            value = default(T);
+            value = default;
             return false;
         }
 

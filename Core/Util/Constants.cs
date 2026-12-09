@@ -243,6 +243,12 @@ public static class Constants
         [Input(InputType.WeaponsAndInventory)]
         public const string WeaponSlot7 = "WeaponSlot7";
         [Input(InputType.WeaponsAndInventory)]
+        public const string WeaponSlot8 = "WeaponSlot8";
+        [Input(InputType.WeaponsAndInventory)]
+        public const string WeaponSlot9 = "WeaponSlot9";
+        [Input(InputType.WeaponsAndInventory)]
+        public const string WeaponSlot10 = "WeaponSlot10";
+        [Input(InputType.WeaponsAndInventory)]
         public const string WeaponGroup1 = "WeaponGroup1";
         [Input(InputType.WeaponsAndInventory)]
         public const string WeaponGroup2 = "WeaponGroup2";

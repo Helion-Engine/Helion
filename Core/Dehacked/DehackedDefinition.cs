@@ -43,7 +43,8 @@ public partial class DehackedDefinition
     public List<BexItem> BexSprites = [];
 
     public Dictionary<int, string> SoundLookup = [];
-    public Dictionary<int, EntityDefinition> DefinitionLookup = [];
+    public Dictionary<int, EntityDefinition> EntityDefinitionLookup = [];
+    public Dictionary<int, EntityDefinition> WeaponDefinitionLookup = [];
 
     private readonly StringBuilder m_sb = new();
 
@@ -85,7 +86,7 @@ public partial class DehackedDefinition
         {
             var def = composer.GetByName(ActorNames[i]);
             if (def != null)
-                DefinitionLookup[i] = def;
+                EntityDefinitionLookup[i] = def;
         }
     }
 
@@ -168,7 +169,7 @@ public partial class DehackedDefinition
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool GetEntityDefinition(int thingNumber, [NotNullWhen(true)] out EntityDefinition? def) =>
-        DefinitionLookup.TryGetValue(thingNumber - 1, out def);
+        EntityDefinitionLookup.TryGetValue(thingNumber - 1, out def);
 
     public static bool TryGetId24PickupType(EntityDefinitionComposer composer, int pickupItemType, [NotNullWhen(true)] out EntityDefinition? definition)
     {
