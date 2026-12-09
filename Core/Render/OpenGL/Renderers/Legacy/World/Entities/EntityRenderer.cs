@@ -381,6 +381,7 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
         program.CheckPlaneClip(m_vanillaRender);
         program.UseBrightmaps(renderInfo.Uniforms.UseBrightmaps);
         program.UseSectorFog(renderInfo.Uniforms.SectorFogIndex);
+        program.BlackColorMapIndex(renderInfo.Uniforms.BlackColorMapIndex);
         program.SetSpriteClipDownScaleAmount(Math.Max(renderInfo.Uniforms.DownScaleAmount, 1));
         program.ColorClamp(1f);
 

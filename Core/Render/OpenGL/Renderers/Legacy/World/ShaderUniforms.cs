@@ -27,7 +27,8 @@ public struct ShaderUniforms(
     bool sectorColor,
     bool sectorFog,
     int viewBlendSectorFogIndex,
-    float downScaleAmount)
+    float downScaleAmount,
+    int blackColorMapIndex)
 {
     public const int ViewBlendFog = 2;
     public const int NoViewBlendSectorIndex = -1;
@@ -58,4 +59,5 @@ public struct ShaderUniforms(
     public int SectorFogIndex = sectorFog ? viewBlendSectorFogIndex >= 0 ? ViewBlendFog : 1 : 0;
     public int ViewBlendFogSectorIndex = viewBlendSectorFogIndex;
     public float DownScaleAmount = downScaleAmount;
+    public int BlackColorMapIndex = blackColorMapIndex;
 }
