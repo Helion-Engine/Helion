@@ -20,6 +20,7 @@ public class EntityProgram : RenderProgramBase
     private readonly int m_mapDataTextureLocation;
     private readonly int m_lineHeightsTextureLocation;
     private readonly int m_colorClampLocation;
+    private readonly int m_blackColorMapIndex;
     private readonly string m_name;
 
     public EntityProgram(string name) : base($"Entity - {name}")
@@ -37,6 +38,7 @@ public class EntityProgram : RenderProgramBase
         m_fuzzTextureLocation = Uniforms.GetLocation("fuzzTexture");
         m_opaqueTextureLocation = Uniforms.GetLocation("opaqueTexture");
         m_colorClampLocation = Uniforms.GetLocation("colorClamp");
+        m_blackColorMapIndex = Uniforms.GetLocation("blackColorMapIndex");
         m_name = name;
     }
     
@@ -53,6 +55,7 @@ public class EntityProgram : RenderProgramBase
     public void RenderFuzz(bool value) => ProgramUniforms.Set(value, m_renderFuzzLocation);
     public void RenderFuzzRefractionColor(bool value) => ProgramUniforms.Set(value, m_renderFuzzRefractionColorLocation);
     public void ColorClamp(float value) => ProgramUniforms.Set(value, m_colorClampLocation);
+    public void BlackColorMapIndex(int value) => ProgramUniforms.Set(value, m_blackColorMapIndex);
 
     public override RenderProgram Recreate()
     {
@@ -274,6 +277,7 @@ public class EntityProgram : RenderProgramBase
         uniform vec2 downScaleSampleFactor;
         uniform float colorClamp;
         uniform int useSectorFog;
+        uniform int blackColorMapIndex;
 
         uniform sampler2D planeClipTexture;
         uniform sampler2D wallClipTexture;

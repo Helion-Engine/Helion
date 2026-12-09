@@ -343,7 +343,7 @@ public class FragFunction
             .Replace("${FuzzBlackColor}",
                 // Fetch black color from current palette. This takes the pre-blended black color with red/yellow/green palettes.
                 ShaderVars.PaletteColorMode ?
-                "texelFetch(colormapTexture, usePalette * paletteSize).rgb" :
+                "texelFetch(colormapTexture, usePalette * paletteSize + blackColorMapIndex).rgb" :
                 "vec3(0, 0, 0)")
             .Replace("${FuzzRefractCoords}", options == FuzzRefractionOptions.World ?
             @"      ivec2 refractCoords = ivec2(

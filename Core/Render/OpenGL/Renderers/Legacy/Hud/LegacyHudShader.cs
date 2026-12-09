@@ -24,6 +24,7 @@ public class LegacyHudShader : RenderProgram
     private readonly int m_fuzzRefractionLocation;
     private readonly int m_fuzzSampleFactorLocation;
     private readonly int m_fuzzSampleOffsetLocation;
+    private readonly int m_blackColorMapIndex;
 
     public LegacyHudShader() : base("Hud")
     {
@@ -43,6 +44,7 @@ public class LegacyHudShader : RenderProgram
         m_fuzzRefractionLocation = Uniforms.GetLocation("fuzzRefraction");
         m_fuzzSampleFactorLocation = Uniforms.GetLocation("fuzzSampleFactor");
         m_fuzzSampleOffsetLocation = Uniforms.GetLocation("fuzzSampleOffset");
+        m_blackColorMapIndex = Uniforms.GetLocation("blackColorMapIndex");
     }
 
     public void BoundTexture(TextureUnit unit) => ProgramUniforms.Set(unit, m_boundTextureLocation);
@@ -61,6 +63,7 @@ public class LegacyHudShader : RenderProgram
     public void GammaCorrection(float value) => ProgramUniforms.Set(value, m_gammaCorrectionLocation);
     public void ScreenBounds(Vec2I value) => ProgramUniforms.Set(value, m_screenBoundsLocation);
     public void UseBrightmaps(bool value) => ProgramUniforms.Set(value, m_useBrightmapsLocation);
+    public void BlackColorMapIndex(int value) => ProgramUniforms.Set(value, m_blackColorMapIndex);
 
     public override RenderProgram Recreate()
     {
@@ -154,6 +157,7 @@ public class LegacyHudShader : RenderProgram
         uniform vec2 fuzzSampleFactor;
         uniform vec2 fuzzSampleOffset;
         uniform int fuzzRefraction;
+        uniform int blackColorMapIndex;
 
         ${FuzzFunction}
 

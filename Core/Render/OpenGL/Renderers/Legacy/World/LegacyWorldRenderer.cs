@@ -472,7 +472,7 @@ public partial class LegacyWorldRenderer : WorldRenderer
             m_downSizedRenderInfo.Set(renderInfo.Camera, renderInfo.TickFraction, viewport, renderInfo.ViewerEntity,
                 renderInfo.DrawAutomap, renderInfo.AutomapOffset, renderInfo.AutomapScale,
                 renderInfo.Config, renderInfo.ViewSector, renderInfo.TransferHeightView, renderInfo.BrightMaps, renderInfo.Options.SectorColor, renderInfo.Options.SectorFog, renderInfo.Options.SectorColorFetchChange);
-            m_downSizedRenderInfo.Uniforms = Renderer.GetShaderUniforms(m_config, m_downSizedRenderInfo);
+            m_downSizedRenderInfo.Uniforms = Renderer.GetShaderUniforms(m_config, m_downSizedRenderInfo, renderInfo.Uniforms.BlackColorMapIndex);
 
             GL.Viewport(viewport.X, viewport.Y, viewport.Width, viewport.Height);
         }

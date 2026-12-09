@@ -76,6 +76,7 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
     private readonly bool m_vanillaRender;
     private readonly Action m_hudDrawImagesAction;
     private uint[] m_imageRowFlip = [];
+    private int m_blackColorMapIndex;
 
     private IWorld? m_world;
     private Rectangle m_viewport = new(0, 0, 800, 600);
@@ -255,6 +256,17 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
         var colorMapData = ColorMapBuffer.CreateRgba(m_archiveCollection.Palette, m_archiveCollection.Definitions.Colormaps);
         m_colorMapBuffer = new("Colormap buffer", colorMapData, SizedInternalFormat.Rgba32f, GLInfo.MapPersistentBitSupported);
 
+        if (m_archiveCollection.Definitions.Colormaps.Count > 0)
+        {
+            var indices = m_archiveCollection.Definitions.Colormaps[0].IndexLayer(0);
+            var nearestBlack = m_archiveCollection.PaletteColorLookup.GetIndex(Color.Black);
+            for (int i = 0; i < indices.Length; i++)
+            {
+                if (indices[i] == nearestBlack)
+                    m_blackColorMapIndex = i;
+            }
+        }
+
         m_colorMapBuffer.Map(data =>
         {
             float* destBuffer = (float*)data.ToPointer();
@@ -310,7 +322,7 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
         return viewport.Height / 480f / 2 * (float)config.FuzzAmount;
     }
 
-    public static ShaderUniforms GetShaderUniforms(IConfig config, RenderInfo renderInfo)
+    public static ShaderUniforms GetShaderUniforms(IConfig config, RenderInfo renderInfo, int blackColorMapIndex)
     {
         bool drawInvulnerability = false;
         int extraLightOrColorMapIndex = 0;
@@ -379,7 +391,8 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
             renderInfo.Options.SectorColor,
             renderInfo.Options.SectorFog,
             viewBlendSectorFogIndex,
-            GetDownScaleAmount(config, renderInfo));
+            GetDownScaleAmount(config, renderInfo),
+            blackColorMapIndex);
     }
 
     public static bool GetNativeLetterBoxes(IConfig config, Dimension renderDimension, out Box2I left, out Box2I right)
@@ -925,7 +938,7 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
         m_renderInfo.Set(cmd.Camera, cmd.GametickFraction, viewport, cmd.ViewerEntity, cmd.DrawAutomap,
             cmd.AutomapOffset, cmd.AutomapScale, m_config.Render, viewSector, transferHeightsView,
             m_archiveCollection.BrightMapFetched, m_sectorColor.Current, m_sectorFog.Current, ConsumeSectorColorFetchChange());
-        m_renderInfo.Uniforms = GetShaderUniforms(m_config, m_renderInfo);
+        m_renderInfo.Uniforms = GetShaderUniforms(m_config, m_renderInfo, m_blackColorMapIndex);
 
         if (m_renderInfo.Uniforms.SectorFog && m_renderInfo.Uniforms.ViewBlendFogSectorIndex != ShaderUniforms.NoViewBlendSectorIndex)
             SetGlobalViewFog(m_renderInfo.Uniforms.ViewBlendFogSectorIndex);
