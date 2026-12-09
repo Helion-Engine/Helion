@@ -404,14 +404,24 @@ public class Player : Entity
     public void SetDefaultInventory()
     {
         EntityDefinition? startWeaponDef = null;
+        EntityDefinition? forceStartWeaponDef = null;
         foreach (var item in Properties.Player.StartItem)
         {
             GiveItem(item.Name, item.Amount, out EntityDefinition? definition);
             if (definition == null)
+            {
                 Log.Error($"Invalid player start item: {item.Name}");
+            }
             else if (definition != null && IsWeapon(definition))
+            {
                 startWeaponDef = definition;
+                if (item.ForceInitialWeaponRaise)
+                    forceStartWeaponDef = definition;
+            }
         }
+
+        if (forceStartWeaponDef != null)        
+            startWeaponDef = forceStartWeaponDef;
 
         if (startWeaponDef != null)
         {

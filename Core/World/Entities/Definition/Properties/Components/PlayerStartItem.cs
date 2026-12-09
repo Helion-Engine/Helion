@@ -1,13 +1,8 @@
 namespace Helion.World.Entities.Definition.Properties.Components;
 
-public class PlayerStartItem
+public class PlayerStartItem(string name, int amount)
 {
-    public readonly string Name;
-    public int Amount { get; set; }
-
-    public PlayerStartItem(string name, int amount)
-    {
-        Name = name;
-        Amount = amount;
-    }
+    public readonly string Name = name;
+    public int Amount { get; set; } = amount;
+    public bool ForceInitialWeaponRaise { get; set; }
 }

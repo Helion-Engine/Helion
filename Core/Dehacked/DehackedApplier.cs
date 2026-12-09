@@ -29,6 +29,8 @@ namespace Helion.Dehacked;
 
 public class DehackedApplier
 {
+    record struct InitialRaise(EntityDefinition Definition, bool Raise);
+
     private static readonly Regex[] LevelRegex =
     [
         new(@"^level \d+: "),
@@ -212,6 +214,7 @@ public class DehackedApplier
         if (dehacked.Weapons.Count == 0)
             return;
 
+        var initialRaise = new List<InitialRaise>();
         var properties = new List<WeaponProperty>();
         for (int i = 0; i < 8; i++)
         {
@@ -221,7 +224,8 @@ public class DehackedApplier
             properties.Add(weaponDef.Properties.Weapons);
         }
 
-        bool setWeaponSlot = false;
+        var setWeaponSlot = false;
+        var setInitialRaised = false;
         foreach (var weapon in dehacked.Weapons)
         {
             var weaponDef = GetWeaponDefinition(weapon.WeaponNumber, composer);
@@ -251,7 +255,17 @@ public class DehackedApplier
                 ApplyWeaponMbf21Bits(weaponDef, weapon.Mbf21Bits.Value);
 
             if (weapon.InitialOwned.HasValue)
+            {
+                // This also needs to explicitly set the first weapon since Helion by default does this by priority.
+                setInitialRaised = true;
                 SetInitialOwned(weaponDef, weapon.InitialOwned.Value);
+            }
+
+            if (weapon.InitialRaised.HasValue)
+            {
+                setInitialRaised = true;
+                initialRaise.Add(new(weaponDef, weapon.InitialRaised.Value));
+            }
 
             if (weapon.Slot.HasValue)
             {
@@ -271,6 +285,22 @@ public class DehackedApplier
 
         if (setWeaponSlot)
             RemapWeaponSlotPriorities(dehacked, composer, gameDef);
+
+
+        if (setInitialRaised)
+        {
+            // Adding a new weapon will change which one helion selects by default.
+            // This needs to be forced since if the shotgun is added but initial raise is set to pistol Helion would select the shotgun.
+            var pistol = composer.GetByName("Pistol");
+            if (pistol != null)
+                SetInitialRaise(pistol, true);
+
+            foreach (var item in initialRaise)
+                SetInitialRaise(item.Definition, item.Raise);
+
+            if (m_playerDefinition != null && m_playerDefinition.Properties.Player.StartItem.Count(x => x.ForceInitialWeaponRaise) > 1)
+                Log.Error("More than one initial raise weapon set");
+        }
     }
 
     private static EntityDefinition? GetWeaponByIdDefinition(DehackedDefinition dehacked, EntityDefinitionComposer composer, int id)
@@ -361,14 +391,23 @@ public class DehackedApplier
         weapons.Add(weaponDef.Name);
     }
 
+    private void SetInitialRaise(EntityDefinition weaponDef, bool set)
+    {
+        if (m_playerDefinition == null)
+            return;
+
+        var item = m_playerDefinition.Properties.Player.StartItem.FirstOrDefault(x => x.Name.EqualsIgnoreCase(weaponDef.Name));
+        item?.ForceInitialWeaponRaise = set;
+    }
+
     private void SetInitialOwned(EntityDefinition weaponDef, bool owned)
     {
         if (m_playerDefinition == null)
             return;
 
         var startItems = m_playerDefinition.Properties.Player.StartItem;
+        var itemIndex = startItems.FindIndex(x => x.Name.EqualsIgnoreCase(weaponDef.Name));
 
-        var itemIndex = startItems.FindIndex(x => x.Name.Equals(weaponDef.Name, StringComparison.OrdinalIgnoreCase));
         if (owned)
         {
             if (itemIndex != -1)

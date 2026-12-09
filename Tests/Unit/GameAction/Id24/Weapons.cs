@@ -1,10 +1,8 @@
 ﻿using Helion.Resources.IWad;
 using Helion.World.Entities.Players;
 using Helion.World.Impl.SinglePlayer;
-using Helion.World;
 using Xunit;
 using FluentAssertions;
-using Helion.World.Entities.Inventories;
 using Helion.Geometry.Vectors;
 using Helion.Tests.Unit.GameAction.Util;
 
@@ -195,5 +193,9 @@ Allow switch with owned weapon = 8
 Weapon 5
 No switch with owned weapon = 2
 Allow switch with owned weapon = 7
+
+#bfg (initial owned should not be initial raise)
+Weapon 6
+Initial owned = 1
 ";
 }
