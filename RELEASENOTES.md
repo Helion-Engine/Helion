@@ -27,6 +27,7 @@
 - Fix UMAPINFO intertext clear not clearing enter text of next cluster.
 - Fix UMAPINFO incorrectly parsing data before a single line comment inside a multi-line comment.
 - Fix pickup ammo type on custom items causing custom ammo amounts not to work.
+- Use nearest black colormap index to spectre/shadow rendering in palette colormode. Fixes wads that do not use index 0 as black.
 
 ## Misc:
 - General blockmap traversal improvements.
