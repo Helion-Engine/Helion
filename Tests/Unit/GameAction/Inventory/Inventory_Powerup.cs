@@ -19,6 +19,17 @@ namespace Helion.Tests.Unit.GameAction
             AssertPowerUp(World, Player, PowerupType.IronFeet, "Radsuit", () => { }, color: true, alpha: 0.125f);
         }
 
+        [Fact(DisplayName = "Radiation suit")]
+        public void RadiationSuitRestart()
+        {
+            AssertNoPowerups(Player);
+            AssertPowerUp(World, Player, PowerupType.IronFeet, "Radsuit", () => { }, color: true, alpha: 0.125f, effectTimeout: false);
+            GameActions.TickWorld(World, 35);
+            // Checks that picking up a second radsuit while another is active still only results in having one in inventory.
+            // The timer will reset and when it clears the radsuit should be removed from inventory.
+            AssertPowerUp(World, Player, PowerupType.IronFeet, "Radsuit", () => { }, color: true, alpha: 0.125f, effectTimeout: true, checkActive: false);
+        }
+
         [Fact(DisplayName = "Invulnerability sphere")]
         public void InvulnerabilitySphere()
         {
@@ -179,6 +190,7 @@ namespace Helion.Tests.Unit.GameAction
             var item = GameActions.CreateEntity(world, powerupDefName, Vec3D.Zero);
             world.PerformItemPickup(player, item);
             player.Inventory.HasItem(powerupDefName).Should().BeTrue();
+            player.Inventory.Amount(powerupDefName).Should().Be(1);
             player.Inventory.Powerups.Count.Should().Be(1);
             var powerup = player.Inventory.Powerups.First();
             powerup.PowerupType.Should().Be(type);
@@ -201,9 +213,7 @@ namespace Helion.Tests.Unit.GameAction
             if (effectTimeout)
             {
                 RunPowerup(world, player, powerup);
-
-                // TODO
-                //player.Inventory.HasItem(powerupDefName).Should().BeFalse();
+                player.Inventory.HasItem(powerupDefName).Should().BeFalse();
                 player.Inventory.PowerupEffectColor.Should().BeNull();
                 player.Inventory.PowerupEffectColorMap.Should().BeNull();
             }

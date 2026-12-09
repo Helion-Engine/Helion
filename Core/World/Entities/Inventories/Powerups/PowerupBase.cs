@@ -11,7 +11,8 @@ namespace Helion.World.Entities.Inventories.Powerups;
 
 public class PowerupBase : IPowerup
 {
-    public EntityDefinition EntityDefinition { get; private set; }
+    public EntityDefinition PowerupDefinition { get; private set; }
+    public EntityDefinition? ItemDefinition { get; private set; }
     public PowerupType PowerupType { get; private set; }
     public Color? DrawColor { get; private set; }
     public float DrawAlpha { get; private set; }
@@ -30,33 +31,34 @@ public class PowerupBase : IPowerup
     private int m_effectTics;
     private float m_subAlpha;
 
-    public PowerupBase(Player player, EntityDefinition definition, PowerupType type)
+    public PowerupBase(Player player, EntityDefinition powerupDef, EntityDefinition? itemDef, PowerupType type)
     {
         m_player = player;
-        EntityDefinition = definition;
+        PowerupDefinition = powerupDef;
+        ItemDefinition = itemDef;
         PowerupType = type;
 
-        if (EntityDefinition.Properties.Powerup.Color != null)
+        if (PowerupDefinition.Properties.Powerup.Color != null)
         {
-            PowerupColor = GetColor(EntityDefinition.Properties.Powerup.Color);
+            PowerupColor = GetColor(PowerupDefinition.Properties.Powerup.Color);
             DrawColor = PowerupColor;
-            PowerupAlpha = (float)EntityDefinition.Properties.Powerup.Color.Alpha;
+            PowerupAlpha = (float)PowerupDefinition.Properties.Powerup.Color.Alpha;
             DrawAlpha = PowerupAlpha;
         }
 
         SetTics();
         InitType();
 
-        if (EntityDefinition.Properties.Powerup.Colormap != null)
+        if (PowerupDefinition.Properties.Powerup.Colormap != null)
             EffectType = PowerupEffectType.ColorMap;
         else if (DrawColor.HasValue)
             EffectType = PowerupEffectType.Color;
     }
 
-    public PowerupBase(Player player, EntityDefinition definition, PowerupModel model)
+    public PowerupBase(Player player, EntityDefinition powerupDef, PowerupModel model)
     {
         m_player = player;
-        EntityDefinition = definition;
+        PowerupDefinition = powerupDef;
         PowerupType = (PowerupType)model.PowerupType;
         PowerupColor = ColorModel.ToColor(model.PowerupColor);
         DrawColor = ColorModel.ToColor(model.DrawColor);
@@ -74,7 +76,7 @@ public class PowerupBase : IPowerup
     {
         return new PowerupModel()
         {
-            Name = EntityDefinition.Name.ToString(),
+            Name = PowerupDefinition.Name.ToString(),
             PowerupType = (int)PowerupType,
             PowerupColor = ColorModel.ToColorModel(PowerupColor),
             DrawColor = ColorModel.ToColorModel(DrawColor),
@@ -91,10 +93,10 @@ public class PowerupBase : IPowerup
 
     private void SetTics()
     {
-        if (EntityDefinition.Properties.Powerup.Duration < 0)
-            m_tics = -EntityDefinition.Properties.Powerup.Duration * (int)Constants.TicksPerSecond;
+        if (PowerupDefinition.Properties.Powerup.Duration < 0)
+            m_tics = -PowerupDefinition.Properties.Powerup.Duration * (int)Constants.TicksPerSecond;
         else
-            m_tics = EntityDefinition.Properties.Powerup.Duration;
+            m_tics = PowerupDefinition.Properties.Powerup.Duration;
 
         if (PowerupType == PowerupType.Strength)
         {
@@ -169,8 +171,8 @@ public class PowerupBase : IPowerup
         }
         else if (PowerupType == PowerupType.Invulnerable)
         {
-            EntityDefinition.Properties.Powerup.Color = new PowerupColor("00 00 00");
-            EntityDefinition.Properties.Powerup.Colormap = new PowerupColorMap((0, 0, 0, 0));
+            PowerupDefinition.Properties.Powerup.Color = new PowerupColor("00 00 00");
+            PowerupDefinition.Properties.Powerup.Colormap = new PowerupColorMap((0, 0, 0, 0));
         }
     }
 
