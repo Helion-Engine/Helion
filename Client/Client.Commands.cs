@@ -587,6 +587,24 @@ public partial class Client
             m_layerManager.WorldLayer.AddCommand(TickCommands.CenterView);
     }
 
+    [ConsoleCommand("inventory.list", "Lists the players inventory")]
+    private void CommandInventoryList(ConsoleCommandEventArgs args)
+    {
+        var player = m_layerManager.WorldLayer?.World.Player;
+        if (player == null)
+            return;
+
+        foreach (var item in player.Inventory.GetInventoryItems().Concat(player.Inventory.Weapons.GetOwnedWeapons()))
+            LogInventory(item.Definition.Name, item.Amount, item.Definition.Properties.Inventory.MaxAmount);
+        if (player.ArmorDefinition != null)
+            LogInventory(player.ArmorDefinition.Name, player.Armor, player.ArmorDefinition.Properties.Armor.SaveAmount);
+    }
+
+    private static void LogInventory(string name, int amount, int max)
+    {
+        Log.Info($"{name}: {amount}/{max}");
+    }
+
     [ConsoleCommand("inventory.clear", "Clears the players inventory")]
     private void CommandInventoryClear(ConsoleCommandEventArgs args) =>
         AddWorldTickCommand(DoInventoryClear, args);

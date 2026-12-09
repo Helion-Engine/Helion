@@ -211,6 +211,8 @@ public sealed class Inventory
     public void RemovePowerup(IPowerup powerup)
     {
         Powerups.Remove(powerup);
+        if (powerup.ItemDefinition != null)
+            Remove(powerup.ItemDefinition.Name, 1);
         SetPriorityPowerupEffects();
         powerup.Destroy();
     }
@@ -218,7 +220,11 @@ public sealed class Inventory
     public void ClearPowerups()
     {
         for (int i = 0; i < Powerups.Count; i++)
-            Remove(Powerups[i].EntityDefinition.Name, 1);
+        {
+            var powerup = Powerups[i];
+            if (powerup.ItemDefinition != null)
+                Remove(powerup.ItemDefinition.Name, 1);
+        }
         Powerups.Clear();
         PowerupEffectColor = null;
         PowerupEffectColorMap = null;
@@ -232,7 +238,8 @@ public sealed class Inventory
             IPowerup powerup = Powerups[i];
             if (powerup.Tick(Owner) == InventoryTickStatus.Destroy)
             {
-                Remove(powerup.EntityDefinition.Name, 1);
+                if (powerup.ItemDefinition != null)
+                    Remove(powerup.ItemDefinition.Name, 1);
                 Powerups.RemoveAt(i);
                 i--;
                 setPriority = true;
@@ -314,7 +321,7 @@ public sealed class Inventory
             return;
 
         int index = definition.Name.StartsWith(PowerString, StringComparison.OrdinalIgnoreCase) ? PowerString.Length : 0;
-        DoGivePowerup(powerupDef, definition.Name.AsSpan(index));
+        DoGivePowerup(powerupDef, definition, definition.Name.AsSpan(index));
     }
 
     private void AddPowerupGiver(EntityDefinition definition)
@@ -330,10 +337,10 @@ public sealed class Inventory
         if (powerupDef == null)
             return;
 
-        DoGivePowerup(powerupDef, typeKey);
+        DoGivePowerup(powerupDef, definition, typeKey);
     }
 
-    private void DoGivePowerup(EntityDefinition powerupDef, ReadOnlySpan<char> type)
+    private void DoGivePowerup(EntityDefinition powerupDef, EntityDefinition itemDef, ReadOnlySpan<char> type)
     {
         PowerupType powerupType = GetPowerupType(type);
         if (powerupType == PowerupType.None)
@@ -347,7 +354,7 @@ public sealed class Inventory
             return;
         }
 
-        Powerups.Add(new PowerupBase(Owner, powerupDef, powerupType));
+        Powerups.Add(new PowerupBase(Owner, powerupDef, itemDef, powerupType));
         SetPriorityPowerupEffects();
     }
 

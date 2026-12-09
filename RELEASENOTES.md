@@ -28,6 +28,7 @@
 - Fix UMAPINFO incorrectly parsing data before a single line comment inside a multi-line comment.
 - Fix pickup ammo type on custom items causing custom ammo amounts not to work.
 - Use nearest black colormap index to spectre/shadow rendering in palette colormode. Fixes wads that do not use index 0 as black.
+- Fix powerup items not being removed from inventory causing No switch with owned item/Allow switch with owned item not to function correctly.
 
 ## Misc:
 - General blockmap traversal improvements.
