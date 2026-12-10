@@ -2169,72 +2169,8 @@
                           "tranmap": null,
                           "translation": null,
                           "translucency": false,
-                          "conditions": [
-                            {
-                              "condition": 5,
-                              "param": 0,
-                              "param2": 0
-                            }
-                          ],
                           "children": [],
-                          "patch": "CLIPA0"
-                        }
-                      },
-                      {
-                        "graphic": {
-                          "x": 0,
-                          "y": 0,
-                          "alignment": 58,
-                          "tranmap": null,
-                          "translation": null,
-                          "translucency": false,
-                          "conditions": [
-                            {
-                              "condition": 5,
-                              "param": 1,
-                              "param2": 0
-                            }
-                          ],
-                          "children": [],
-                          "patch": "SHELA0"
-                        }
-                      },
-                      {
-                        "graphic": {
-                          "x": 0,
-                          "y": 0,
-                          "alignment": 58,
-                          "tranmap": null,
-                          "translation": null,
-                          "translucency": false,
-                          "conditions": [
-                            {
-                              "condition": 5,
-                              "param": 3,
-                              "param2": 0
-                            }
-                          ],
-                          "children": [],
-                          "patch": "ROCKA0"
-                        }
-                      },
-                      {
-                        "graphic": {
-                          "x": 0,
-                          "y": 0,
-                          "alignment": 58,
-                          "tranmap": null,
-                          "translation": null,
-                          "translucency": false,
-                          "conditions": [
-                            {
-                              "condition": 5,
-                              "param": 2,
-                              "param2": 0
-                            }
-                          ],
-                          "children": [],
-                          "patch": "CELLA0"
+                          "patch": "$AmmoIcon"
                         }
                       }
                     ]

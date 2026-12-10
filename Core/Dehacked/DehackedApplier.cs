@@ -157,7 +157,7 @@ public class DehackedApplier
         ApplyCheats(dehacked);
         ApplyMisc(dehacked, definitionEntries, composer);
 
-        ApplyPickupAmmoType(dehacked, composer);
+        ApplyPickupAmmoType(dehacked, composer, definitionEntries.EntityFrameTable);
         ApplyPickupWeaponType(dehacked, composer);
         ApplyWeaponAmmo(dehacked, composer);
         ApplyAmmoWeaponProperties(dehacked, composer);
@@ -189,7 +189,7 @@ public class DehackedApplier
         }
     }
 
-    private void ApplyPickupAmmoType(DehackedDefinition dehacked, EntityDefinitionComposer composer)
+    private void ApplyPickupAmmoType(DehackedDefinition dehacked, EntityDefinitionComposer composer, EntityFrameTable table)
     {
         foreach (var thing in m_applyPickupAmmo)
         {
@@ -199,7 +199,7 @@ public class DehackedApplier
                 if (definition == null)
                     continue;
 
-                ApplyPickupAmmoType(thing, dehacked, composer, definition, thing.PickupAmmoType.Value, thing.PickupAmmoCategory.Value);
+                ApplyPickupAmmoType(thing, dehacked, composer, table, definition, thing.PickupAmmoType.Value, thing.PickupAmmoCategory.Value);
             }
         }
     }
@@ -895,7 +895,7 @@ public class DehackedApplier
             GetEntityDefinition(dehacked, thing, composer);
     }
 
-    private void ApplyPickupAmmoType(DehackedThing thing, DehackedDefinition dehacked, EntityDefinitionComposer composer, EntityDefinition definition,
+    private void ApplyPickupAmmoType(DehackedThing thing, DehackedDefinition dehacked, EntityDefinitionComposer composer, EntityFrameTable table, EntityDefinition definition,
         int type, Id24AmmoCategory category)
     {
         Id24AmmoCategory categoryFlags = (Id24AmmoCategory)((int)category & 0xC);
@@ -923,6 +923,10 @@ public class DehackedApplier
             Log.Warn("Failed to find definition for ammo type {type} for {number} {name}", type, thing.Number, thing.Name);
             return;
         }
+
+        // Use the sprite from the normal non-box pickup as the potential HUD icon
+        if (!isBox && definition.States.Labels.TryGetValue(Constants.FrameStates.Spawn, out int frame) && frame < table.Frames.Count)
+            ammoDef.Properties.Inventory.Icon = table.Frames[frame].Sprite + "A0";
 
         EntityDefinition newAmmo;
         if (isNewAmmo)

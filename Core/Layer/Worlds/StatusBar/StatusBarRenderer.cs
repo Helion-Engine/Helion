@@ -17,6 +17,7 @@ using Helion.Strings;
 using Helion.Util;
 using Helion.Util.Configs.Components;
 using Helion.Util.Container;
+using Helion.Util.Extensions;
 using Helion.World.Entities.Definition;
 using Helion.World.Entities.Definition.Composer;
 using Helion.World.Entities.Inventories;
@@ -1158,6 +1159,16 @@ public class StatusBarRenderer
         DrawChildren(hud, carousel, pos, containerHeight, 0, rootPos);
     }
 
+    private bool TryResolveSpecialTextureName(string name, out string resolvedName)
+    {
+        if (name.EqualsIgnoreCase("$AmmoIcon"))
+            resolvedName = m_ctx.Player.Weapon?.AmmoSprite ?? "";
+        else
+            resolvedName = name;
+
+        return resolvedName.Length > 0;
+    }
+
     private void DrawSBarTexture(IHudRenderContext hud,
         string patch,
         IRenderableTextureHandle? handle,
@@ -1168,6 +1179,9 @@ public class StatusBarRenderer
         float alpha = 1.0f,
         StatusBarCropDef? cropDef = null)
     {
+        if (!TryResolveSpecialTextureName(patch, out patch))
+            return;
+
         string pName = handle == null ? ResolvePatchName(patch) : patch;
         if (handle == null && !hud.Textures.TryGet(pName, out handle) &&
             !hud.Textures.TryGet(pName, out handle, ResourceNamespace.Sprites)) return;
@@ -1771,6 +1785,9 @@ public class StatusBarRenderer
     {
         if (string.IsNullOrEmpty(patch))
             return string.Empty;
+
+        if (patch.EqualsIgnoreCase("$AmmoIcon"))
+            return patch;
 
         ReadOnlySpan<char> patchSpan = patch.AsSpan();
 

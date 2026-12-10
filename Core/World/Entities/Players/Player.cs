@@ -1634,7 +1634,7 @@ public class Player : Entity
     {
         if (IsWeapon(definition) && !Inventory.Weapons.OwnsWeapon(definition))
         {
-            Weapon? addedWeapon = Inventory.Weapons.Add(definition, this, WorldStatic.EntityManager);
+            Weapon? addedWeapon = Inventory.Weapons.Add(definition, this);
             if (giveDefaultAmmo)
                 GiveItemBase(definition, flags, autoSwitch);
 
