@@ -229,6 +229,8 @@ public static class Constants
         [Input(InputType.WeaponsAndInventory)]
         public const string PreviousWeapon = "PreviousWeapon";
         [Input(InputType.WeaponsAndInventory)]
+        public const string WeaponSlot0 = "WeaponSlot0";
+        [Input(InputType.WeaponsAndInventory)]
         public const string WeaponSlot1 = "WeaponSlot1";
         [Input(InputType.WeaponsAndInventory)]
         public const string WeaponSlot2 = "WeaponSlot2";
@@ -246,8 +248,6 @@ public static class Constants
         public const string WeaponSlot8 = "WeaponSlot8";
         [Input(InputType.WeaponsAndInventory)]
         public const string WeaponSlot9 = "WeaponSlot9";
-        [Input(InputType.WeaponsAndInventory)]
-        public const string WeaponSlot10 = "WeaponSlot10";
         [Input(InputType.WeaponsAndInventory)]
         public const string WeaponGroup1 = "WeaponGroup1";
         [Input(InputType.WeaponsAndInventory)]

@@ -24,7 +24,7 @@ public static class CommandExtensions
             TickCommands.WeaponSlot7 => DemoTickCommands.WeaponSlot7,
             TickCommands.WeaponSlot8 => DemoTickCommands.WeaponSlot8,
             TickCommands.WeaponSlot9 => DemoTickCommands.WeaponSlot9,
-            TickCommands.WeaponSlot10 => DemoTickCommands.WeaponSlot10,
+            TickCommands.WeaponSlot0 => DemoTickCommands.WeaponSlot0,
             TickCommands.WeaponGroup1 => DemoTickCommands.WeaponGroup1,
             TickCommands.WeaponGroup2 => DemoTickCommands.WeaponGroup2,
             TickCommands.WeaponGroup3 => DemoTickCommands.WeaponGroup3,

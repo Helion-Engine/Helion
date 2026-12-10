@@ -36,6 +36,7 @@ public class Config : ConfigElement<Config>, IConfig
     public ConfigDemo Demo { get; } = new();
     public ConfigSlowTick SlowTick { get; } = new();
     public ConfigWeapons Weapons { get; } = new();
+    public ConfigInternal Internal { get; } = new();
     public IConfigKeyMapping Keys => KeyMapping;
     public IConfigAliasMapping Aliases { get; }
     protected readonly ConfigKeyMapping KeyMapping = new();

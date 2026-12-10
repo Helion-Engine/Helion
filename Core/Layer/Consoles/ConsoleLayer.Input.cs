@@ -121,7 +121,7 @@ public partial class ConsoleLayer
 
         foreach ((string command, _) in m_consoleCommands.OrderBy(x => x.command))
             AssignIfBest(input, command);
-        foreach (var component in m_config.GetComponents().Where(x => !x.Value.Attribute.Legacy).OrderBy(x => x.Key))
+        foreach (var component in m_config.GetComponents().Where(x => !x.Value.Attribute.Legacy && !x.Value.Attribute.AppInternal).OrderBy(x => x.Key))
             AssignIfBestPath(input, component.Key);
         foreach (ICheat cheat in CheatManager.Cheats.OrderBy(x => x.ConsoleCommand))
             if (cheat.ConsoleCommand != null)
@@ -200,7 +200,7 @@ public partial class ConsoleLayer
         {
             foreach ((string path, ConfigComponent component) in m_config.GetComponents().OrderBy(x => x.Key))
             {
-                if (component.Attribute.Legacy)
+                if (component.Attribute.Legacy || component.Attribute.AppInternal)
                     continue;
 
                 if (path.EqualsIgnoreCase(input))

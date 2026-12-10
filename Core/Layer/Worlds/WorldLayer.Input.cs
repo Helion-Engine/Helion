@@ -45,7 +45,7 @@ public partial class WorldLayer
         (Input.WeaponSlot7,    TickCommands.WeaponSlot7),
         (Input.WeaponSlot8,    TickCommands.WeaponSlot8),
         (Input.WeaponSlot9,    TickCommands.WeaponSlot9),
-        (Input.WeaponSlot10,   TickCommands.WeaponSlot10),
+        (Input.WeaponSlot0,   TickCommands.WeaponSlot0),
         (Input.WeaponGroup1,   TickCommands.WeaponGroup1),
         (Input.WeaponGroup2,   TickCommands.WeaponGroup2),
         (Input.WeaponGroup3,   TickCommands.WeaponGroup3),

@@ -1146,7 +1146,7 @@ public class Player : Entity
         TickCommands.WeaponSlot7,
         TickCommands.WeaponSlot8,
         TickCommands.WeaponSlot9,
-        TickCommands.WeaponSlot10,
+        TickCommands.WeaponSlot0,
     ];
 
     private static TickCommands GetWeaponSlotCommand(TickCommand tickCommand)

@@ -45,8 +45,10 @@ public class ConfigInfoAttribute : Attribute
 
     public readonly bool Legacy;
 
+    public readonly bool AppInternal;
+
     public ConfigInfoAttribute(string description, bool save = true, bool serialize = false, bool demo = false, bool mapRestartRequired = false, 
-        bool restartRequired = false, bool legacy = false, bool computerRestartRequired = false)
+        bool restartRequired = false, bool legacy = false, bool computerRestartRequired = false, bool appInternal = false)
     {
         Description = description;
         Save = save;
@@ -56,6 +58,7 @@ public class ConfigInfoAttribute : Attribute
         RestartRequired = restartRequired;
         Legacy = legacy;
         ComputerRestartRequired = computerRestartRequired;
+        AppInternal = appInternal;
     }
 
     public bool GetSetWarningString(out string message)

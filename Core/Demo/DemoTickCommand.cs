@@ -20,7 +20,7 @@ public enum DemoTickCommands
     WeaponSlot7,
     WeaponSlot8,
     WeaponSlot9,
-    WeaponSlot10,
+    WeaponSlot0,
     CenterView,
     WeaponGroup1,
     WeaponGroup2,
