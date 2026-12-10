@@ -1224,7 +1224,8 @@ public class DehackedApplier
         var name = $"{GetDehackedName(dehackedAmmo.AmmoNumber, "ammo")}-{(isBox ? "box" : "clip")}";
         ammo = new EntityDefinition(composer.GetNextId(), name, null, parentClassNames)
         {
-            DehackedName = $"Ammo ({dehackedAmmo.AmmoNumber})"
+            DehackedName = $"Ammo ({dehackedAmmo.AmmoNumber})",
+            IsAmmo = true
         };
 
         composer.Add(ammo);
