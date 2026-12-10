@@ -344,7 +344,8 @@ public class DehackedApplier
         var name = GetDehackedName(dehackedWeapon.WeaponNumber, "weapon");
         weapon = new EntityDefinition(composer.GetNextId(), name, null, [Inventory.WeaponClassName])
         {
-            DehackedName = $"Weapon ({dehackedWeapon.WeaponNumber})"
+            DehackedName = $"Weapon ({dehackedWeapon.WeaponNumber})",
+            DehackedId = dehackedWeapon.WeaponNumber
         };
 
         composer.Add(weapon);
@@ -1229,6 +1230,7 @@ public class DehackedApplier
         ammo = new EntityDefinition(composer.GetNextId(), name, null, parentClassNames)
         {
             DehackedName = $"Ammo ({dehackedAmmo.AmmoNumber})",
+            DehackedId = dehackedAmmo.AmmoNumber,
             IsAmmo = true
         };
 

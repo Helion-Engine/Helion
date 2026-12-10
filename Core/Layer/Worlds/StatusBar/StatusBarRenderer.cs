@@ -100,9 +100,9 @@ public class StatusBarRenderer
     private readonly DynamicArray<RenderGlyph> m_glyphCache = new(256);
     private readonly Dictionary<string, StatusBarHudFontDef> m_hudFontLookup = [];
     private readonly SpanString m_lookupKeySpan = new(128);
-    private readonly LookupArray<EntityDefinition> m_id24PickupTypeLookup = new();
-    private readonly LookupArray<EntityDefinition> m_id24WeaponPickupTypeLookup = new();
-    private readonly LookupArray<EntityDefinition> m_id24AmmoTypeLookup = new();
+    private readonly Dictionary<int, EntityDefinition> m_id24PickupTypeLookup = new();
+    private readonly Dictionary<int, EntityDefinition> m_id24WeaponPickupTypeLookup = [];
+    private readonly Dictionary<int, EntityDefinition> m_id24AmmoTypeLookup = [];
     private readonly StatusBarConditionResolver m_resolver;
 
     private readonly Func<IHudRenderContext, StatusBarHudFontDef, char, string> m_getHudFontPatch;
@@ -134,7 +134,7 @@ public class StatusBarRenderer
         foreach (StatusBarHudFontDef f in sbarDef.HudFonts)
             m_hudFontLookup[f.Name] = f;
 
-        BuildLookups(m_archiveCollection.EntityDefinitionComposer);
+        BuildLookups(m_archiveCollection.EntityDefinitionComposer, m_archiveCollection.Dehacked);
 
         m_getHudFontPatch = GetHudFontPatch;
         m_getFontNumberPatch = GetFontPatch;
@@ -142,7 +142,7 @@ public class StatusBarRenderer
         m_resolver = new(m_id24PickupTypeLookup, m_id24WeaponPickupTypeLookup, m_id24AmmoTypeLookup);
     }
 
-    private void BuildLookups(EntityDefinitionComposer composer)
+    private void BuildLookups(EntityDefinitionComposer composer, DehackedDefinition? dehacked)
     {
         foreach (var enumValue in Enum.GetValues<Id24PickupType>())
         {
@@ -152,7 +152,7 @@ public class StatusBarRenderer
 
             var def = composer.GetByName(Constants.Id24PickupLookup[value]);
             if (def != null)
-                m_id24PickupTypeLookup.Set(value, def);
+                m_id24PickupTypeLookup[value] = def;
         }
 
         foreach (var enumValue in Enum.GetValues<Id24WeaponPickupType>())
@@ -163,7 +163,7 @@ public class StatusBarRenderer
 
             var def = composer.GetByName(Constants.Id24WeaponsById[value]);
             if (def != null)
-                m_id24WeaponPickupTypeLookup.Set(value, def);
+                m_id24WeaponPickupTypeLookup[value] = def;
         }
 
         foreach (var enumValue in Enum.GetValues<Id24AmmoType>())
@@ -188,7 +188,19 @@ public class StatusBarRenderer
             if (def == null)
                 continue;
 
-            m_id24AmmoTypeLookup.Set(value, def);
+            m_id24AmmoTypeLookup[value] = def;
+        }
+
+        if (dehacked != null)
+        {
+            foreach (var item in dehacked.AmmoDefinitionLookup)
+            {
+                if (!item.Key.Box)
+                    m_id24AmmoTypeLookup[item.Value.DehackedId] = item.Value;
+            }
+
+            foreach (var def in dehacked.WeaponDefinitionLookup.Values)
+                m_id24WeaponPickupTypeLookup[def.DehackedId] = def;
         }
     }
 

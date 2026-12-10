@@ -48,6 +48,7 @@ public class EntityDefinition
     public bool DefinitionSet;
     public bool IgnoreVanillaSpriteLookup;
     public bool ValidForMonsterCloset;
+    public int DehackedId;
 
     public EntityFrame? HealFrame;
 
