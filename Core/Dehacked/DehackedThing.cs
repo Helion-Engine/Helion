@@ -49,4 +49,6 @@ public class DehackedThing
     public string? TranslationLump { get; set; }
     public double? SelfDamageFactor { get; set; }
     public int? BloodColor { get; set; }
+
+    public override string ToString() => Name;
 }

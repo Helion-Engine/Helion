@@ -45,6 +45,7 @@ public partial class DehackedDefinition
     public Dictionary<int, string> SoundLookup = [];
     public Dictionary<int, EntityDefinition> EntityDefinitionLookup = [];
     public Dictionary<int, EntityDefinition> WeaponDefinitionLookup = [];
+    public Dictionary<AmmoKey, EntityDefinition> AmmoDefinitionLookup = [];
 
     private readonly StringBuilder m_sb = new();
 

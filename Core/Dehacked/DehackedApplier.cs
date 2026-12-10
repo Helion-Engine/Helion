@@ -31,6 +31,7 @@ namespace Helion.Dehacked;
 public class DehackedApplier
 {
     record struct InitialRaise(EntityDefinition Definition, bool Raise);
+    record struct WeaponAmmo(EntityDefinition Definition, int AmmoType);
 
     private static readonly Regex[] LevelRegex =
     [
@@ -115,6 +116,7 @@ public class DehackedApplier
     private readonly Dictionary<int, string> m_newSpriteLookup = [];
     private readonly List<DehackedThing> m_applyPickupAmmo = [];
     private readonly List<DehackedThing> m_applyPickupWeapon = [];
+    private readonly List<WeaponAmmo> m_applyWeaponAmmo = [];
     private EntityDefinition? m_playerDefinition;
     private int m_ammoDefIndex;
 
@@ -157,6 +159,8 @@ public class DehackedApplier
 
         ApplyPickupAmmoType(dehacked, composer);
         ApplyPickupWeaponType(dehacked, composer);
+        ApplyWeaponAmmo(dehacked, composer);
+        ApplyAmmoWeaponProperties(dehacked, composer);
 
         ApplyBexText(dehacked, definitionEntries.Language);
         ApplyBexPars(dehacked, definitionEntries.MapInfoDefinition);
@@ -165,6 +169,12 @@ public class DehackedApplier
             DefinitionStateApplier.SetDefinitionStateIndices(definitionEntries.EntityFrameTable, definition);
 
         RemoveLabels.Clear();
+    }
+
+    private void ApplyWeaponAmmo(DehackedDefinition dehacked, EntityDefinitionComposer composer)
+    {
+        foreach (var item in m_applyWeaponAmmo)
+            SetWeaponAmmo(dehacked, item.Definition, [], item.AmmoType, warn: true);
     }
 
     private void ApplyPickupWeaponType(DehackedDefinition dehacked, EntityDefinitionComposer composer)
@@ -230,22 +240,13 @@ public class DehackedApplier
             return;
 
         var initialRaise = new List<InitialRaise>();
-        var properties = new List<WeaponProperty>();
-        for (int i = 0; i < 8; i++)
-        {
-            var weaponDef = GetWeaponDefinition(i, composer);
-            if (weaponDef == null)
-                continue;
-            properties.Add(weaponDef.Properties.Weapons);
-        }
+        var properties = GetWeaponProperties(composer);
 
         var setWeaponSlot = false;
         var setInitialRaised = false;
         foreach (var weapon in dehacked.Weapons)
         {
-            var weaponDef = GetWeaponDefinition(weapon.WeaponNumber, composer);
-            if (weaponDef == null)
-                weaponDef = CreateNewWeapon(weapon, composer);
+            var weaponDef = GetOrCreateWeaponDefinition(weapon, composer);
 
             // Deselect and select are backwards in dehacked...
             if (weapon.DeselectFrame.HasValue)
@@ -259,7 +260,11 @@ public class DehackedApplier
             if (weapon.FiringFrame.HasValue)
                 ApplyThingFrame(dehacked, entityFrameTable, weaponDef, weapon.FiringFrame.Value, Constants.FrameStates.Flash);
             if (weapon.AmmoType.HasValue)
-                SetWeaponAmmo(weaponDef, properties, weapon.AmmoType.Value);
+            {
+                // This needs to also be applied later when all potential new ammo definitions are setup so don't warn here
+                SetWeaponAmmo(dehacked, weaponDef, properties, weapon.AmmoType.Value, warn: false);
+                m_applyWeaponAmmo.Add(new WeaponAmmo(weaponDef, weapon.AmmoType.Value));
+            }
             if (weapon.AmmoPerShot.HasValue)
             {
                 weaponDef.Properties.Weapons.AmmoUse = weapon.AmmoPerShot.Value;
@@ -317,6 +322,20 @@ public class DehackedApplier
         }
     }
 
+    private List<WeaponProperty> GetWeaponProperties(EntityDefinitionComposer composer)
+    {
+        var properties = new List<WeaponProperty>();
+        for (int i = 0; i < 8; i++)
+        {
+            var weaponDef = GetWeaponDefinition(i, composer);
+            if (weaponDef == null)
+                continue;
+            properties.Add(weaponDef.Properties.Weapons);
+        }
+
+        return properties;
+    }
+
     private EntityDefinition CreateNewWeapon(DehackedWeapon dehackedWeapon, EntityDefinitionComposer composer)
     {
         if (m_dehacked.WeaponDefinitionLookup.TryGetValue(dehackedWeapon.WeaponNumber, out var weapon))
@@ -341,7 +360,7 @@ public class DehackedApplier
         return composer.GetByName(Constants.Id24WeaponsById[id]);
     }
 
-    private static void RemapWeaponSlotPriorities(DehackedDefinition dehacked, EntityDefinitionComposer composer, GameInfoDef gameDef)
+    private void RemapWeaponSlotPriorities(DehackedDefinition dehacked, EntityDefinitionComposer composer, GameInfoDef gameDef)
     {
         foreach (var weaponName in Constants.Id24WeaponsById)
         {
@@ -468,7 +487,7 @@ public class DehackedApplier
         weaponDef.Flags.SetWeaponNoAutoSwitch((flags & Mbf21WeaponFlags.NOAUTOSWITCHTO) != 0);
     }
 
-    private static void SetWeaponAmmo(EntityDefinition weaponDef, List<WeaponProperty> properties, int ammoType)
+    private static void SetWeaponAmmo(DehackedDefinition dehacked, EntityDefinition weaponDef, List<WeaponProperty> properties, int ammoType, bool warn)
     {
         switch (ammoType)
         {
@@ -488,10 +507,19 @@ public class DehackedApplier
                 weaponDef.Properties.Weapons.AmmoType = string.Empty;
                 break;
             default:
-                Warning($"Invalid ammo type {ammoType}");
+                if (dehacked.AmmoDefinitionLookup.TryGetValue(new AmmoKey(ammoType, false), out var ammoDef))
+                {
+                    weaponDef.Properties.Weapons.AmmoType = ammoDef.Name;
+                    weaponDef.Properties.Weapons.AmmoTypeDef = ammoDef;
+                }
+                else if (warn)
+                {
+                    Warning($"Invalid ammo type {ammoType}");
+                }
                 break;
         }
 
+        // Need to carry over ammo use and give when changing weapon ammo types
         foreach (var property in properties)
         {
             if (property.AmmoType != weaponDef.Properties.Weapons.AmmoType)
@@ -501,7 +529,12 @@ public class DehackedApplier
         }
     }
 
-    private static EntityDefinition? GetWeaponDefinition(int weaponNumber, EntityDefinitionComposer composer)
+    private EntityDefinition GetOrCreateWeaponDefinition(DehackedWeapon weapon, EntityDefinitionComposer composer)
+    {
+        return GetWeaponDefinition(weapon.WeaponNumber, composer, warn: false) ?? CreateNewWeapon(weapon, composer);
+    }
+
+    private EntityDefinition? GetWeaponDefinition(int weaponNumber, EntityDefinitionComposer composer, bool warn = true)
     {
         switch (weaponNumber)
         {
@@ -525,7 +558,12 @@ public class DehackedApplier
                 return composer.GetByName("SuperShotgun");
         }
 
-        Warning($"Invalid weapon {weaponNumber}");
+        if (m_dehacked.WeaponDefinitionLookup.TryGetValue(weaponNumber, out var weapon))
+            return weapon;
+
+        if (warn)
+            Warning($"Invalid weapon {weaponNumber}");
+
         return null;
     }
 
@@ -869,24 +907,36 @@ public class DehackedApplier
             return;
         }
 
-        var ammoLookup = category == Id24AmmoCategory.Default ? dehacked.AmmoNames : dehacked.AmmoDoubleNames;
-        if (type < 0 || type >= ammoLookup.Length)
+        var isBox = category != Id24AmmoCategory.Default;
+        var isNewAmmo = dehacked.AmmoDefinitionLookup.TryGetValue(new AmmoKey(type, isBox), out var ammoDef);
+        if (!isNewAmmo)
         {
-            Log.Warn("Invalid ammo type {type} for {number} {name}", type, thing.Number, thing.Name);
-            return;
+            var ammoLookup = isBox ? dehacked.AmmoDoubleNames : dehacked.AmmoNames;
+            if (type < 0 || type >= ammoLookup.Length)
+                return;
+
+            ammoDef = composer.GetByName(ammoLookup[type]);
         }
 
-        var ammoDef = composer.GetByName(ammoLookup[type]);
         if (ammoDef == null)
         {
             Log.Warn("Failed to find definition for ammo type {type} for {number} {name}", type, thing.Number, thing.Name);
             return;
         }
 
-        var newAmmo = new EntityDefinition(composer.GetNextId(), $"*deh/{thing.Number}/AmmoPickup{m_ammoDefIndex++}", null, ammoDef.ParentClassNames);
-        newAmmo.Properties.Inventory.Amount = ammoDef.Properties.Inventory.Amount;
-        newAmmo.Properties.Inventory.MaxAmount = ammoDef.Properties.Inventory.MaxAmount;
-        newAmmo.Properties.Ammo = ammoDef.Properties.Ammo;
+        EntityDefinition newAmmo;
+        if (isNewAmmo)
+        {
+            newAmmo = ammoDef;
+        }
+        else
+        {
+            newAmmo = new EntityDefinition(composer.GetNextId(), $"*deh/{thing.Number}/AmmoPickup{m_ammoDefIndex++}", null, ammoDef.ParentClassNames);
+            newAmmo.Properties.Inventory.Amount = ammoDef.Properties.Inventory.Amount;
+            newAmmo.Properties.Inventory.MaxAmount = ammoDef.Properties.Inventory.MaxAmount;
+            newAmmo.Properties.Ammo = ammoDef.Properties.Ammo;
+        }
+
         definition.Properties.AddTranslatedPickup(newAmmo);
 
         if (category == Id24AmmoCategory.Weapon)
@@ -1081,31 +1131,40 @@ public class DehackedApplier
             return $"*deh/{mnemonic}";
     }
 
-    private static void ApplyAmmo(DehackedDefinition dehacked, EntityDefinitionComposer composer)
+    private static void ApplyAmmoWeaponProperties(DehackedDefinition dehacked, EntityDefinitionComposer composer)
     {
         var weaponDefs = GetAmmoWeaponDefinitions(dehacked, composer);
 
         foreach (var ammo in dehacked.Ammo)
-        {
-            if (ammo.AmmoNumber < 0 || ammo.AmmoNumber >= dehacked.AmmoNames.Length)
+        {;
+            string[] weapons = [];
+            EntityDefinition[] ammoWeaponDefs = [];
+            if ((ammo.AmmoNumber < 0 || ammo.AmmoNumber >= dehacked.AmmoNames.Length) && dehacked.AmmoDefinitionLookup.TryGetValue(new AmmoKey(ammo.AmmoNumber, false), out var ammoTypeDef))
             {
-                Warning($"Invalid ammo {ammo.AmmoNumber}");
-                continue;
+                var getWeapons = new List<string>();
+                var getWeaponDefs = new List<EntityDefinition>();
+                foreach (var item in dehacked.WeaponDefinitionLookup)
+                {
+                    if (item.Value.Properties.Weapons.AmmoTypeDef == ammoTypeDef)
+                    {
+                        getWeapons.Add(item.Value.Name);
+                        getWeaponDefs.Add(item.Value);
+                    }
+                }
+
+                weapons = [.. getWeapons];
+                ammoWeaponDefs = [.. getWeaponDefs];
+            }
+            else
+            {
+
+                weapons = dehacked.AmmoToWeaponNames[ammo.AmmoNumber];
+                ammoWeaponDefs = weaponDefs[ammo.AmmoNumber];
             }
 
-            var normalAmmo = composer.GetByName(dehacked.AmmoNames[ammo.AmmoNumber]);
-            var boxAmmo = composer.GetByName(dehacked.AmmoDoubleNames[ammo.AmmoNumber]);
-            var weapons = dehacked.AmmoToWeaponNames[ammo.AmmoNumber];
-            ApplyAmmo(normalAmmo, ammo, 1);
-            ApplyAmmo(boxAmmo, ammo, 5);
+
             ApplyWeaponAmmo(composer, weapons, ammo);
 
-            ApplyId24Ammo(composer, normalAmmo, boxAmmo, ammo);
-
-            if (ammo.AmmoNumber >= weaponDefs.Count)
-                continue;
-
-            var ammoWeaponDefs = weaponDefs[ammo.AmmoNumber];
             if (ammo.WeaponAmmo.HasValue)
             {
                 foreach (var weaponDef in ammoWeaponDefs)
@@ -1124,6 +1183,53 @@ public class DehackedApplier
                     weaponDef.Properties.Weapons.DeathmatchAmmoGive = ammo.DeathmatchWeaponAmmo.Value;
             }
         }
+    }
+
+    private static void ApplyAmmo(DehackedDefinition dehacked, EntityDefinitionComposer composer)
+    {
+        foreach (var ammo in dehacked.Ammo)
+        {
+            EntityDefinition? normalAmmo;
+            EntityDefinition? boxAmmo;
+            if (ammo.AmmoNumber < 0 || ammo.AmmoNumber >= dehacked.AmmoNames.Length)
+            {
+                CreateNewAmmoDefinitions(dehacked, composer, ammo, out normalAmmo, out boxAmmo);
+            }
+            else
+            {
+                normalAmmo = composer.GetByName(dehacked.AmmoNames[ammo.AmmoNumber]);
+                boxAmmo = composer.GetByName(dehacked.AmmoDoubleNames[ammo.AmmoNumber]);
+            }
+
+            ApplyAmmo(normalAmmo, ammo, 1);
+            ApplyAmmo(boxAmmo, ammo, 5);
+            ApplyId24Ammo(composer, normalAmmo, boxAmmo, ammo);
+        }
+    }
+
+    private static void CreateNewAmmoDefinitions(DehackedDefinition dehacked, EntityDefinitionComposer composer, DehackedAmmo ammo, out EntityDefinition normalAmmo, out EntityDefinition boxAmmo)
+    {
+        normalAmmo = CreateNewAmmo(dehacked, composer, ammo, [Inventory.AmmoClassName], false);
+        boxAmmo = CreateNewAmmo(dehacked, composer, ammo, [Inventory.AmmoClassName], true);
+        boxAmmo.BaseInventoryDefinition = normalAmmo;
+        boxAmmo.BaseInventoryName = normalAmmo.Name;
+    }
+
+    private static EntityDefinition CreateNewAmmo(DehackedDefinition dehacked, EntityDefinitionComposer composer, DehackedAmmo dehackedAmmo, IList<string> parentClassNames, bool isBox)
+    {
+        var ammoKey = new AmmoKey(dehackedAmmo.AmmoNumber, isBox);
+        if (dehacked.AmmoDefinitionLookup.TryGetValue(ammoKey, out var ammo))
+            return ammo;
+
+        var name = $"{GetDehackedName(dehackedAmmo.AmmoNumber, "ammo")}-{(isBox ? "box" : "clip")}";
+        ammo = new EntityDefinition(composer.GetNextId(), name, null, parentClassNames)
+        {
+            DehackedName = $"Ammo ({dehackedAmmo.AmmoNumber})"
+        };
+
+        composer.Add(ammo);
+        dehacked.AmmoDefinitionLookup[ammoKey] = ammo;
+        return ammo;
     }
 
     private static void ApplyWeaponAmmo(EntityDefinitionComposer composer, string[] weapons, DehackedAmmo ammo)
