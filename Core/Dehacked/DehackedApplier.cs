@@ -961,8 +961,11 @@ public class DehackedApplier
         }
 
         // Use the sprite from the normal non-box pickup as the potential HUD icon
-        if (!isBox && definition.States.Labels.TryGetValue(Constants.FrameStates.Spawn, out int frame) && frame < table.Frames.Count)
+        if (isNewAmmo && !isBox && ammoDef.Properties.Inventory.Icon.Length == 0 &&
+            definition.States.Labels.TryGetValue(Constants.FrameStates.Spawn, out int frame) && frame < table.Frames.Count)
+        {
             ammoDef.Properties.Inventory.Icon = table.Frames[frame].Sprite + "A0";
+        }
 
         EntityDefinition newAmmo;
         if (isNewAmmo)

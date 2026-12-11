@@ -258,7 +258,7 @@ Pickup message = USER_GOTDOMINUS
 Pickup sound = 33
 
 Thing 1505 (Dominus Cannon Unlimited)
-ID # = 8002
+ID # = 8004
 Hit points = 1000
 Width = 1310720
 Height = 1048576
