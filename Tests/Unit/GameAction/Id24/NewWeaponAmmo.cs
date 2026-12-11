@@ -34,14 +34,14 @@ public class NewWeaponAmmo
         weaponSlots[3].Should().Equal("Shotgun", "SuperShotgun");
         weaponSlots[4].Should().Equal("Chaingun");
         weaponSlots[5].Should().Equal("RocketLauncher");
-        weaponSlots[6].Should().Equal("PlasmaRifle");
+        weaponSlots[6].Should().Equal("PlasmaRifle", "*deh/weapon70");
         weaponSlots[7].Should().Equal("BFG9000");
-        weaponSlots[8].Count.Should().Be(1);
-        weaponSlots[9].Count.Should().Be(1);
+        weaponSlots[8].Should().Equal("*deh/weapon69");
+        weaponSlots[9].Should().Equal("*deh/weapon420");
 
         var slot8 = GetEntityDefinitions(weaponSlots[8]);
         slot8.Length.Should().Be(1);
-        AssertWeapon(slot8[0], 69, GameActions.GetEntityDefinition(World, "Clip"), 1, 20);
+        AssertWeapon(slot8[0], 69, GameActions.GetEntityDefinition(World, "Clip"), 1, 70);
 
         // Two are mapped to the same id since we need one item for normal ammo and a second for box ammo
         var newAmmoDefs = GetEntityDefinitionsByDehackedId(100);
@@ -56,7 +56,7 @@ public class NewWeaponAmmo
 
         Player.GiveAllWeapons(World.EntityManager.DefinitionComposer);
         var weapons = Player.Inventory.Weapons.GetWeaponsInSelectionOrder();
-        weapons.Count.Should().Be(11);
+        weapons.Count.Should().Be(12);
 
         weapons[0].Definition.Name.Should().Be("Fist");
         weapons[1].Definition.Name.Should().Be("Chainsaw");
@@ -66,12 +66,18 @@ public class NewWeaponAmmo
         weapons[5].Definition.Name.Should().Be("Chaingun");
         weapons[6].Definition.Name.Should().Be("RocketLauncher");
         weapons[7].Definition.Name.Should().Be("PlasmaRifle");
-        weapons[8].Definition.Name.Should().Be("BFG9000");
-        weapons[9].Definition.DehackedId.Should().Be(69);
-        weapons[10].Definition.DehackedId.Should().Be(420);
+        weapons[8].Definition.Name.Should().Be("*deh/weapon70");
+        weapons[9].Definition.Name.Should().Be("BFG9000");
+        weapons[10].Definition.Name.Should().Be("*deh/weapon69");
+        weapons[11].Definition.Name.Should().Be("*deh/weapon420");
 
-        weapons[9].AmmoSprite.EqualsIgnoreCase("CLIPA0").Should().BeTrue();
-        weapons[10].AmmoSprite.EqualsIgnoreCase("ROCKA0").Should().BeTrue();
+        weapons[8].Definition.DehackedId.Should().Be(70);
+        weapons[10].Definition.DehackedId.Should().Be(69);
+        weapons[11].Definition.DehackedId.Should().Be(420);
+
+        weapons[8].AmmoSprite.Length.Should().Be(0);
+        weapons[10].AmmoSprite.EqualsIgnoreCase("CLIPA0").Should().BeTrue();
+        weapons[11].AmmoSprite.EqualsIgnoreCase("ROCKA0").Should().BeTrue();
     }
 
     [Fact(DisplayName = "Player picks up new weapon")]

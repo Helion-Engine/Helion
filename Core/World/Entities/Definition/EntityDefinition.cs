@@ -48,6 +48,7 @@ public class EntityDefinition
     public bool DefinitionSet;
     public bool IgnoreVanillaSpriteLookup;
     public bool ValidForMonsterCloset;
+    // Only unique per type (thing, weapon, ammo, etc)
     public int DehackedId;
 
     public EntityFrame? HealFrame;
