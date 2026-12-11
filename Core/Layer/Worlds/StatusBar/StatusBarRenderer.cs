@@ -391,6 +391,12 @@ public class StatusBarRenderer
         foreach (StatusBarElementWrapper t in layout.Children)
             ResolveElementTextures(hud, t, textures);
 
+        foreach (var ammo in m_ctx.World.EntityManager.DefinitionComposer.GetAmmoDefinitions())
+        {
+            if (ammo.Properties.Inventory.Icon.Length > 0)
+                textures.Add(new FakeArrayTexture(ammo.Properties.Inventory.Icon));
+        }
+
         foreach (var item in m_fontNumberLookup)
         {
             for (char c = '0'; c <= '9'; c++)
