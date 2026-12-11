@@ -248,6 +248,9 @@ public class DehackedApplier
         {
             var weaponDef = GetOrCreateWeaponDefinition(weapon, composer);
 
+            if (dehacked.WeaponDefinitionLookup.ContainsKey(weaponDef.DehackedId))
+                CheckNewWeaponFrames(weapon);
+
             // Deselect and select are backwards in dehacked...
             if (weapon.DeselectFrame.HasValue)
                 ApplyThingFrame(dehacked, entityFrameTable, weaponDef, weapon.DeselectFrame.Value, Constants.FrameStates.Select);
@@ -320,6 +323,29 @@ public class DehackedApplier
             if (m_playerDefinition != null && m_playerDefinition.Properties.Player.StartItem.Count(x => x.ForceInitialWeaponRaise) > 1)
                 Log.Error("More than one initial raise weapon set");
         }
+    }
+
+    private static void CheckNewWeaponFrames(DehackedWeapon weapon)
+    {
+        string? warning = null;
+        if (!weapon.DeselectFrame.HasValue)
+            warning = GetMissingWeaponFrameWarning(weapon, "deselect");
+        if (!weapon.SelectFrame.HasValue)
+            warning = GetMissingWeaponFrameWarning(weapon, "select");
+        if (!weapon.BobbingFrame.HasValue)
+            warning = GetMissingWeaponFrameWarning(weapon, "bobbing");
+        if (!weapon.ShootingFrame.HasValue)
+            warning = GetMissingWeaponFrameWarning(weapon, "shooting");
+        if (!weapon.FiringFrame.HasValue)
+            warning = GetMissingWeaponFrameWarning(weapon, "firing");
+
+        if (warning != null)
+            Warning(warning);
+    }
+
+    static string GetMissingWeaponFrameWarning(DehackedWeapon weapon, string frame)
+    {
+        return $"Weapon {weapon.WeaponNumber} missing {frame}";
     }
 
     private List<WeaponProperty> GetWeaponProperties(EntityDefinitionComposer composer)
@@ -1931,5 +1957,10 @@ public class DehackedApplier
     private static void Warning(string warning)
     {
         Log.Warn($"Dehacked: {warning}");
+    }
+
+    private static void Error(string error)
+    {
+        Log.Error($"Dehacked: {error}");
     }
 }
