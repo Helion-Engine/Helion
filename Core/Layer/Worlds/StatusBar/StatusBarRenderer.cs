@@ -424,7 +424,7 @@ public class StatusBarRenderer
     {
         if (wrapper.Graphic != null)
         {
-            if (wrapper.Graphic.Patch.EqualsIgnoreCase("$AmmoIcon"))
+            if (string.Equals(wrapper.Graphic.Patch, "$AmmoIcon", StringComparison.OrdinalIgnoreCase))
                 wrapper.Graphic.Special = StatusBarGraphicSpecial.AmmoIcon;
             else
                 wrapper.Graphic.ResolvedPatchName = ResolvePatchName(wrapper.Graphic.Patch);

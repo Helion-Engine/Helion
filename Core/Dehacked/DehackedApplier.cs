@@ -332,20 +332,16 @@ public class DehackedApplier
 
     private static void CheckNewWeaponFrames(DehackedWeapon weapon)
     {
-        string? warning = null;
         if (!weapon.DeselectFrame.HasValue)
-            warning = GetMissingWeaponFrameWarning(weapon, "deselect");
+            Warning(GetMissingWeaponFrameWarning(weapon, "deselect"));
         if (!weapon.SelectFrame.HasValue)
-            warning = GetMissingWeaponFrameWarning(weapon, "select");
+            Warning(GetMissingWeaponFrameWarning(weapon, "select"));
         if (!weapon.BobbingFrame.HasValue)
-            warning = GetMissingWeaponFrameWarning(weapon, "bobbing");
+            Warning(GetMissingWeaponFrameWarning(weapon, "bobbing"));
         if (!weapon.ShootingFrame.HasValue)
-            warning = GetMissingWeaponFrameWarning(weapon, "shooting");
+            Warning(GetMissingWeaponFrameWarning(weapon, "shooting"));
         if (!weapon.FiringFrame.HasValue)
-            warning = GetMissingWeaponFrameWarning(weapon, "firing");
-
-        if (warning != null)
-            Warning(warning);
+            Warning(GetMissingWeaponFrameWarning(weapon, "firing"));
     }
 
     static string GetMissingWeaponFrameWarning(DehackedWeapon weapon, string frame)
@@ -1181,14 +1177,19 @@ public class DehackedApplier
 
         foreach (var ammo in dehacked.Ammo)
         {
+            if (NoAmmoIndices.Contains(ammo.AmmoNumber))
+                continue;
+
             var weapons = new List<string>();
             var ammoWeaponDefs = new List<EntityDefinition>();
             string? ammoTypeName = null;
 
             if (ammo.AmmoNumber >= 0 && ammo.AmmoNumber < dehacked.AmmoNames.Length)
             {
-                weapons = [.. dehacked.AmmoToWeaponNames[ammo.AmmoNumber]];
-                ammoWeaponDefs = [.. weaponDefs[ammo.AmmoNumber]];
+                if (ammo.AmmoNumber < dehacked.AmmoToWeaponNames.Length)
+                    weapons = [.. dehacked.AmmoToWeaponNames[ammo.AmmoNumber]];
+                if (ammo.AmmoNumber < weaponDefs.Count)
+                    ammoWeaponDefs = [.. weaponDefs[ammo.AmmoNumber]];
                 ammoTypeName = dehacked.AmmoNames[ammo.AmmoNumber];
             }
 
