@@ -1142,34 +1142,42 @@ public class DehackedApplier
         var weaponDefs = GetAmmoWeaponDefinitions(dehacked, composer);
 
         foreach (var ammo in dehacked.Ammo)
-        {;
-            string[] weapons = [];
-            EntityDefinition[] ammoWeaponDefs = [];
-            if ((ammo.AmmoNumber < 0 || ammo.AmmoNumber >= dehacked.AmmoNames.Length) && dehacked.AmmoDefinitionLookup.TryGetValue(new AmmoKey(ammo.AmmoNumber, false), out var ammoTypeDef))
+        {
+            var weapons = new List<string>();
+            var ammoWeaponDefs = new List<EntityDefinition>();
+            string? ammoTypeName = null;
+
+            if (ammo.AmmoNumber >= 0 && ammo.AmmoNumber < dehacked.AmmoNames.Length)
             {
-                var getWeapons = new List<string>();
-                var getWeaponDefs = new List<EntityDefinition>();
+                weapons = [.. dehacked.AmmoToWeaponNames[ammo.AmmoNumber]];
+                ammoWeaponDefs = [.. weaponDefs[ammo.AmmoNumber]];
+                ammoTypeName = dehacked.AmmoNames[ammo.AmmoNumber];
+            }
+
+            if (ammoTypeName == null && dehacked.AmmoDefinitionLookup.TryGetValue(new AmmoKey(ammo.AmmoNumber, false), out var ammoTypeDef))
+                ammoTypeName = ammoTypeDef.Name;
+            
+            if (ammoTypeName == null)
+                Warning($"Failed to find ammo definition for new ammo: {ammo.AmmoNumber}");
+
+            if (ammoTypeName != null)
+            {
                 foreach (var item in dehacked.WeaponDefinitionLookup)
                 {
-                    if (item.Value.Properties.Weapons.AmmoTypeDef == ammoTypeDef)
+                    if (item.Value.Properties.Weapons.AmmoType.EqualsIgnoreCase(ammoTypeName))
                     {
-                        getWeapons.Add(item.Value.Name);
-                        getWeaponDefs.Add(item.Value);
+                        weapons.Add(item.Value.Name);
+                        ammoWeaponDefs.Add(item.Value);
                     }
                 }
-
-                weapons = [.. getWeapons];
-                ammoWeaponDefs = [.. getWeaponDefs];
             }
-            else
+
+            foreach (var weaponName in weapons)
             {
-
-                weapons = dehacked.AmmoToWeaponNames[ammo.AmmoNumber];
-                ammoWeaponDefs = weaponDefs[ammo.AmmoNumber];
+                var weapon = composer.GetByName(weaponName);
+                if (ammo.PerAmmo.HasValue && weapon != null)
+                    weapon.Properties.Weapons.AmmoGive = ammo.PerAmmo.Value * 2;
             }
-
-
-            ApplyWeaponAmmo(composer, weapons, ammo);
 
             if (ammo.WeaponAmmo.HasValue)
             {
@@ -1238,16 +1246,6 @@ public class DehackedApplier
         composer.Add(ammo);
         dehacked.AmmoDefinitionLookup[ammoKey] = ammo;
         return ammo;
-    }
-
-    private static void ApplyWeaponAmmo(EntityDefinitionComposer composer, string[] weapons, DehackedAmmo ammo)
-    {
-        foreach (var weaponName in weapons)
-        {
-            var weapon = composer.GetByName(weaponName);
-            if (ammo.PerAmmo.HasValue && weapon != null)
-                weapon.Properties.Weapons.AmmoGive = ammo.PerAmmo.Value * 2;
-        }
     }
 
     private static List<EntityDefinition[]> GetAmmoWeaponDefinitions(DehackedDefinition dehacked, EntityDefinitionComposer composer)
