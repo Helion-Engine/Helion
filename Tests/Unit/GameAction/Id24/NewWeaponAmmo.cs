@@ -117,8 +117,23 @@ public class NewWeaponAmmo
         InventoryUtil.AssertHasWeapon(Player, "*deh/weapon70");
         var weapons = Player.Inventory.Weapons.GetWeaponsInSelectionOrder();
         weapons.Count.Should().Be(1);
-        weapons[0].AmmoDefinition.Should().BeNull();
-        weapons[0].Definition.Properties.Weapons.AmmoType.Length.Should().Be(0);
+        var weapon = weapons[0];
+        weapon.AmmoDefinition.Should().BeNull();
+        weapon.Definition.Properties.Weapons.AmmoType.Length.Should().Be(0);
+    }
+
+    [Fact(DisplayName = "Changing original ammo applies to new weapon")]
+    public void ChangingOriginalAmmoAppliestToNewWeapon()
+    {
+        Player.Inventory.Clear();
+        var superChaingun = GameActions.CreateEntity(World, "*deh/entity1502", default);
+        World.PerformItemPickup(Player, superChaingun);
+        InventoryUtil.AssertHasWeapon(Player, "*deh/weapon69");
+        var weapons = Player.Inventory.Weapons.GetWeaponsInSelectionOrder();
+        weapons.Count.Should().Be(1);
+        var weapon = weapons[0];
+        weapon.Definition.Properties.Weapons.AmmoGive.Should().Be(70);
+        weapon.Definition.Properties.Weapons.DroppedAmmoGive.Should().Be(30);
     }
 
     private void AssertWeapon(EntityDefinition def, int dehackedId, EntityDefinition ammoDef, int ammoUse, int ammoGive)
@@ -247,6 +262,10 @@ Initial frame = 1282
 Pickup weapon type = 70
 Pickup message = USER_GOTSUNLIMITEDDOMINUS
 Pickup sound = 33
+
+Ammo 0 (Clip)
+Weapon ammo = 70
+Dropped weapon ammo = 30
 
 Ammo 100 (Cannon Ammo)
 Per Ammo = 6
