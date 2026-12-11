@@ -1106,7 +1106,8 @@ public class DehackedApplier
         var newName = GetDehackedActorName(index);
         var definition = new EntityDefinition(composer.GetNextId(), newName, 0, [])
         {
-            DehackedName = thing.Name
+            DehackedName = thing.Name,
+            DehackedId = index
         };
 
         // This wasn't an option in the original game, needs to be applied to all potential projectile spawns.
