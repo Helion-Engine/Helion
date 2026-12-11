@@ -424,7 +424,11 @@ public class StatusBarRenderer
     {
         if (wrapper.Graphic != null)
         {
-            wrapper.Graphic.ResolvedPatchName = ResolvePatchName(wrapper.Graphic.Patch);
+            if (wrapper.Graphic.Patch.EqualsIgnoreCase("$AmmoIcon"))
+                wrapper.Graphic.Special = StatusBarGraphicSpecial.AmmoIcon;
+            else
+                wrapper.Graphic.ResolvedPatchName = ResolvePatchName(wrapper.Graphic.Patch);
+
             textures.Add(wrapper.Graphic);
         }
 
@@ -710,12 +714,16 @@ public class StatusBarRenderer
         if (graphic.Handle != null || !string.IsNullOrEmpty(graphic.Patch))
         {
             Align align = ConvertAlignment(graphic.Alignment);
-            if (graphic.MidOffset != 0) currentPos.X += (int)(graphic.MidOffset * m_scale.X);
+            if (graphic.MidOffset != 0)
+                currentPos.X += (int)(graphic.MidOffset * m_scale.X);
 
-            float alpha = graphic.Translucency ? 0.5f : 1.0f;
+            var alpha = graphic.Translucency ? 0.5f : 1.0f;
+            var patch = graphic.ResolvedPatchName ?? graphic.Patch;
+            if (graphic.Special != StatusBarGraphicSpecial.None && !TryResolveSpecialTextureName(graphic.Special, out patch))
+                return;
 
             DrawSBarTexture(hud,
-                graphic.ResolvedPatchName ?? graphic.Patch,
+                patch,
                 graphic.Handle,
                 currentPos,
                 align,
@@ -1177,13 +1185,11 @@ public class StatusBarRenderer
         DrawChildren(hud, carousel, pos, containerHeight, 0, rootPos);
     }
 
-    private bool TryResolveSpecialTextureName(string name, out string resolvedName)
+    private bool TryResolveSpecialTextureName(StatusBarGraphicSpecial special, out string resolvedName)
     {
-        if (name.EqualsIgnoreCase("$AmmoIcon"))
+        resolvedName = string.Empty;
+        if (special == StatusBarGraphicSpecial.AmmoIcon)
             resolvedName = m_ctx.Player.Weapon?.AmmoSprite ?? "";
-        else
-            resolvedName = name;
-
         return resolvedName.Length > 0;
     }
 
@@ -1197,9 +1203,6 @@ public class StatusBarRenderer
         float alpha = 1.0f,
         StatusBarCropDef? cropDef = null)
     {
-        if (!TryResolveSpecialTextureName(patch, out patch))
-            return;
-
         string pName = handle == null ? ResolvePatchName(patch) : patch;
         if (handle == null && !hud.Textures.TryGet(pName, out handle) &&
             !hud.Textures.TryGet(pName, out handle, ResourceNamespace.Sprites)) return;
@@ -1803,9 +1806,6 @@ public class StatusBarRenderer
     {
         if (string.IsNullOrEmpty(patch))
             return string.Empty;
-
-        if (patch.EqualsIgnoreCase("$AmmoIcon"))
-            return patch;
 
         ReadOnlySpan<char> patchSpan = patch.AsSpan();
 

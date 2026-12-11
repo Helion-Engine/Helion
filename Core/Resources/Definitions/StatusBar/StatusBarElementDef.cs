@@ -281,6 +281,12 @@ public class StatusBarCarouselDef : StatusBarBaseDef
     public bool Translucency { get; set; }
 }
 
+public enum StatusBarGraphicSpecial
+{
+    None,
+    AmmoIcon
+}
+
 public class StatusBarGraphicDef : StatusBarBaseDef, IArrayTexture
 {
     [JsonPropertyName("patch")]
@@ -294,8 +300,12 @@ public class StatusBarGraphicDef : StatusBarBaseDef, IArrayTexture
 
     [JsonIgnore]
     public GLLegacyTexture? Texture { get; set; }
+
     [JsonIgnore]
     public string FetchTextureName => Patch;
+
+    [JsonIgnore]
+    public StatusBarGraphicSpecial Special { get; set; }
 
     // v1.1 Extensions: Image Cropping
     [JsonPropertyName("width")]
