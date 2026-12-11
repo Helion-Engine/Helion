@@ -159,7 +159,7 @@ public class DehackedApplier
 
         ApplyPickupAmmoType(dehacked, composer, definitionEntries.EntityFrameTable);
         ApplyPickupWeaponType(dehacked, composer);
-        ApplyWeaponAmmo(dehacked, composer);
+        ApplyPostWeaponAmmo(dehacked);
         ApplyAmmoWeaponProperties(dehacked, composer);
 
         ApplyBexText(dehacked, definitionEntries.Language);
@@ -171,7 +171,7 @@ public class DehackedApplier
         RemoveLabels.Clear();
     }
 
-    private void ApplyWeaponAmmo(DehackedDefinition dehacked, EntityDefinitionComposer composer)
+    private void ApplyPostWeaponAmmo(DehackedDefinition dehacked)
     {
         foreach (var item in m_applyWeaponAmmo)
             SetWeaponAmmo(dehacked, item.Definition, [], item.AmmoType, warn: true);
@@ -940,14 +940,17 @@ public class DehackedApplier
         {
             var ammoLookup = isBox ? dehacked.AmmoDoubleNames : dehacked.AmmoNames;
             if (type < 0 || type >= ammoLookup.Length)
+            {
+                Warning($"Invalid pickup ammo type {type} for {thing.Number} {thing.Name}");
                 return;
+            }
 
             ammoDef = composer.GetByName(ammoLookup[type]);
         }
 
         if (ammoDef == null)
         {
-            Log.Warn("Failed to find definition for ammo type {type} for {number} {name}", type, thing.Number, thing.Name);
+            Warning($"Failed to find definition for ammo type {type} for {thing.Number} {thing.Name}");
             return;
         }
 
