@@ -22,4 +22,6 @@ public class DehackedWeapon
     public int? NoSwitchWithOwnedWeapon { get; set; }
     public int? AllowSwitchWithOwnedItem { get; set; }
     public int? NoSwitchWithOwnedItem { get; set; }
+
+    public override string ToString() => $"{WeaponNumber}";
 }

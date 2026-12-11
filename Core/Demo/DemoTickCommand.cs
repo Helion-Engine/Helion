@@ -23,4 +23,7 @@ public enum DemoTickCommands
     WeaponGroup2,
     WeaponGroup3,
     WeaponGroup4,
+    WeaponSlot8,
+    WeaponSlot9,
+    WeaponSlot0,
 }

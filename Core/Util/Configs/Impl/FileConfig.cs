@@ -107,6 +107,14 @@ public class FileConfig : Config
             Render.ContrastMode.Set(RenderContrastMode.Off);
             Render.FakeContrast.Set(true);
         }
+                
+        if (Internal.Version < (int)ConfigVersion.Version_1_2_WeaponBinds)
+        {
+            Keys.Add(Key.Zero, Constants.Input.WeaponSlot0);
+            Keys.Add(Key.Eight, Constants.Input.WeaponSlot8);
+            Keys.Add(Key.Nine, Constants.Input.WeaponSlot9);
+            Internal.Version.Set((int)ConfigVersion.Version_1_2_WeaponBinds);
+        }
     }
 
     public static string GetDefaultConfigPath(string configFolder) => Path.Combine(configFolder, IniFile);

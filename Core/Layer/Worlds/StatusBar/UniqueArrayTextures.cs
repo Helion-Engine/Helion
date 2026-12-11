@@ -24,7 +24,8 @@ internal sealed class UniqueArrayTextures
 
     public void Add(IArrayTexture arrayTexture)
     {
-        if (UniqueNames.Add(arrayTexture.FetchTextureName))
+        var name = arrayTexture.FetchTextureName;
+        if (name.Length > 0 && name[0] != '$' && UniqueNames.Add(arrayTexture.FetchTextureName))
             ArrayTextures.Add(arrayTexture);
     }
 }

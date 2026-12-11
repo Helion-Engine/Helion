@@ -101,9 +101,9 @@ public sealed class Inventory
             if (definition != null)
             {
                 if (weaponName.Equals(playerModel.AnimationWeapon, StringComparison.OrdinalIgnoreCase))
-                    Weapons.Add(definition, owner, WorldStatic.EntityManager, playerModel.AnimationWeaponFrame, playerModel.WeaponFlashFrame);
+                    Weapons.Add(definition, owner, playerModel.AnimationWeaponFrame, playerModel.WeaponFlashFrame);
                 else
-                    Weapons.Add(definition, owner, WorldStatic.EntityManager);
+                    Weapons.Add(definition, owner);
             }
         }
 

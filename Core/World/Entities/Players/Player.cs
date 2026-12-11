@@ -1144,6 +1144,9 @@ public class Player : Entity
         TickCommands.WeaponSlot5,
         TickCommands.WeaponSlot6,
         TickCommands.WeaponSlot7,
+        TickCommands.WeaponSlot8,
+        TickCommands.WeaponSlot9,
+        TickCommands.WeaponSlot0,
     ];
 
     private static TickCommands GetWeaponSlotCommand(TickCommand tickCommand)
@@ -1631,7 +1634,7 @@ public class Player : Entity
     {
         if (IsWeapon(definition) && !Inventory.Weapons.OwnsWeapon(definition))
         {
-            Weapon? addedWeapon = Inventory.Weapons.Add(definition, this, WorldStatic.EntityManager);
+            Weapon? addedWeapon = Inventory.Weapons.Add(definition, this);
             if (giveDefaultAmmo)
                 GiveItemBase(definition, flags, autoSwitch);
 

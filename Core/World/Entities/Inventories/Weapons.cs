@@ -205,7 +205,7 @@ public sealed class Weapons
         return m_inventory.CheckAmmo(weapon);
     }
 
-    public Weapon? Add(EntityDefinition definition, Player owner, EntityManager entityManager,
+    public Weapon? Add(EntityDefinition definition, Player owner,
         FrameStateModel? frameStateModel = null, FrameStateModel? flashStateModel = null)
     {
         if (OwnsWeapon(definition))
@@ -213,7 +213,7 @@ public sealed class Weapons
 
         var (slot, subSlot) = GetWeaponSlot(definition);
 
-        var weapon = new Weapon(definition, owner, entityManager, frameStateModel, flashStateModel);
+        var weapon = new Weapon(definition, owner, frameStateModel, flashStateModel);
         m_ownedWeaponsById.Set(definition.Id, weapon);
         m_ownedWeapons.Add(weapon);
         m_ownedWeapons.Sort(m_weaponSelectionOrderCompare);

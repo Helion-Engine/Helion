@@ -85,21 +85,27 @@ public class EntityDefinitionComposer
         if (definition == null)
             return null;
 
+        AddDefinitionToProperties(definition, actorDefinition.Replaces);
+
+        return definition;
+    }
+
+    private void AddDefinitionToProperties(EntityDefinition definition, string? replacesName)
+    {
         if (definition.IsType(Inventory.AmmoClassName))
             m_ammoDefinitions.Add(definition);
         else if (definition.IsType(Inventory.KeyClassName))
             m_keyDefinitions.Add(definition);
-
-        m_listDefinitions.Add(definition);
-        if (!string.IsNullOrEmpty(actorDefinition.Replaces))
-            m_definitions[actorDefinition.Replaces] = definition;
+        
+        if (!string.IsNullOrEmpty(replacesName))
+            m_definitions[replacesName] = definition;
         else
             m_definitions[definition.Name] = definition;
 
+        m_listDefinitions.Add(definition);
+
         if (definition.EditorId != null)
             m_editorNumToDefinition[definition.EditorId.Value] = definition;
-
-        return definition;
     }
 
     public EntityDefinition? GetNewDefinition(string name)
@@ -112,9 +118,7 @@ public class EntityDefinitionComposer
     {
         definition.Id = m_indexTracker.Next();
         m_definitions[definition.Name] = definition;
-        if (definition.EditorId != null)
-            m_editorNumToDefinition[definition.EditorId.Value] = definition;
-        m_listDefinitions.Add(definition);
+        AddDefinitionToProperties(definition, null);
     }
 
     public IList<EntityDefinition> GetEntityDefinitions() => m_listDefinitions;
