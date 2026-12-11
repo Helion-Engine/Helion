@@ -7,6 +7,7 @@
 - Update save/load menu styling to match updated options menu and include mouse scroll when changing pages.
 - Add profiler view. Can be toggled in Options -> Misc -> Profiler. Individual sections can be toggled through profiler.* in the console.
 - Add hud font options to switch between the loaded doom font and Helion's true type font for stats info and messages.
+- Add support for new weapons and ammo for id24hacked.
 
 ## Bug Fixes:
 - Fix various float checks would prevent floating enemies from floating up and/or getting stuck in ceilings when bunched together.
