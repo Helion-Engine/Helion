@@ -124,6 +124,11 @@ public class DehackedApplier
     private const int DehExtraSoundStart = 500;
     public const float TranslucentValue = 0.38069f;
 
+    const int NoAmmoIndex = -1;
+    const int NoAmmoIndexLegacy = 5;
+
+    private static readonly int[] NoAmmoIndices = [NoAmmoIndex, NoAmmoIndexLegacy];
+
     public DehackedApplier(DefinitionEntries definitionEntries, DehackedDefinition dehacked)
     {
         m_dehacked = dehacked;
@@ -530,7 +535,8 @@ public class DehackedApplier
             case 3:
                 weaponDef.Properties.Weapons.AmmoType = "RocketAmmo";
                 break;
-            case 5:
+            case NoAmmoIndex:
+            case NoAmmoIndexLegacy:
                 weaponDef.Properties.Weapons.AmmoType = string.Empty;
                 break;
             default:
@@ -1234,6 +1240,13 @@ public class DehackedApplier
         {
             EntityDefinition? normalAmmo;
             EntityDefinition? boxAmmo;
+
+            if (NoAmmoIndices.Contains(ammo.AmmoNumber))
+            {
+                Error($"Ammo number {ammo.AmmoNumber} is reserved for no ammo.");
+                continue;
+            }
+
             if (ammo.AmmoNumber < 0 || ammo.AmmoNumber >= dehacked.AmmoNames.Length)
             {
                 CreateNewAmmoDefinitions(dehacked, composer, ammo, out normalAmmo, out boxAmmo);
