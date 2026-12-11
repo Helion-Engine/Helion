@@ -108,6 +108,19 @@ public class NewWeaponAmmo
         InventoryUtil.AssertAmount(Player, "*deh/ammo100-clip", 25);
     }
 
+    [Fact(DisplayName = "New weapon with unlimited ammo")]
+    public void NewWeaponUnlimitedAmmo()
+    {
+        Player.Inventory.Clear();
+        var cannonUnlimited = GameActions.CreateEntity(World, "*deh/entity1504", default);
+        World.PerformItemPickup(Player, cannonUnlimited);
+        InventoryUtil.AssertHasWeapon(Player, "*deh/weapon70");
+        var weapons = Player.Inventory.Weapons.GetWeaponsInSelectionOrder();
+        weapons.Count.Should().Be(1);
+        weapons[0].AmmoDefinition.Should().BeNull();
+        weapons[0].Definition.Properties.Weapons.AmmoType.Length.Should().Be(0);
+    }
+
     private void AssertWeapon(EntityDefinition def, int dehackedId, EntityDefinition ammoDef, int ammoUse, int ammoGive)
     {
         var weapon = def.Properties.Weapons;
@@ -121,7 +134,7 @@ public class NewWeaponAmmo
 
     private EntityDefinition[] GetEntityDefinitionsByDehackedId(int id)
     {
-        return World.EntityManager.DefinitionComposer.GetEntityDefinitions().Where(x => x.DehackedId == id).ToArray();
+        return [.. World.EntityManager.DefinitionComposer.GetEntityDefinitions().Where(x => x.DehackedId == id)];
     }
 
     private EntityDefinition[] GetEntityDefinitions(List<string> names)
@@ -223,6 +236,18 @@ Pickup weapon type = 420
 Pickup message = USER_GOTDOMINUS
 Pickup sound = 33
 
+Thing 1505 (Dominus Cannon Unlimited)
+ID # = 8002
+Hit points = 1000
+Width = 1310720
+Height = 1048576
+Bits = 1
+Mass = 100
+Initial frame = 1282
+Pickup weapon type = 70
+Pickup message = USER_GOTSUNLIMITEDDOMINUS
+Pickup sound = 33
+
 Ammo 100 (Cannon Ammo)
 Per Ammo = 6
 Max ammo = 450
@@ -248,6 +273,18 @@ Bobbing frame = 1100
 Shooting frame = 1104
 Firing frame = 1194
 Slot = 8
+Slot Priority = 1
+Switch Priority = 11
+Carousel icon = SCGGB0
+
+Weapon 70 (Dominus Cannon Unlimited)
+Ammo type = -1
+Deselect frame = 1265
+Select frame = 1264
+Bobbing frame = 1263
+Shooting frame = 1270
+Firing frame = 1276
+Slot = 6
 Slot Priority = 1
 Switch Priority = 11
 Carousel icon = SCGGB0
