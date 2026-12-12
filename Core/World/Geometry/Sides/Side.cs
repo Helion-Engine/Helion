@@ -148,6 +148,7 @@ public sealed class Side
         MidTextureFlood = default;
         FloorFloodKey = default;
         CeilingFloodKey = default;
+        SkyGeometry = default;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
