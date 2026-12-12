@@ -2,7 +2,6 @@ using Helion.Audio;
 using Helion.Geometry;
 using Helion.Geometry.Vectors;
 using Helion.Graphics.Fonts;
-using Helion.Layer.Worlds.StatusBar;
 using Helion.Maps;
 using Helion.Models;
 using Helion.Render.Common.Enums;
@@ -81,8 +80,6 @@ public partial class WorldLayer : IGameLayerParent
     public bool ShouldFocus => !World.Paused || (World.IsFreeCamMode && !AnyLayerObscuring);
     private readonly Font DefaultFont;
 
-    private static StatusBarRenderer? StatusBarRenderer;
-
     public WorldLayer(GameLayerManager parent, IConfig config, HelionConsole console, FpsTracker fpsTracker,
         SinglePlayerWorld world, MapInfoDef mapInfoDef, Profiler profiler)
     {
@@ -96,9 +93,6 @@ public partial class WorldLayer : IGameLayerParent
         m_profiler = profiler;
         World = world;
         CurrentMap = mapInfoDef;
-
-        StatusBarRenderer ??= new StatusBarRenderer(world.ArchiveCollection);
-        m_statusBarRenderer = StatusBarRenderer;
 
         m_drawHudAction = new(DrawHudContext);
         m_renderWorldAction = new(RenderWorld);

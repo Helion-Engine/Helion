@@ -4,6 +4,7 @@ using Helion.Geometry.Segments;
 using Helion.Geometry.Vectors;
 using Helion.Graphics;
 using Helion.Graphics.Geometry;
+using Helion.Layer.Worlds.StatusBar;
 using Helion.Render.Common;
 using Helion.Render.Common.Context;
 using Helion.Render.Common.Enums;
@@ -33,6 +34,7 @@ public class GLHudRenderContext : IHudRenderContext
     public ref DrawCounts GetRenderDrawCounts() => ref m_profileRenderCounts.GetDrawCounts();
     public ref DrawCounts GetRenderVertexCounts() => ref m_profileRenderCounts.GetVertexCounts();
     public Profiler Profiler { get; private set; }
+    public StatusBarRenderer StatusBarRenderer { get; private set; }
     public ArchiveCollection ArchiveCollection => m_archiveCollection;
     private HudRenderContext? m_context;
 
@@ -49,13 +51,14 @@ public class GLHudRenderContext : IHudRenderContext
     public Dimension WindowDimension => m_context?.Dimension ?? (800, 600);
 
     public GLHudRenderContext(ArchiveCollection archiveCollection, RenderCommands commands,
-        IRendererTextureManager textureManager, IProfilerRenderCounts profileRenderCounts, Profiler profiler)
+        IRendererTextureManager textureManager, IProfilerRenderCounts profileRenderCounts, Profiler profiler, StatusBarRenderer statusBarRenderer)
     {
         m_archiveCollection = archiveCollection;
         m_commands = commands;
         m_profileRenderCounts = profileRenderCounts;
         Textures = textureManager;
         Profiler = profiler;
+        StatusBarRenderer = statusBarRenderer;
     }
 
     internal void Begin(HudRenderContext context)
