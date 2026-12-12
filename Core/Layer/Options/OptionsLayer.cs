@@ -527,6 +527,8 @@ public class OptionsLayer : IGameLayer, IAnimationLayer
         {
             RenderFooter(m_footerLines, hud.Height - m_footerHeight, Font, footerFontSize, hud);
         }
+
+        ctx.DepthTest(true);
     }
 
     private void RenderFallBackHeader(IHudRenderContext hud, int fontSize, int smallPad, int padding)
