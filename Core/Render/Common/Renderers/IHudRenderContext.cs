@@ -4,6 +4,7 @@ using Helion.Geometry.Segments;
 using Helion.Geometry.Vectors;
 using Helion.Graphics;
 using Helion.Graphics.Geometry;
+using Helion.Layer.Worlds.StatusBar;
 using Helion.Render.Common.Enums;
 using Helion.Render.Common.Textures;
 using Helion.Render.OpenGL.Texture.Fonts;
@@ -34,6 +35,7 @@ public interface IHudRenderContext : IDisposable
     /// </summary>
     IRendererTextureManager Textures { get; }
     ArchiveCollection ArchiveCollection { get; }
+    StatusBarRenderer StatusBarRenderer { get; }
     ref DrawCounts GetRenderDrawCounts();
     ref DrawCounts GetRenderVertexCounts();
     Profiler Profiler { get; }

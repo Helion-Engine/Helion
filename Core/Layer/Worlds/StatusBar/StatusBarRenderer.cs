@@ -17,7 +17,6 @@ using Helion.Strings;
 using Helion.Util;
 using Helion.Util.Configs.Components;
 using Helion.Util.Container;
-using Helion.Util.Extensions;
 using Helion.World.Entities.Definition;
 using Helion.World.Entities.Definition.Composer;
 using Helion.World.Entities.Inventories;
@@ -121,12 +120,25 @@ public class StatusBarRenderer
     private float m_userScale;
     private float m_vOffset;
     private float m_alpha;
+    private bool m_init;
 
     public StatusBarRenderer(ArchiveCollection archiveCollection)
     {
         m_archiveCollection = archiveCollection;
         m_config = archiveCollection.Config.Hud;
-        var sbarDef = archiveCollection.Definitions.StatusBarDefinition;
+
+        m_getHudFontPatch = GetHudFontPatch;
+        m_getFontNumberPatch = GetFontPatch;
+
+        m_resolver = new(m_id24PickupTypeLookup, m_id24WeaponPickupTypeLookup, m_id24AmmoTypeLookup);
+    }
+
+    public void Init()
+    {
+        if (m_init)
+            return;
+
+        var sbarDef = m_archiveCollection.Definitions.StatusBarDefinition;
 
         foreach (StatusBarNumberFontDef f in sbarDef.NumberFonts)
             m_fontNumberLookup[f.Name] = f;
@@ -136,10 +148,7 @@ public class StatusBarRenderer
 
         BuildLookups(m_archiveCollection.EntityDefinitionComposer, m_archiveCollection.Dehacked);
 
-        m_getHudFontPatch = GetHudFontPatch;
-        m_getFontNumberPatch = GetFontPatch;
-
-        m_resolver = new(m_id24PickupTypeLookup, m_id24WeaponPickupTypeLookup, m_id24AmmoTypeLookup);
+        m_init = true;
     }
 
     private void BuildLookups(EntityDefinitionComposer composer, DehackedDefinition? dehacked)

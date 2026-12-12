@@ -26,7 +26,7 @@ public class GLRenderableSurfaceContext : IRenderableSurfaceContext
         m_renderer = renderer;
         Surface = surface;
         Commands = new(renderer.m_config, renderer.RenderDimension, renderer.Window.ClientDimension, renderer.DrawInfo, renderer.m_fpsTracker);
-        m_hudRenderContext = new(renderer.m_archiveCollection, Commands, renderer.Textures, renderer, profiler);
+        m_hudRenderContext = new(renderer.m_archiveCollection, Commands, renderer.Textures, renderer, profiler, renderer.StatusBarRenderer);
         m_worldRenderContext = new(Commands);
         m_window = renderer.Window;
     }

@@ -15,7 +15,7 @@ public partial class WorldLayer
     private readonly HudRenderContext m_hudContext;
     private IRenderableSurfaceContext? m_renderableHudContext;
 
-    private Action<IHudRenderContext> m_drawHudAction;
+    private readonly Action<IHudRenderContext> m_drawHudAction;
     private readonly Action<IWorldRenderContext> m_renderWorldAction;
     private readonly Action<IWorldRenderContext> m_renderAutomapAction;
 

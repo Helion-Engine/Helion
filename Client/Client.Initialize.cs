@@ -30,7 +30,7 @@ public partial class Client
     {
         try
         {
-            m_archiveCollection.Load(Array.Empty<string>());
+            m_archiveCollection.Load([]);
             m_layerManager.Remove(m_layerManager.LoadingLayer);
             LoadingLayer loadingLayer = new(m_archiveCollection, m_config, "Loading files...");
             m_layerManager.Add(loadingLayer);
@@ -58,7 +58,7 @@ public partial class Client
             var status = await Task.Run(LoadFiles);
             if (status == LoadFileStatus.IWadFail)
             {
-                m_archiveCollection.Load(Array.Empty<string>());
+                m_archiveCollection.Load([]);
                 ShowIWadSelection();
                 return;
             }
@@ -84,6 +84,8 @@ public partial class Client
 
             if (m_commandLineArgs.LevelStat)
                 ClearStatsFile();
+
+            m_window.Renderer.StatusBarRenderer.Init();
 
             HandleDiscord(m_config.Game.DiscordIntegration);
             m_config.Game.DiscordIntegration.OnChanged += (s, enabled) => HandleDiscord(enabled);
