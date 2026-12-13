@@ -29,6 +29,7 @@ using Helion.World.Stats;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using static Helion.World.Entities.EntityManager;
 
 namespace Helion.World.Special;
 
@@ -197,47 +198,47 @@ public sealed class SpecialManager : ITickable, IDisposable
         throw new Exception($"{special} doesn't implement model generation.");
     }
 
-    public void AddSpecialModels(WorldModel worldModel)
+    public void AddSpecialModels(WorldModel worldModel, IEntityIdLookup entityIdLookup)
     {
         for (int i = 0; i < worldModel.MoveSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.MoveSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.MoveSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.ScrollSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.ScrollSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.ScrollSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.LightChangeSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.LightChangeSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.LightChangeSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.LightFireFlickerDoomSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.LightFireFlickerDoomSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.LightFireFlickerDoomSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.LightFlickerDoomSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.LightFlickerDoomSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.LightFlickerDoomSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.LightPulsateSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.LightPulsateSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.LightPulsateSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.LightStrobeSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.LightStrobeSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.LightStrobeSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.PushSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.PushSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.PushSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.StairSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.StairSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.StairSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.ElevatorSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.ElevatorSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.ElevatorSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.SwitchSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.SwitchSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.SwitchSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         for (int i = 0; i < worldModel.QuakeSpecials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.QuakeSpecials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.QuakeSpecials[i].ToWorldSpecial(m_world, entityIdLookup));
 
         // Kept for legacy purposes. Old versions used generic list.
         for (int i = 0; i < worldModel.Specials.Count; i++)
-            AddSpecialNodeNotNull(worldModel.Specials[i].ToWorldSpecial(m_world));
+            AddSpecialNodeNotNull(worldModel.Specials[i].ToWorldSpecial(m_world, entityIdLookup));
     }
 
     private void AddSpecialNodeNotNull(ISpecial? special)

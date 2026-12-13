@@ -1,4 +1,5 @@
 using Helion.World;
+using Helion.World.Entities;
 using Helion.World.Special;
 using Helion.World.Special.Specials;
 
@@ -13,7 +14,7 @@ public struct LightChangeSpecialModel : ISpecialModel
     public int TickEnd { get; set; }
     public bool Cycle { get; set;  }
 
-    public readonly ISpecial? ToWorldSpecial(IWorld world)
+    public readonly ISpecial? ToWorldSpecial(IWorld world, IEntityIdLookup entityIdLookup)
     {
         if (!world.IsSectorIdValid(SectorId))
             return null;

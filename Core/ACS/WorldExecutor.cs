@@ -29,7 +29,15 @@ public class WorldExecutor : Executor
     public static ThreadInfoData CreateThreadInfoData(Entity? activator, Line? line, bool frontSide)
     {
         int side = line == null ? -1 : frontSide ? 0 : 1;
-        return new ThreadInfoData(activator?.Id ?? -1, line?.Id ?? -1, side, -1);
+        int activatorId = -1;
+
+        if (activator != null)
+        {
+            activator.World.EntityManager.SetActivator(activator);
+            activatorId = activator.Id;
+        }
+
+        return new ThreadInfoData(activatorId, line?.Id ?? -1, side, -1);
     }
 
     public WorldExecutor(IWorld world)

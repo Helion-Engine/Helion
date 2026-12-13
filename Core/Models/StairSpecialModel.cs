@@ -1,4 +1,5 @@
 using Helion.World;
+using Helion.World.Entities;
 using Helion.World.Special;
 using System;
 using System.Collections.Generic;
@@ -22,7 +23,7 @@ public struct StairSpecialModel : ISpecialModel
     public IList<int> Heights { get; set; } = Array.Empty<int>();
     public SectorMoveSpecialModel MoveSpecial { get; set; }
 
-    public readonly ISpecial? ToWorldSpecial(IWorld world)
+    public readonly ISpecial? ToWorldSpecial(IWorld world, IEntityIdLookup entityIdLookup)
     {
         if (!world.IsSectorIdValid(MoveSpecial.SectorId))
             return null;

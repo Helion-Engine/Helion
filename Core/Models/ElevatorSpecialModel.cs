@@ -1,4 +1,5 @@
 ﻿using Helion.World;
+using Helion.World.Entities;
 using Helion.World.Special;
 using Helion.World.Special.Specials;
 
@@ -9,13 +10,13 @@ public struct ElevatorSpecialModel : ISpecialModel
     public SectorMoveSpecialModel FirstMove { get; set; }
     public SectorMoveSpecialModel SecondMove { get; set; }
 
-    public readonly ISpecial? ToWorldSpecial(IWorld world)
+    public readonly ISpecial? ToWorldSpecial(IWorld world, IEntityIdLookup entityIdLookup)
     {
         if (!world.IsSectorIdValid(FirstMove.SectorId) || !world.IsSectorIdValid(SecondMove.SectorId))
             return null;
 
-        var firstMoveSpecial = FirstMove.ToWorldSpecial(world);
-        var secondMoveSpecial = SecondMove.ToWorldSpecial(world);
+        var firstMoveSpecial = FirstMove.ToWorldSpecial(world, entityIdLookup);
+        var secondMoveSpecial = SecondMove.ToWorldSpecial(world, entityIdLookup);
 
         if (firstMoveSpecial is not SectorMoveSpecial firstWorldMoveSpecial)
             return null;

@@ -23,15 +23,19 @@ public class EntityCreate
     {
         var impBall = World.EntityManager.DefinitionComposer.GetByName("DoomImpBall")!;
         var pos = new Vec3D(-65000, -65000, 32);
-        for (int i = 0; i < 16000; i++)
+        for (int x = 0; x < 100; x++)
         {
-            World.EntityManager.Create(impBall, pos, 0, 0, 0, default);
-            pos.X += 32;
-
-            if (pos.X >= 65000)
+            for (int i = 0; i < 16000; i++)
             {
-                pos.X = 0;
-                pos.Y += 32;
+                var entity = World.EntityManager.Create(impBall, pos, 0, 0, 0, default);
+                pos.X += 32;
+
+                if (pos.X >= 65000)
+                {
+                    pos.X = 0;
+                    pos.Y += 32;
+                }
+                World.EntityManager.Destroy(entity);
             }
         }
     }

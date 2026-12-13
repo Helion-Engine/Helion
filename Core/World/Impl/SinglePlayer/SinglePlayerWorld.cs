@@ -125,7 +125,7 @@ public class SinglePlayerWorld : WorldBase
             CreateDamageSpecials(worldModel);
 
             EntityManager.FinalizeFromWorldLoad(result);
-            SpecialManager.AddSpecialModels(worldModel);
+            SpecialManager.AddSpecialModels(worldModel, result);
         }
 
         // Allocating on the save can take a significant amount of time on the first save. Ensure it has most of the required size plus buffer.

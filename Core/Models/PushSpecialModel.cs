@@ -15,14 +15,14 @@ public struct PushSpecialModel : ISpecialModel
     public double Magnitude { get; set; }
     public int? PusherEntityId { get; set; }
 
-    public ISpecial? ToWorldSpecial(IWorld world)
+    public ISpecial? ToWorldSpecial(IWorld world, IEntityIdLookup entityIdLookup)
     {
         if (!world.IsSectorIdValid(SectorId))
             return null;
 
         Entity? pusher = null;
         if (PusherEntityId.HasValue)
-            pusher = world.EntityManager.FindById(PusherEntityId.Value);
+            pusher = entityIdLookup.FindById(PusherEntityId.Value);
 
         return new PushSpecial((PushType)Type, world, world.Sectors[SectorId], new Vec2D(PushX, PushY), pusher);
     }

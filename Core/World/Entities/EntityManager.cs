@@ -20,14 +20,25 @@ using System.Linq;
 
 namespace Helion.World.Entities;
 
+public interface IEntityIdLookup
+{
+    Entity? FindById(int id);
+}
+
 public class EntityManager : IDisposable
 {
     public record struct EntityModelPair(EntityModel Model, Entity Entity);
 
-    public class WorldModelPopulateResult(List<Player> players, Dictionary<int, EntityModelPair> entities)
+    public class WorldModelPopulateResult(List<Player> players, Dictionary<int, EntityModelPair> entities) : IEntityIdLookup
     {
         public List<Player> Players = players;
         public Dictionary<int, EntityModelPair> Entities = entities;
+        public Entity? FindById(int id)
+        {
+            if (Entities.TryGetValue(id, out var value))
+                return value.Entity;
+            return null;
+        }
     }
 
     public const int NoTid = 0;
@@ -45,7 +56,7 @@ public class EntityManager : IDisposable
     public List<Player> VoodooDolls = [];
     public List<Entity> MusicChangers = [];
     private readonly LookupArray<Player?> RealPlayersByNumber = new();
-    private readonly LookupArray<Entity?> EntityLookup = new(1024);
+    private readonly Dictionary<int, Entity> ActivatorLookup = new(1024);
     private readonly Dictionary<int, LinkableList<Entity>> TidToEntity = [];
 
     public EntityManager(IWorld world)
@@ -72,11 +83,15 @@ public class EntityManager : IDisposable
         return TidToEntity.ContainsKey(tid);
     }
 
-    public Entity? FindById(int id)
+    public Entity? FindByActivatorId(int id)
     {
-        if (EntityLookup.TryGetValue(id, out var entity))
-            return entity;
-        return null;
+        ActivatorLookup.TryGetValue(id, out var entity);
+        return entity;
+    }
+
+    public void SetActivator(Entity entity)
+    {
+        ActivatorLookup[entity.Id] = entity;
     }
 
     public Entity? Create(ReadOnlySpan<char> className, in Vec3D pos, bool initSpawn = false)
@@ -145,7 +160,7 @@ public class EntityManager : IDisposable
         if (entity.PlayerObj != null)
             Players.Remove(entity.PlayerObj);
 
-        EntityLookup.Set(entity.Id, null);
+        ActivatorLookup.Remove(entity.Id);
 
         entity.Dispose();
     }
@@ -641,8 +656,6 @@ public class EntityManager : IDisposable
 
         if (entity.Flags.IsTeleportSpot())
             TeleportSpots.AddLast(entity);
-
-        EntityLookup.Set(entity.Id, entity);
     }
 
     private void AddToThingLookup(Entity entity, int thingId)
@@ -704,7 +717,7 @@ public class EntityManager : IDisposable
         VoodooDolls.Clear();
         MusicChangers.Clear();
         RealPlayersByNumber.SetAll(null);
-        EntityLookup.SetAll(null);
+        ActivatorLookup.Clear();
         TeleportSpots.Clear();
     }
 

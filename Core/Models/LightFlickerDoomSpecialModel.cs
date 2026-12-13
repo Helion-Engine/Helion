@@ -1,4 +1,5 @@
 using Helion.World;
+using Helion.World.Entities;
 using Helion.World.Special;
 using Helion.World.Special.Specials;
 
@@ -11,7 +12,7 @@ public struct LightFlickerDoomSpecialModel : ISpecialModel
     public short Min { get; set; }
     public int Delay { get; set; }
 
-    public readonly ISpecial? ToWorldSpecial(IWorld world)
+    public readonly ISpecial? ToWorldSpecial(IWorld world, IEntityIdLookup entityIdLookup)
     {
         if (!world.IsSectorIdValid(SectorId))
             return null;
