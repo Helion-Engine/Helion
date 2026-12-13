@@ -15,9 +15,9 @@ public struct QuakeSpecialModel : ISpecialModel
     public int Duration { get; set; }
     public int EntityId { get; set; }
 
-    public readonly ISpecial? ToWorldSpecial(IWorld world)
+    public readonly ISpecial? ToWorldSpecial(IWorld world, IEntityIdLookup entityIdLookup)
     {
-        var entity = world.EntityManager.FindById(EntityId);
+        var entity = entityIdLookup.FindById(EntityId);
         if (entity == null)
             return null;
 

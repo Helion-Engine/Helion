@@ -1,4 +1,5 @@
 using Helion.World;
+using Helion.World.Entities;
 using Helion.World.Special;
 using System.Text.Json.Serialization;
 
@@ -42,7 +43,7 @@ public struct SectorMoveSpecialModel : ISpecialModel
     public int? LightTag { get; set; }
     public bool Door { get; set; }
 
-    public readonly ISpecial? ToWorldSpecial(IWorld world)
+    public readonly ISpecial? ToWorldSpecial(IWorld world, IEntityIdLookup entityIdLookup)
     {
         if (SectorId < 0 || SectorId >= world.Sectors.Count)
             return null;

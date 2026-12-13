@@ -1,6 +1,7 @@
 using Helion.Geometry.Vectors;
 using Helion.Maps.Specials.ZDoom;
 using Helion.World;
+using Helion.World.Entities;
 using Helion.World.Geometry.Sectors;
 using Helion.World.Special;
 using Helion.World.Special.Specials;
@@ -39,7 +40,7 @@ public struct ScrollSpecialModel : ISpecialModel
     public double[]? OffsetBackX { get; set; }
     public double[]? OffsetBackY { get; set; }
 
-    public readonly ISpecial? ToWorldSpecial(IWorld world)
+    public readonly ISpecial? ToWorldSpecial(IWorld world, IEntityIdLookup entityIdLookup)
     {
         Sector? accelSector = null;
         if (AccelSectorId.HasValue && world.IsSectorIdValid(AccelSectorId.Value))

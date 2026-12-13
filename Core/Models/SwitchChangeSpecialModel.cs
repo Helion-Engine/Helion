@@ -1,4 +1,5 @@
 using Helion.World;
+using Helion.World.Entities;
 using Helion.World.Special;
 
 namespace Helion.Models;
@@ -10,7 +11,7 @@ public struct SwitchChangeSpecialModel : ISpecialModel
     public int Tics { get; set; }
     public int Texture { get; set; }
 
-    public readonly ISpecial? ToWorldSpecial(IWorld world)
+    public readonly ISpecial? ToWorldSpecial(IWorld world, IEntityIdLookup entityIdLookup)
     {
         if (!world.IsLineIdValid(LineId))
             return null;

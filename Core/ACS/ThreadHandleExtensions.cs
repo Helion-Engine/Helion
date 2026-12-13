@@ -13,7 +13,7 @@ public static class ThreadHandleExtensions
         var activator = thread.GetThreadInfo().Activator;
         if (activator < 0)
             return null;
-        return world.EntityManager.FindById(activator);
+        return world.EntityManager.FindByActivatorId(activator);
     }
 
     public static Line? GetLine(this ThreadHandle thread, IWorld world)
