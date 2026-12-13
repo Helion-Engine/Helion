@@ -32,6 +32,7 @@
 - Use nearest black colormap index to spectre/shadow rendering in palette colormode. Fixes wads that do not use index 0 as black.
 - Fix powerup items not being removed from inventory causing No switch with owned item/Allow switch with owned item not to function correctly./
 - Ensure music lookups are pre-appended with D_. Fixes Doom64 for Doom 2.
+- Fix issue with animated sky textures from ANIMDEFS. Fixes sky in Doom64 for Doom 2.
 
 ## Misc:
 - General blockmap traversal improvements.

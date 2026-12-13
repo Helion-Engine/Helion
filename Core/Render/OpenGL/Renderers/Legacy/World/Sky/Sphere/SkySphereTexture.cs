@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Helion.Geometry;
 using Helion.Geometry.Vectors;
 using Helion.Graphics;
@@ -44,6 +45,7 @@ public class SkySphereTexture(ArchiveCollection archiveCollection, LegacyGLTextu
     private readonly LegacyGLTextureManager m_textureManager = textureManager;
     private readonly int m_textureHandleIndex = textureHandle;
     private readonly DynamicArray<SkyTexture> m_skyTextures = new();
+    private readonly HashSet<int> m_failedTextures = [];
     private bool m_loadedTextures;
 
     ~SkySphereTexture()
@@ -76,7 +78,7 @@ public class SkySphereTexture(ArchiveCollection archiveCollection, LegacyGLTextu
         return GetSkyTextureFromTextureIndex(animationIndex, m_textureHandleIndex);
     }
 
-    private unsafe SkyTexture GetSkyTextureFromTextureIndex(int animationIndex, int textureIndex)
+    private SkyTexture GetSkyTextureFromTextureIndex(int animationIndex, int textureIndex)
     {
         bool foundSkyTexture = false;
         SkyTexture findSkyTexture = default;
@@ -92,23 +94,25 @@ public class SkySphereTexture(ArchiveCollection archiveCollection, LegacyGLTextu
             }
         }
 
-        if (!foundSkyTexture)
+        var isFire = false;
+        if (!m_failedTextures.Contains(animationIndex))
         {
-            foundSkyTexture = GenerateSkyTexture(textureIndex, out var skyTexture);
+            if (!foundSkyTexture)
+            {
+                foundSkyTexture = GenerateSkyTexture(animationIndex, out var skyTexture);
+                if (foundSkyTexture)
+                {
+                    m_skyTextures.Add(skyTexture);
+                    findSkyTexture = skyTexture;
+                }
+            }
+
             if (foundSkyTexture)
             {
-                m_skyTextures.Add(skyTexture);
-                findSkyTexture = skyTexture;
+                CheckSkyFireUpdate(findSkyTexture.GlTexture, textureIndex, out isFire);
+                findSkyTexture.IsFire = isFire;
+                return findSkyTexture;
             }
-        }
-
-        var isFire = false;
-        if (foundSkyTexture)
-        {
-
-            CheckSkyFireUpdate(findSkyTexture.GlTexture, textureIndex, out isFire);
-            findSkyTexture.IsFire = isFire;
-            return findSkyTexture;
         }
 
         return new SkyTexture(m_textureManager.NullTexture, 0, Vec4F.Zero, Vec4F.Zero, 0, 0, isFire);
@@ -236,12 +240,15 @@ public class SkySphereTexture(ArchiveCollection archiveCollection, LegacyGLTextu
                 int animatedTextureIndex = components[j].TextureIndex;
                 if (GenerateSkyTexture(animatedTextureIndex, out var skyTexture))
                     m_skyTextures.Add(skyTexture);
+                else
+                    m_failedTextures.Add(animatedTextureIndex);
             }
         }
     }
 
     private bool GenerateSkyTexture(int textureIndex, out SkyTexture texture)
     {
+        m_archiveCollection.TextureManager.EnsureTextureImageLoaded(textureIndex);
         Image? skyImage = m_archiveCollection.TextureManager.GetNonAnimatedTexture(textureIndex).Image;
         if (skyImage == null)
         {
