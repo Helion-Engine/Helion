@@ -10,6 +10,7 @@ using Helion.Resources.Definitions.SoundInfo;
 using Helion.Util;
 using Helion.Util.Configs;
 using Helion.Util.Configs.Impl;
+using Helion.Util.Extensions;
 using Helion.Util.Profiling;
 using Helion.Util.RandomGenerators;
 using Helion.Window;
@@ -371,6 +372,8 @@ public class SinglePlayerWorld : WorldBase
     private void GetMusicEntry(string name, out string lookup, out Entry? entry)
     {
         lookup = ArchiveCollection.Definitions.Language.GetMessage(name);
+        if (name.StartsWith('$') && !lookup.StartsWithIgnoreCase("D_"))
+            lookup = "D_" + lookup;
         entry = ArchiveCollection.Entries.FindByName(lookup);
     }
 
