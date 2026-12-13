@@ -26,6 +26,7 @@ using System.Collections.Generic;
 using Helion.Resources.Archives.Collection;
 using static Helion.Util.Constants;
 using System.Linq;
+using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
 
 namespace Helion.Layer.Options;
 
@@ -442,7 +443,8 @@ public class OptionsLayer : IGameLayer, IAnimationLayer
         m_windowSize = hud.Dimension;
         m_backForwardPos.Clear();
         ctx.ClearDepth();
-        ctx.DepthTest(false);
+        if (!ShaderVars.ReversedZ)
+            ctx.DepthTest(false);
         hud.Clear(Color.Gray);
 
         SetMouseFromRender(hud);
@@ -528,7 +530,8 @@ public class OptionsLayer : IGameLayer, IAnimationLayer
             RenderFooter(m_footerLines, hud.Height - m_footerHeight, Font, footerFontSize, hud);
         }
 
-        ctx.DepthTest(true);
+        if (!ShaderVars.ReversedZ)
+            ctx.DepthTest(false);
     }
 
     private void RenderFallBackHeader(IHudRenderContext hud, int fontSize, int smallPad, int padding)
