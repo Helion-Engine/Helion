@@ -4,7 +4,7 @@ using Helion.World.Geometry.Sides;
 
 namespace Helion.World.Special;
 
-public class SkyStaticOffset(Side side) : SkySideTransferBase(side), ISkyOffset
+public class SkyStaticOffset(Side side) : SkySideTransferBase(side, SkySideTransferType.Static), ISkyOffset
 {
     private readonly Vec2F m_baseOffset = new(0, side.Offset.Y);
     public Vec2F GetOffset() => m_baseOffset;

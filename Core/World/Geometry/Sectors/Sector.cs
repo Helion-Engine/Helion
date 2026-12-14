@@ -414,6 +414,7 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
 
         if ((DataChanges & SectorDataTypes.SkyTexture) != 0 && SkyOffset is SkySideTransferBase skySideTransfer)
         {
+            sectorModel.SkyTransferType = skySideTransfer.Type;
             sectorModel.SkyTransferSide = skySideTransfer.Side.Id;
             sectorModel.SkyOptions = SkyOptions;
         }
@@ -554,8 +555,15 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
                     FloorSkyTextureHandle = sectorModel.FloorSkyTexture;
                 if (sectorModel.CeilingSkyTexture.HasValue)
                     CeilingSkyTextureHandle = sectorModel.CeilingSkyTexture;
-                if (sectorModel.SkyTransferSide.HasValue && world.IsSideIdValid(sectorModel.SkyTransferSide.Value))
-                    SkyOffset = new SkyTransferOffset(world.Sides[sectorModel.SkyTransferSide.Value]);
+                if (sectorModel.SkyTransferSide.HasValue && sectorModel.SkyTransferType.HasValue && world.IsSideIdValid(sectorModel.SkyTransferSide.Value))
+                {
+                    var side = world.Sides[sectorModel.SkyTransferSide.Value];
+                    if (sectorModel.SkyTransferType == SkySideTransferType.Static)
+                        SkyOffset = new SkyStaticOffset(side);
+                    else
+                        SkyOffset = new SkyTransferOffset(side);
+                }
+                
                 if (sectorModel.SkyOptions.HasValue)
                     SkyOptions = sectorModel.SkyOptions.Value;
             }
