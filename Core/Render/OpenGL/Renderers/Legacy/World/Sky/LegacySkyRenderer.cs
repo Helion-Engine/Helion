@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Helion.Geometry.Vectors;
 using Helion.Graphics;
 using Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
 using Helion.Render.OpenGL.Shared;
 using Helion.Render.OpenGL.Texture.Legacy;
+using Helion.Resources;
 using Helion.Resources.Archives.Collection;
 using Helion.Resources.Definitions;
 using Helion.Util.Profiling.Timers;
@@ -52,7 +52,7 @@ public class LegacySkyRenderer(ArchiveCollection archiveCollection, WorldRenderP
             m_skyComponentsList[i].Clear();
     }
 
-    public bool GetOrCreateSky(int? textureHandle, SkyOptions options, Vec2F offset, [NotNullWhen(true)] out ISkyComponent? sky)
+    public bool GetOrCreateSky(int? textureHandle, SkyOptions options, ISkyOffset? skyOffset, [NotNullWhen(true)] out ISkyComponent? sky)
     {
         if (m_skyComponents.Count >= MaxSkyTextures)
         {
@@ -62,17 +62,17 @@ public class LegacySkyRenderer(ArchiveCollection archiveCollection, WorldRenderP
 
         textureHandle ??= m_archiveCollection.TextureManager.GetDefaultSkyTexture().Index;
 
-        var key = new SkyKey(textureHandle.Value, options, offset);
+        var key = new SkyKey(textureHandle.Value, options, skyOffset);
         if (m_skyComponents.TryGetValue(key, out sky))
             return true;
 
-        sky = new SkySphereComponent(m_archiveCollection, m_renderPrograms, m_glTextureManager, textureHandle.Value, options, offset);
+        sky = new SkySphereComponent(m_archiveCollection, m_renderPrograms, m_glTextureManager, textureHandle.Value, options, skyOffset);
         m_skyComponents[key] = sky;
         m_skyComponentsList.Add(sky);
         return true;
     }
 
-    public void Add(SkyGeometryVertex[] data, int length, int? textureHandle, SkyOptions options, Vec2F offset)
+    public void Add(SkyGeometryVertex[] data, int length, int? textureHandle, SkyOptions options, ISkyOffset? offset)
     {
         if (!GetOrCreateSky(textureHandle, options, offset, out var sky))
             return;

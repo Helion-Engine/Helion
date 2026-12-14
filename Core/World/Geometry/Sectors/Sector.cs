@@ -72,7 +72,7 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
     public int? FloorSkyTextureHandle;
     public int? CeilingSkyTextureHandle;
     public SkyOptions SkyOptions = SkyOptions.Flip;
-    public Vec2F SkyOffset;
+    public ISkyOffset? SkyOffset;
     public bool IsFloorStatic => Floor.Dynamic == SectorDynamic.None;
     public bool IsCeilingStatic => Ceiling.Dynamic == SectorDynamic.None;
     public bool AreFlatsStatic => IsFloorStatic && IsCeilingStatic;
@@ -201,6 +201,8 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
         MoveEventGameTick = -1;
         MoveProcessedGameTick = -1;
         MoveState = MoveState.None;
+        SkyOffset = default;
+        SkyOptions = SkyOptions.Flip;
 
         if (FloorLinks != null)
         {
@@ -370,12 +372,12 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
             DataChanges |= SectorDataTypes.CeilingTexture;
     }
 
-    public void SetSkyTexture(int texture, SkyOptions options, Vec2F offset, int gametick)
+    public void SetSkyTexture(int texture, SkyOptions options, ISkyOffset? skyOffset, int gametick)
     {
         FloorSkyTextureHandle = texture;
         CeilingSkyTextureHandle = texture;
         SkyOptions = options;
-        SkyOffset = offset;
+        SkyOffset = skyOffset;
         DataChanges |= SectorDataTypes.SkyTexture;
         ChangeGametick = gametick;
     }
@@ -406,8 +408,15 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
             TransferHeightsColormapUpper = TransferHeights?.UpperColormap?.Entry?.Path.Name,
             TransferHeightsColormapMiddle = TransferHeights?.MiddleColormap?.Entry?.Path.Name,
             TransferHeightsColormapLower = TransferHeights?.LowerColormap?.Entry?.Path.Name,
-            SectorEffect = SectorEffect
+            SectorEffect = SectorEffect,
         };
+
+        if ((DataChanges & SectorDataTypes.SkyTexture) != 0 && SkyOffset is SkySideTransferBase skySideTransfer)
+        {
+            sectorModel.SkyTransferType = skySideTransfer.Type;
+            sectorModel.SkyTransferSide = skySideTransfer.Side.Id;
+            sectorModel.SkyOptions = SkyOptions;
+        }
 
         if (DataChanged)
         {
@@ -534,15 +543,28 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
 
             if ((DataChanges & SectorDataTypes.SkyTexture) != 0 && sectorModel.SkyTexture.HasValue)
             {
+                // Legacy path
                 FloorSkyTextureHandle = sectorModel.SkyTexture;
                 CeilingSkyTextureHandle = sectorModel.SkyTexture;
             }
             else if ((DataChanges & SectorDataTypes.SkyTexture) != 0)
             {
+                // Current path
                 if (sectorModel.FloorSkyTexture.HasValue)
                     FloorSkyTextureHandle = sectorModel.FloorSkyTexture;
                 if (sectorModel.CeilingSkyTexture.HasValue)
                     CeilingSkyTextureHandle = sectorModel.CeilingSkyTexture;
+                if (sectorModel.SkyTransferSide.HasValue && sectorModel.SkyTransferType.HasValue && world.IsSideIdValid(sectorModel.SkyTransferSide.Value))
+                {
+                    var side = world.Sides[sectorModel.SkyTransferSide.Value];
+                    if (sectorModel.SkyTransferType == SkySideTransferType.Static)
+                        SkyOffset = new SkyStaticOffset(side);
+                    else
+                        SkyOffset = new SkyTransferOffset(side);
+                }
+                
+                if (sectorModel.SkyOptions.HasValue)
+                    SkyOptions = sectorModel.SkyOptions.Value;
             }
 
             if ((DataChanges & SectorDataTypes.Friction) != 0 && sectorModel.Friction.HasValue)

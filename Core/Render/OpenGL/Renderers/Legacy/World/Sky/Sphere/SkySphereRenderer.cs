@@ -47,14 +47,17 @@ public class SkySphereRenderer : IDisposable
         ReleaseUnmanagedResources();
     }
 
-    public void Render(RenderInfo renderInfo, SkyOptions options, Vec2F offset)
+    public void Render(RenderInfo renderInfo, SkyOptions options, ISkyOffset? skyOffset)
     {
         m_mode = renderInfo.Config.SkyMode.Value;
         GL.ActiveTexture(BindTextures.BoundTexture);
 
         var skyTexture = m_texture.GetSkyTexture(out var skyTransform);
-        skyTransform.Sky.Offset.X += offset.X;
-        skyTransform.Sky.Offset.Y += offset.Y;
+        if (skyOffset != null)
+        {
+            skyTransform.Sky.Offset = skyOffset.GetOffset();
+            skyTransform.Sky.PrevOffset = skyOffset.GetPrevOffset();
+        }
 
         var skyProgram = m_skyProgram.Program;
         var foregroundProgram = m_foregroundProgram.Program;
@@ -95,8 +98,8 @@ public class SkySphereRenderer : IDisposable
         // our body upwards by 20% (so 0.1 units since r = 0.5) so prevent
         // the horizon from appearing.
         Vec3F direction = renderInfo.Camera.Direction;
-        vec3 pos = new vec3(0.0f, 0.1f, 0.0f);
-        vec3 eye = new vec3(direction.X, direction.Z, -direction.Y);
+        vec3 pos = new(0.0f, 0.1f, 0.0f);
+        vec3 eye = new(direction.X, direction.Z, -direction.Y);
         mat4 view = mat4.LookAt(pos, pos + eye, UpOpenGL);
 
         // Our projection far plane only goes as far as the scaled sphere
@@ -167,8 +170,8 @@ public class SkySphereRenderer : IDisposable
 
         var dimension = GetSkyTextureDimension(skyTexture);
         var scaleUV = SkySphereTexture.CalcScale(dimension, skyTransform);
-        var offset = SkySphereTexture.CalcOffset(dimension, skyTransform, skyTransform.CurrentScroll, skyRenderMode, scaleUV, options);
-        var prevOffset = SkySphereTexture.CalcOffset(dimension, skyTransform, skyTransform.PrevScroll, skyRenderMode, scaleUV, options);
+        var offset = SkySphereTexture.CalcOffset(dimension, skyTransform, skyTransform.Offset, skyTransform.CurrentScroll, skyRenderMode);
+        var prevOffset = SkySphereTexture.CalcOffset(dimension, skyTransform, skyTransform.PrevOffset, skyTransform.PrevScroll, skyRenderMode);
         var skyHeight = SkySphereTexture.CalcSkyHeight(dimension.Height, skyRenderMode);
 
         skyProgram.BoundTexture(BindTextures.BoundTexture);

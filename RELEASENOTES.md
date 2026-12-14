@@ -8,7 +8,8 @@
 - Add profiler view. Can be toggled in Options -> Misc -> Profiler. Individual sections can be toggled through profiler.* in the console.
 - Add hud font options to switch between the loaded doom font and Helion's true type font for stats info and messages.
 - Add support for new weapons and ammo for id24hacked.
-- Add binds for weapon slots 0, 8, and 9
+- Add binds for weapon slots 0, 8, and 9.
+- Support scrolling from sky transfers.
 
 ## Bug Fixes:
 - Fix various float checks would prevent floating enemies from floating up and/or getting stuck in ceilings when bunched together.
@@ -34,6 +35,7 @@
 - Ensure music lookups are pre-appended with D_. Fixes Doom64 for Doom 2.
 - Fix issue with animated sky textures from ANIMDEFS. Fixes sky in Doom64 for Doom 2.
 - Fix A_SeekTracer angles to not use movement from A_Tracer.
+- Fix sky transfer not flipping sky from a save if the map wasn't loaded first.
 
 ## Misc:
 - General blockmap traversal improvements.

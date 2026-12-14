@@ -15,7 +15,7 @@ public class SkySphereComponent : ISkyComponent
     private readonly RenderProgramHandle<SkySphereGeometryShader> m_geometryProgram;
     private readonly SkySphereRenderer m_skySphereRenderer;
     private readonly SkyOptions m_options;
-    private readonly Vec2F m_offset;
+    private readonly ISkyOffset? m_offset;
 
     public bool HasGeometry => !m_pipeline.Empty;
     public VertexBufferObject<SkyGeometryVertex> Vbo => m_pipeline.Vbo;
@@ -23,7 +23,7 @@ public class SkySphereComponent : ISkyComponent
     public readonly string Name;
 
     public SkySphereComponent(ArchiveCollection archiveCollection, WorldRenderPrograms programs, LegacyGLTextureManager textureManager, int textureHandle,
-        SkyOptions options, Vec2F offset)
+        SkyOptions options, ISkyOffset? offset)
     {
         Name = textureManager.GetTexture(textureHandle).Name;
         m_skySphereRenderer = new(archiveCollection, textureManager, programs, textureHandle);

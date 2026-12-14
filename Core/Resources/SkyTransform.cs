@@ -15,6 +15,7 @@ public class SkyTransformTexture
     public string TextureName = string.Empty;
     public int TextureIndex;
     public Vec2F Offset;
+    public Vec2F PrevOffset;
     public Vec2F Scroll;
     public Vec2F Scale;
     public Vec2F PrevScroll;

@@ -49,6 +49,7 @@ public sealed class SpecialManager : ITickable, IDisposable
     private readonly List<Sector> m_sectorList = [];
     private readonly List<(Sector, SectorPlane)> m_sectorPlanes = [];
     private readonly List<(Player, QuakeIntensity)> m_playerQuakes = [];
+    private readonly List<Line> m_staticInitLines = new(128);
     private readonly Line m_dummyLine;
     private IRandom m_random;
     private WorldBase m_world;
@@ -802,6 +803,12 @@ public sealed class SpecialManager : ITickable, IDisposable
                     definitions.GetOrCreateLevelSectorColormap(new((byte)line.Args.Arg1, (byte)line.Args.Arg2, (byte)line.Args.Arg3));
             }
 
+            // These are deferred so the scroll specials are generated and attached to correctly setup sky scrolling.
+            foreach(var line in m_staticInitLines)
+                SetStaticInit(line);
+
+            m_staticInitLines.Clear();
+
             for (int i = 0; i < m_world.Sectors.Count; i++)
             {
                 var sector = m_world.Sectors[i];
@@ -886,7 +893,7 @@ public sealed class SpecialManager : ITickable, IDisposable
                 SetTranslucentLine(line, line.Args.Arg0, line.Args.Arg1);
                 break;
             case ZDoomLineSpecialType.StaticInit:
-                SetStaticInit(line);
+                m_staticInitLines.Add(line);
                 break;
             case ZDoomLineSpecialType.TransferHeights:
                 SetTransferHeights(line);
@@ -1181,12 +1188,11 @@ public sealed class SpecialManager : ITickable, IDisposable
 
         if (line.Args.Arg1 == (int)ZDoomStaticInit.Sky)
         {
+            ISkyOffset skyOffset = line.Front.ScrollData == null ? new SkyStaticOffset(line.Front) : new SkyTransferOffset(line.Front);
+            var options = line.Args.Arg2 != 0 ? SkyOptions.Flip : SkyOptions.None;
+            options |= SkyOptions.SkyTransfer;
             foreach (Sector sector in m_world.FindBySectorTag(line.Args.Arg0))
-            {
-                var options = line.Args.Arg2 != 0 ? SkyOptions.Flip : SkyOptions.None;
-                options |= SkyOptions.SkyTransfer;
-                sector.SetSkyTexture(line.Front.Upper.TextureHandle, options, (0, line.Front.Offset.Y), m_world.Gametick);
-            }
+                sector.SetSkyTexture(line.Front.Upper.TextureHandle, options, skyOffset, m_world.Gametick);
         }
     }
 
