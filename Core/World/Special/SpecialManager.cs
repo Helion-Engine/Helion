@@ -1181,12 +1181,11 @@ public sealed class SpecialManager : ITickable, IDisposable
 
         if (line.Args.Arg1 == (int)ZDoomStaticInit.Sky)
         {
+            var skyOffset = new SkyTransferOffset(line.Front);
+            var options = line.Args.Arg2 != 0 ? SkyOptions.Flip : SkyOptions.None;
+            options |= SkyOptions.SkyTransfer;
             foreach (Sector sector in m_world.FindBySectorTag(line.Args.Arg0))
-            {
-                var options = line.Args.Arg2 != 0 ? SkyOptions.Flip : SkyOptions.None;
-                options |= SkyOptions.SkyTransfer;
-                sector.SetSkyTexture(line.Front.Upper.TextureHandle, options, (0, line.Front.Offset.Y), m_world.Gametick);
-            }
+                sector.SetSkyTexture(line.Front.Upper.TextureHandle, options, skyOffset, m_world.Gametick);
         }
     }
 

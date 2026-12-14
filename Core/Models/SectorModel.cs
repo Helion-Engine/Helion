@@ -1,5 +1,6 @@
 using Helion.Geometry.Vectors;
 using Helion.Maps.Specials;
+using Helion.Resources.Definitions;
 using Helion.World.Geometry.Sectors;
 
 namespace Helion.Models;
@@ -47,6 +48,8 @@ public struct SectorModel
     public Vector2D? CeilingScale;
     public uint? FogColor;
     public float? FogDensity;
+    public int? SkyTransferSide;
+    public SkyOptions? SkyOptions;
 }
 
 public struct SectorLinkModel

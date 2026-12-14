@@ -69,6 +69,7 @@ public class SkySphereTexture(ArchiveCollection archiveCollection, LegacyGLTextu
 
         skyTransform = SkyTransform.Default;
         skyTransform.Sky.Offset = default;
+        skyTransform.Sky.PrevOffset = default;
         // Check if we have generated this sky texture yet. The translation can change if skies are animated.
         int animationIndex = m_archiveCollection.TextureManager.GetTranslationIndex(m_textureHandleIndex);
         if (m_archiveCollection.TextureManager.TryGetSkyTransform(animationIndex, out var findTransform))
@@ -141,9 +142,9 @@ public class SkySphereTexture(ArchiveCollection archiveCollection, LegacyGLTextu
         GC.SuppressFinalize(this);
     }
 
-    public static Vec2F CalcOffset(Dimension dimension, SkyTransformTexture transform, Vec2F scrollValue, SkyRenderMode mode, Vec2F scaleUV, SkyOptions options = SkyOptions.None)
+    public static Vec2F CalcOffset(Dimension dimension, SkyTransformTexture transform, Vec2F skyOffset, Vec2F scrollValue, SkyRenderMode mode)
     {
-        var offset = transform.Offset + scrollValue;
+        var offset = skyOffset + scrollValue;
 
         if (mode == SkyRenderMode.Vanilla || dimension.Height < 128)
         {

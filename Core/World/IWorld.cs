@@ -182,6 +182,7 @@ public interface IWorld : IDisposable
     void ActivateCheat(Player player, ICheat cheat);
     bool IsSectorIdValid(int sectorId) => sectorId >= 0 && sectorId < Sectors.Count;
     bool IsLineIdValid(int lineId) => lineId >= 0 && lineId < Lines.Count;
+    bool IsSideIdValid(int sideId) => sideId >= 0 && sideId < Sides.Count;
     int EntityCount(int entityDefinitionId);
     int EntityAliveCount(int entityDefinitionId, int tid, int sectorTag, Entity? ignoreEntity = null);
     bool AnyEntityAlive(int entityDefinitionId, int tid, int sectorTag, Entity? ignoreEntity = null);

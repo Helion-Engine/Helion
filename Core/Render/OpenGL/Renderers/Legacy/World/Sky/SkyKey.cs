@@ -1,24 +1,25 @@
-﻿using Helion.Geometry.Vectors;
+﻿using Helion.Resources;
 using Helion.Resources.Definitions;
 using System;
 
 namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky;
 
-readonly struct SkyKey(int id, SkyOptions options, Vec2F offset) : IEquatable<SkyKey>
+readonly struct SkyKey(int id, SkyOptions options, ISkyOffset? offset) : IEquatable<SkyKey>
 {
     public readonly int Id = id;
     public readonly SkyOptions Options = options;
-    public readonly Vec2F Offset = offset;
+    // This is unique based on reference since different implementations can return a different state at any time.
+    public readonly ISkyOffset? Offset = offset;
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(Id, (int)Options, Offset.X, Offset.Y);
+        return HashCode.Combine(Id, (int)Options, Offset);
     }
 
     public bool Equals(SkyKey other)
     {
         return Id == other.Id && Options == other.Options &&
-            Offset.X == other.Offset.X && Offset.Y == other.Offset.Y;
+            ReferenceEquals(Offset, other.Offset);
     }
 
     public override bool Equals(object? obj)

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Helion.Geometry.Vectors;
 using Helion.Graphics;
 using Helion.Graphics.Palettes;
 using Helion.Resources.Archives.Collection;
@@ -499,6 +500,7 @@ public partial class TextureManager : ITickable
             var transform = m_skyTransforms[i];
             transform.Sky.PrevScroll = transform.Sky.CurrentScroll;
             transform.Sky.CurrentScroll += transform.Sky.Scroll;
+
             if (transform.Foreground != null)
             {
                 transform.Foreground.PrevScroll = transform.Foreground.CurrentScroll;
@@ -515,8 +517,7 @@ public partial class TextureManager : ITickable
         {
             var transform = m_skyTransforms[i];
             transform.Sky.PrevScroll = transform.Sky.CurrentScroll;
-            if (transform.Foreground != null)
-                transform.Foreground.PrevScroll = transform.Foreground.CurrentScroll;
+            transform.Foreground?.PrevScroll = transform.Foreground.CurrentScroll;
         }
     }
 
