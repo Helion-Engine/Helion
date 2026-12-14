@@ -43,6 +43,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Helion.World;
 
+public delegate void SetTracerAngle(Entity entity, Entity tracer, double threshold, double maxTurnAngle);
 public delegate double GetTracerVelocityZ(Entity tracer, Entity target);
 
 public interface IWorld : IDisposable
@@ -190,7 +191,7 @@ public interface IWorld : IDisposable
     Player? GetFirstAlivePlayer();
     Entity? GetLineOfSightEnemy(Entity entity, bool allAround);
     bool HealChase(Entity entity, EntityFrame healState, string healSound);
-    void TracerSeek(Entity entity, double threshold, double maxTurnAngle, GetTracerVelocityZ velocityZ);
+    void TracerSeek(Entity entity, double threshold, double maxTurnAngle, SetTracerAngle setTracerAngle, GetTracerVelocityZ velocityZ);
     void SetNewTracerTarget(Entity entity, double fieldOfView, double radius);
     void SetSideTexture(Side side, WallLocation location, int textureHandle);
     void SetPlaneTexture(SectorPlane plane, int textureHandle);

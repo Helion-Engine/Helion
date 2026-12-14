@@ -2602,7 +2602,7 @@ public static class EntityActionFunctions
             return;
 
         SpawnTracerPuff(entity);
-        WorldStatic.World.TracerSeek(entity, Math.PI, Constants.TracerAngle, DoomTracerVelocity);
+        WorldStatic.World.TracerSeek(entity, Math.PI, Constants.TracerAngle, SetTracerAngleDoom, DoomTracerVelocity);
     }
 
     private static void SpawnTracerPuff(Entity entity)
@@ -3280,10 +3280,84 @@ public static class EntityActionFunctions
 
     public static void A_SeekTracer(Entity entity)
     {
-        double threshold = MathHelper.ToRadians(MathHelper.FromFixed(entity.FrameState.Frame.DehackedArgs1));
-        double maxTurnAngle = MathHelper.ToRadians(MathHelper.FromFixed(entity.FrameState.Frame.DehackedArgs2));
+        var threshold = MathHelper.ToRadians(MathHelper.FromFixed(entity.FrameState.Frame.DehackedArgs1));
+        var maxTurnAngle = MathHelper.ToRadians(MathHelper.FromFixed(entity.FrameState.Frame.DehackedArgs2));
 
-        WorldStatic.World.TracerSeek(entity, threshold, maxTurnAngle, SeekTracerVelocityZ);
+        WorldStatic.World.TracerSeek(entity, threshold, maxTurnAngle, SetTracerAngleMbf21, SeekTracerVelocityZ);
+    }
+
+    private static void SetTracerAngleMbf21(Entity entity, Entity tracer, double threshold, double maxTurnAngle)
+    {
+        var current = MathHelper.GetPositiveAngle(entity.AngleRadians);
+        var target = MathHelper.GetPositiveAngle(entity.Position.Angle(tracer.Position));
+
+        double delta;
+        bool clockwise;
+
+        if (target > current)
+        {
+            var diff = target - current;
+            if (diff > MathHelper.Pi)
+            {
+                delta = MathHelper.TwoPi - diff;
+                clockwise = false;
+            }
+            else
+            {
+                delta = diff;
+                clockwise = true;
+            }
+        }
+        else
+        {
+            var diff = current - target;
+            if (diff > MathHelper.Pi)
+            {
+                delta = MathHelper.TwoPi - diff;
+                clockwise = true;
+            }
+            else
+            {
+                delta = diff;
+                clockwise = false;
+            }
+        }
+
+        if (delta > threshold)
+        {
+            delta *= 0.5;
+            delta = Math.Min(delta, maxTurnAngle);
+        }
+
+        if (clockwise)
+            entity.AngleRadians += delta;
+        else
+            entity.AngleRadians -= delta;
+    }
+
+    private static void SetTracerAngleDoom(Entity entity, Entity tracer, double threshold, double maxTurnAngle)
+    {
+        // Doom's angles were always 0-360 and did not allow negatives (thank you arithmetic overflow)
+        // To keep this code familiar GetPositiveAngle will keep angle between 0 and 2pi
+        var exact = MathHelper.GetPositiveAngle(entity.Position.Angle(tracer.Position));
+        var currentAngle = MathHelper.GetPositiveAngle(entity.AngleRadians);
+        var diff = MathHelper.GetPositiveAngle(exact - currentAngle);
+
+        if (!MathHelper.AreEqual(exact, currentAngle))
+        {
+            if (diff > Math.PI)
+            {
+                entity.AngleRadians = MathHelper.GetPositiveAngle(entity.AngleRadians - maxTurnAngle);
+                if (MathHelper.GetPositiveAngle(exact - entity.AngleRadians) < threshold)
+                    entity.AngleRadians = exact;
+            }
+            else
+            {
+                entity.AngleRadians = MathHelper.GetPositiveAngle(entity.AngleRadians + maxTurnAngle);
+                if (MathHelper.GetPositiveAngle(exact - entity.AngleRadians) > threshold)
+                    entity.AngleRadians = exact;
+            }
+        }
     }
 
     private static double SeekTracerVelocityZ(Entity tracer, Entity target)

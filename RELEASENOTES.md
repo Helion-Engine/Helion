@@ -33,6 +33,7 @@
 - Fix powerup items not being removed from inventory causing No switch with owned item/Allow switch with owned item not to function correctly./
 - Ensure music lookups are pre-appended with D_. Fixes Doom64 for Doom 2.
 - Fix issue with animated sky textures from ANIMDEFS. Fixes sky in Doom64 for Doom 2.
+- Fix A_SeekTracer angles to not use movement from A_Tracer.
 
 ## Misc:
 - General blockmap traversal improvements.
