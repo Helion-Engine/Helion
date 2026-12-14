@@ -72,7 +72,6 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
     public int? FloorSkyTextureHandle;
     public int? CeilingSkyTextureHandle;
     public SkyOptions SkyOptions = SkyOptions.Flip;
-    // TODO this isn't serialized
     public ISkyOffset? SkyOffset;
     public bool IsFloorStatic => Floor.Dynamic == SectorDynamic.None;
     public bool IsCeilingStatic => Ceiling.Dynamic == SectorDynamic.None;
