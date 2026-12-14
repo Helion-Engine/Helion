@@ -35,6 +35,7 @@
 - Ensure music lookups are pre-appended with D_. Fixes Doom64 for Doom 2.
 - Fix issue with animated sky textures from ANIMDEFS. Fixes sky in Doom64 for Doom 2.
 - Fix A_SeekTracer angles to not use movement from A_Tracer.
+- Fix sky transfer not flipping sky from a save if the map wasn't loaded first.
 
 ## Misc:
 - General blockmap traversal improvements.
