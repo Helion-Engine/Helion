@@ -373,7 +373,7 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
             DataChanges |= SectorDataTypes.CeilingTexture;
     }
 
-    public void SetSkyTexture(int texture, SkyOptions options, ISkyOffset skyOffset, int gametick)
+    public void SetSkyTexture(int texture, SkyOptions options, ISkyOffset? skyOffset, int gametick)
     {
         FloorSkyTextureHandle = texture;
         CeilingSkyTextureHandle = texture;
@@ -412,9 +412,9 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
             SectorEffect = SectorEffect,
         };
 
-        if ((DataChanges & SectorDataTypes.SkyTexture) != 0 && SkyOffset is SkyTransferOffset skyTransferOffset)
+        if ((DataChanges & SectorDataTypes.SkyTexture) != 0 && SkyOffset is SkySideTransferBase skySideTransfer)
         {
-            sectorModel.SkyTransferSide = skyTransferOffset.Side.Id;
+            sectorModel.SkyTransferSide = skySideTransfer.Side.Id;
             sectorModel.SkyOptions = SkyOptions;
         }
 

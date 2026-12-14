@@ -1,5 +1,4 @@
-﻿using Helion.Resources;
-using Helion.Resources.Definitions;
+﻿using Helion.Resources.Definitions;
 using System;
 
 namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky;
@@ -8,18 +7,23 @@ readonly struct SkyKey(int id, SkyOptions options, ISkyOffset? offset) : IEquata
 {
     public readonly int Id = id;
     public readonly SkyOptions Options = options;
-    // This is unique based on reference since different implementations can return a different state at any time.
     public readonly ISkyOffset? Offset = offset;
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(Id, (int)Options, Offset);
+        return HashCode.Combine(Id, (int)Options, Offset?.GetHashCode());
     }
 
     public bool Equals(SkyKey other)
     {
+        if (Offset == null)
+        {
+            return Id == other.Id && Options == other.Options &&
+                Offset == other.Offset;
+        }
+
         return Id == other.Id && Options == other.Options &&
-            ReferenceEquals(Offset, other.Offset);
+            Offset.Equals(other.Offset);
     }
 
     public override bool Equals(object? obj)
