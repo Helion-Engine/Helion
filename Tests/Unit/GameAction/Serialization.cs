@@ -50,6 +50,7 @@ public class Serialization : IDisposable
         ChangeWorld(NewWorld);
         NewWorld = ReloadWorldFromModel(NewWorld);
         AssertWorldEqual(NewWorld);
+        AssertPlayerInventory(NewWorld.Player);
 
         AddRevenantTracer(NewWorld);
         NewWorld = ReloadWorldFromModel(NewWorld);
@@ -58,6 +59,19 @@ public class Serialization : IDisposable
         ChangeWorld2(NewWorld);
         NewWorld = ReloadWorldFromModel(NewWorld);
         AssertWorldEqual(NewWorld);
+    }
+
+    private static void AssertPlayerInventory(Player player)
+    {
+        player.Inventory.Weapons.OwnsWeapon("Fist").Should().BeTrue();
+        player.Inventory.Weapons.OwnsWeapon("Pistol").Should().BeTrue();
+        player.Inventory.Weapons.OwnsWeapon("Shotgun").Should().BeTrue();
+        player.Inventory.Amount("Clip").Should().Be(49);
+        player.Inventory.Amount("Shell").Should().Be(8);
+        player.Inventory.Amount("Radsuit").Should().Be(1);
+        player.Inventory.Powerups.Count.Should().Be(1);
+        player.Inventory.Powerups[0].ItemDefinition!.Name.Should().Be("RadSuit");
+        player.Inventory.Powerups[0].PowerupDefinition.Name.Should().Be("PowerIronFeet");
     }
 
     private SinglePlayerWorld LoadMap(WorldModel? worldModel, Action<SinglePlayerWorld> onInit, bool disposeExistingWorld = false)
@@ -126,6 +140,15 @@ public class Serialization : IDisposable
         var zombieman = Zombieman(world);
         zombieman.Target().Should().Be(world.Player);
         world.Player.Velocity = new Vec3D(0, 16, 2);
+
+        var item = GameActions.CreateEntity(world, "Radsuit", Vec3D.Zero);
+        world.PerformItemPickup(world.Player, item);
+
+        item = GameActions.CreateEntity(world, "Shotgun", Vec3D.Zero);
+        world.PerformItemPickup(world.Player, item);
+
+        item = GameActions.CreateEntity(world, "RedCard", Vec3D.Zero);
+        world.PerformItemPickup(world.Player, item);
     }
 
     private static void AddRevenantTracer(SinglePlayerWorld world)

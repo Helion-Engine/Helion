@@ -2004,7 +2004,7 @@ public class Player : Entity
             player.m_viewZ == m_viewZ &&
             player.DeltaViewHeight == DeltaViewHeight &&
             player.m_viewBob == m_viewBob &&
-            player.m_killer.Get()?.Id == m_killer.Get()?.Id;
+            player.m_killer.Get()?.Id == m_killer.Get()?.Id && player.Inventory.Equals(Inventory);
     }
 
     public override int GetHashCode()
