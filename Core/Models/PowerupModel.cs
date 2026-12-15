@@ -7,6 +7,7 @@ public struct PowerupModel
     }
 
     public string Name { get; set; } = string.Empty;
+    public string ItemName { get; set; } = string.Empty;
     public int PowerupType { get; set; }
     public ColorModel? PowerupColor { get; set; }
     public ColorModel? DrawColor { get; set; }
