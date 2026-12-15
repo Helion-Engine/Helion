@@ -531,7 +531,7 @@ public class OptionsLayer : IGameLayer, IAnimationLayer
         }
 
         if (!ShaderVars.ReversedZ)
-            ctx.DepthTest(false);
+            ctx.DepthTest(true);
     }
 
     private void RenderFallBackHeader(IHudRenderContext hud, int fontSize, int smallPad, int padding)
