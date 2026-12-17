@@ -2,6 +2,13 @@ using System;
 
 namespace Helion.Models;
 
+public enum SaveVersion
+{
+    Undefined,
+    Initial = 1,
+    Version_12 = 2
+}
+
 public class SaveGameModel
 {
     public GameFilesModel Files { get; set; }

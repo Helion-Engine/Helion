@@ -512,11 +512,11 @@ public class DehackedApplier
             weaponDef.Properties.Weapons.KickBack = 0;
         }
 
-        weaponDef.Flags.SetWeaponNoAlert((flags & Mbf21WeaponFlags.SILENT) != 0);
-        weaponDef.Flags.SetWeaponNoAutofire((flags & Mbf21WeaponFlags.NOAUTOFIRE) != 0);
-        weaponDef.Flags.SetWeaponMeleeWeapon((flags & Mbf21WeaponFlags.FLEEMELEE) != 0);
-        weaponDef.Flags.SetWeaponWimpyWeapon((flags & Mbf21WeaponFlags.AUTOSWITCHFROM) != 0);
-        weaponDef.Flags.SetWeaponNoAutoSwitch((flags & Mbf21WeaponFlags.NOAUTOSWITCHTO) != 0);
+        weaponDef.Properties.Weapons.NoAlert = (flags & Mbf21WeaponFlags.SILENT) != 0;
+        weaponDef.Properties.Weapons.NoAutoFire = (flags & Mbf21WeaponFlags.NOAUTOFIRE) != 0;
+        weaponDef.Properties.Weapons.Melee = (flags & Mbf21WeaponFlags.FLEEMELEE) != 0;
+        weaponDef.Properties.Weapons.Wimpy = (flags & Mbf21WeaponFlags.AUTOSWITCHFROM) != 0;
+        weaponDef.Properties.Weapons.NoAutoSwitchTo = (flags & Mbf21WeaponFlags.NOAUTOSWITCHTO) != 0;
     }
 
     private static void SetWeaponAmmo(DehackedDefinition dehacked, EntityDefinition weaponDef, List<WeaponProperty> properties, int ammoType, bool warn)

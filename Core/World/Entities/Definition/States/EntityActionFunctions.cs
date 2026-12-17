@@ -1930,7 +1930,7 @@ public static class EntityActionFunctions
             entity.PlayerObj.LowerWeapon();
             return;
         }
-        if (!player.Weapon.Definition.Flags.WeaponNoAutofire() || !player.AttackDown)
+        if (!player.Weapon.Definition.Properties.Weapons.NoAutoFire || !player.AttackDown)
             entity.PlayerObj.Weapon.ReadyToFire = true;
 
         if (player.TickCommand.Has(TickCommands.Attack))
@@ -1981,7 +1981,7 @@ public static class EntityActionFunctions
                 entity.PlayerObj.Weapon?.SetFireState();
                 entity.PlayerObj.SetFireState();
                 
-                if (entity.PlayerObj.Weapon != null && !entity.PlayerObj.Weapon.Definition.Flags.WeaponNoAlert())
+                if (entity.PlayerObj.Weapon != null && !entity.PlayerObj.Weapon.Definition.Properties.Weapons.NoAlert)
                     WorldStatic.World.NoiseAlert(entity, entity);
             }
             else

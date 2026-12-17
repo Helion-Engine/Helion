@@ -26,6 +26,12 @@ public struct WeaponProperty
     public double BobSpeed;
     public WeaponBob BobStyle = WeaponBob.Normal;
     public bool DefaultKickBack;
+    public bool NoAutoAim;
+    public bool NoAutoSwitchTo;
+    public bool NoAlert;
+    public bool Wimpy;
+    public bool Melee;
+    public bool NoAutoFire;
     public int KickBack;
     public double LookScale;
     public int MinSelectionAmmo1;

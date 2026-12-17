@@ -3445,6 +3445,9 @@ public abstract partial class WorldBase : IWorld
         pitch = 0;
         setAngle = angle;
 
+        if (!shooter.ShouldAutoAim)
+            return false;
+
         double spread;
         int iterateTracers;
         if (tracers <= 1)

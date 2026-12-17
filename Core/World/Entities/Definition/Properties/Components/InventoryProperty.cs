@@ -30,5 +30,6 @@ public class InventoryProperty
     public bool MessageOnly;
     public bool NoItem;
     public bool IgnoreAmmoDroppedModifier;
+    public bool AlwaysPickup;
     public AmountModifier AmountModifier;
 }

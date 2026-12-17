@@ -72,11 +72,6 @@ public class EntityFlagsModelTests
         entityFlags.SetSpecial();
         entityFlags.SetTeleport();
         entityFlags.SetTouchy();
-        entityFlags.SetWeaponMeleeWeapon();
-        entityFlags.SetWeaponNoAlert();
-        entityFlags.SetWeaponNoAutofire();
-        entityFlags.SetWeaponNoAutoSwitch();
-        entityFlags.SetWeaponWimpyWeapon();
         entityFlags.SetWindThrust();
         entityFlags.SetBossSpawnShot();
 
@@ -142,11 +137,6 @@ public class EntityFlagsModelTests
         entityFlags.ClearSpecial();
         entityFlags.ClearTeleport();
         entityFlags.ClearTouchy();
-        entityFlags.SetWeaponMeleeWeapon();
-        entityFlags.ClearWeaponNoAlert();
-        entityFlags.SetWeaponNoAutofire();
-        entityFlags.ClearWeaponNoAutoSwitch();
-        entityFlags.SetWeaponWimpyWeapon();
         entityFlags.ClearWindThrust();
         entityFlags.SetBossSpawnShot();
 
