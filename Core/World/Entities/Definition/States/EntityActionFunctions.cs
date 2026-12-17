@@ -3077,7 +3077,7 @@ public static class EntityActionFunctions
         ConsumeAmmo(entity, entity.PlayerObj!, frame.Args.GetInt(0));
     }
 
-    private static void A_ConsumeAmmo(Entity entity)
+    public static void A_ConsumeAmmo(Entity entity)
     {
         if (!GetPlayerWeaponFrame(entity, out var frame))
             return;
