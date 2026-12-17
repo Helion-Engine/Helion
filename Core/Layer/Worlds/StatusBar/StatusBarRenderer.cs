@@ -177,16 +177,13 @@ public class StatusBarRenderer
 
         foreach (var enumValue in Enum.GetValues<Id24AmmoType>())
         {
-            int value = (int)enumValue;
-            if (value < 0)
-                continue;
-
-            var ammoName = value switch
+            var ammoName = enumValue switch
             {
-                0 => "Clip",
-                1 => "Shell",
-                2 => "Cell",
-                3 => "RocketAmmo",
+                Id24AmmoType.Clip => "Clip",
+                Id24AmmoType.Shell => "Shell",
+                Id24AmmoType.Cell => "Cell",
+                Id24AmmoType.RocketAmmo => "RocketAmmo",
+                Id24AmmoType.ID24Fuel => "ID24Fuel",
                 _ => null
             };
 
@@ -197,7 +194,7 @@ public class StatusBarRenderer
             if (def == null)
                 continue;
 
-            m_id24AmmoTypeLookup[value] = def;
+            m_id24AmmoTypeLookup[(int)enumValue] = def;
         }
 
         if (dehacked != null)

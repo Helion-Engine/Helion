@@ -46,4 +46,5 @@ public enum Id24AmmoType
     Shell,
     Cell,
     RocketAmmo,
+    ID24Fuel = -1879048192,
 }
