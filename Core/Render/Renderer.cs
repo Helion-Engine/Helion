@@ -970,6 +970,7 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
             GL.ClipControl(ClipOrigin.LowerLeft, ClipDepthMode.NegativeOneToOne);
             GL.DepthFunc(DepthFunction.Less);
             GL.Disable(EnableCap.DepthTest);
+            GL.ClearDepth(1.0);
         }
     }
 
