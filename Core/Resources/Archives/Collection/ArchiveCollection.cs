@@ -460,6 +460,12 @@ public class ArchiveCollection : IResources, IPathResolver
                 HelionLog.Error($"Unable to open {Id24ResName} for ID24 config");
             else
                 gameConfArchives.Add(id24ResArchive);
+
+            if (Assets != null)
+            {
+                Definitions.LoadDecorate(Assets, "Decorate/DoomDecorateId24.txt");
+                Definitions.LoadMapInfo(Assets, "MapInfo/DoomId24.txt");
+            }
         }
         return gameConfArchives;
     }
