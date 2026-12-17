@@ -26,35 +26,35 @@ actor ID24CalamityBlade : DoomWeapon
 	Hold0:
 		HETG A 0 MBF21_ConsumeAmmo(0)
 		HETG A 0 MBF21_GunFlashTo("Hold0Flash", 1)
-		HETG A 20 A_PlayWeaponSound("weapons/calamityblade/charge", CHAN_WEAPON)
+		HETG A 20 A_StartSound("weapons/calamityblade/charge", CHAN_WEAPON)
 		HETG A 0 MBF21_CheckAmmo("Hold0FireProjectiles", 0)
 		HETG A 0 MBF21_RefireTo("Hold1", 0)
 		Goto Hold0FireProjectiles
 	Hold1:
 		HETG A 0 MBF21_ConsumeAmmo(0)
 		HETG A 0 MBF21_GunFlashTo("Hold1Flash", 1)
-		HETG A 20 A_PlayWeaponSound("weapons/calamityblade/charge", CHAN_WEAPON)
+		HETG A 20 A_StartSound("weapons/calamityblade/charge", CHAN_WEAPON)
 		HETG A 0 MBF21_CheckAmmo("Hold1FireProjectiles", 0)
 		HETG A 0 MBF21_RefireTo("Hold2", 0)
 		Goto Hold1FireProjectiles
 	Hold2:
 		HETG A 0 MBF21_ConsumeAmmo(0)
 		HETG A 0 MBF21_GunFlashTo("Hold2Flash", 1)
-		HETG A 20 A_PlayWeaponSound("weapons/calamityblade/charge", CHAN_WEAPON)
+		HETG A 20 A_StartSound("weapons/calamityblade/charge", CHAN_WEAPON)
 		HETG A 0 MBF21_CheckAmmo("Hold2FireProjectiles", 0)
 		HETG A 0 MBF21_RefireTo("Hold3", 0)
 		Goto Hold2FireProjectiles
 	Hold3:
 		HETG A 0 MBF21_ConsumeAmmo(0)
 		HETG A 0 MBF21_GunFlashTo("Hold3Flash", 1)
-		HETG A 20 A_PlayWeaponSound("weapons/calamityblade/charge", CHAN_WEAPON)
+		HETG A 20 A_StartSound("weapons/calamityblade/charge", CHAN_WEAPON)
 		HETG A 0 MBF21_CheckAmmo("Hold3FireProjectiles", 0)
 		HETG A 0 MBF21_RefireTo("Hold4", 0)
 		Goto Hold3FireProjectiles
 	Hold4:
 		HETG A 0 MBF21_ConsumeAmmo(0)
 		HETG A 0 MBF21_GunFlashTo("Hold4Flash", 1)
-		HETG A 20 A_PlayWeaponSound("weapons/calamityblade/charge", CHAN_WEAPON)
+		HETG A 20 A_StartSound("weapons/calamityblade/charge", CHAN_WEAPON)
 		Goto Hold4FireProjectiles
 	Hold4FireProjectiles:
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", -35, 0, 0, 0)

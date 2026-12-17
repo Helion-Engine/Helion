@@ -23,10 +23,10 @@ actor ID24Incinerator : DoomWeapon
 		Loop
 	Fire:
 		FLMF A 0 BRIGHT A_Jump(128, "FireAltSound")
-		FLMF A 0 BRIGHT A_PlayWeaponSound("weapons/incinerator/fire1", CHAN_WEAPON)
+		FLMF A 0 BRIGHT A_StartSound("weapons/incinerator/fire1", CHAN_WEAPON)
 		Goto DoFire
 	FireAltSound:
-		FLMF A 0 BRIGHT A_PlayWeaponSound("weapons/incinerator/fire2", CHAN_WEAPON)
+		FLMF A 0 BRIGHT A_StartSound("weapons/incinerator/fire2", CHAN_WEAPON)
 		Goto DoFire
 	DoFire:
 		FLMF A 0 BRIGHT A_GunFlash
@@ -58,15 +58,15 @@ actor ID24IncineratorFlame
 	Spawn:
 		TNT1 A 1 BRIGHT
 		IFLM A 2 BRIGHT
-		IFLM B 2 BRIGHT A_PlaySound("weapons/incinerator/burn", CHAN_BODY)
+		IFLM B 2 BRIGHT A_StartSound("weapons/incinerator/burn", CHAN_BODY)
 		IFLM CDEFGH 2 BRIGHT
 		Stop
 	Death:
 		IFLM A 0 BRIGHT A_Jump(128, "DeathSoundAlt")
-		IFLM A 0 BRIGHT A_PlaySound("weapons/incinerator/hot1", CHAN_BODY)
+		IFLM A 0 BRIGHT A_StartSound("weapons/incinerator/hot1", CHAN_BODY)
 		Goto DeathExplosion
 	DeathSoundAlt:
-		IFLM A 0 BRIGHT A_PlaySound("weapons/incinerator/hot2", CHAN_BODY)
+		IFLM A 0 BRIGHT A_StartSound("weapons/incinerator/hot2", CHAN_BODY)
 		Goto DeathExplosion
 	DeathExplosion:
 		IFLM I 2 BRIGHT A_RadiusDamage(5, 64)

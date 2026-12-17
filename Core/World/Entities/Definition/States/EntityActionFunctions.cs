@@ -28,6 +28,7 @@ namespace Helion.World.Entities.Definition.States;
 
 public static class EntityActionFunctions
 {
+    public static EntityFrame? ActionFrame;
     public delegate void ActionFunction(Entity entity);
 
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
@@ -219,6 +220,7 @@ public static class EntityActionFunctions
         ["A_PAINDIE"] = A_PainDie,
         ["A_PLAYSOUND"] = A_PlaySound,
         ["A_PLAYSOUNDEX"] = A_PlaySoundEx,
+        ["A_STARTSOUND"] = A_StartSound,
         ["A_PLAYWEAPONSOUND"] = A_PlayWeaponSound,
         ["A_PLAYERSCREAM"] = A_PlayerScream,
         ["A_PLAYERSKINCHECK"] = A_PlayerSkinCheck,
@@ -2855,16 +2857,32 @@ public static class EntityActionFunctions
 
     private static void A_PlaySound(Entity entity)
     {
-        if (entity.FrameState.Frame.Args.Values.Length > 0)
-        {
-            var soundName = entity.FrameState.Frame.Args.GetString(0);
-            var channel = (SoundChannel)entity.FrameState.Frame.Args.GetInt(1);
-            WorldStatic.SoundManager.CreateSoundOn(entity, soundName, new SoundParams(entity, channel: channel));
-        }
-
         var soundIndex = entity.FrameState.Frame.DehackedMisc1;
         Attenuation attenuation = entity.FrameState.Frame.DehackedMisc2 > 0 ? Attenuation.None : Attenuation.Default;
         PlayDehackedSound(entity, soundIndex, attenuation, SoundChannel.Default);
+    }
+
+    private static void A_StartSound(Entity entity)
+    {
+        var args = GetEntityArgs(entity);
+        var length = args.Values.Length;
+        if (length == 0)
+            return;
+
+        var soundName = args.GetString(0);
+        var channel = (SoundChannel)args.GetInt(1, (int)SoundChannel.Default);
+        var flags = (ZDoomSoundFlags)args.GetInt(2, (int)ZDoomSoundFlags.Default);
+        var volume = (float)args.GetDouble(3, 1.0);
+        var attenuationFactor = (float)args.GetDouble(4, 1.0);
+        //var pitch = args.GetDouble(5, 0.0); not supported
+
+        var attenuation = Attenuation.Default;
+        if (attenuation == 0.0f)
+            attenuation = Attenuation.None;
+
+        var loop = (flags & ZDoomSoundFlags.Loop) != 0;
+        WorldStatic.SoundManager.CreateSoundOn(entity, soundName, 
+            new SoundParams(entity, attenuation: attenuation, volume: volume, loop: loop, channel: channel, attenuationFactor: attenuationFactor));
     }
 
     private static void A_Detonate(Entity entity)
@@ -3765,5 +3783,10 @@ public static class EntityActionFunctions
     private static int DamageAttackFunction(DamageFuncParams damageParams)
     {
         return damageParams.Arg0 * ((WorldStatic.Random.NextByte() % damageParams.Arg1) + 1);
+    }
+
+    private static FrameArgs GetEntityArgs(Entity entity)
+    {
+        return ActionFrame == null ? entity.FrameState.Frame.Args : ActionFrame.Args;
     }
 }

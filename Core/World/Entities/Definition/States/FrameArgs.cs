@@ -45,7 +45,7 @@ public class FrameArgs
         return ArgType.Undefined;
     }
 
-    public int GetInt(int index)
+    public int GetInt(int index, int defaultValue = 0)
     {
         if (m_types.Length > index)
         {
@@ -56,10 +56,10 @@ public class FrameArgs
                 return (int)Values[index];
         }
 
-        return 0;
+        return defaultValue;
     }
 
-    public double GetDouble(int index)
+    public double GetDouble(int index, double defaultValue = 0)
     {
         if (m_types.Length > index)
         {
@@ -70,14 +70,14 @@ public class FrameArgs
                 return (int)Values[index];
         }
 
-        return 0;
+        return defaultValue;
     }
 
-    public string GetString(int index)
+    public string GetString(int index, string defaultValue = "")
     {
         if (m_types.Length > index && m_types[index] == ArgType.String)
             return (string)Values[index];
 
-        return string.Empty;
+        return defaultValue;
     }
 }
