@@ -145,7 +145,7 @@ public class Tokenizer
     private void ConsumeNumber()
     {
         bool isFloat = false;
-        var isNegative = false;
+        var checkNegative = true;
         int startCharOffset = m_textIndex;
         int startLineCharOffset = m_lineCharOffset;
         StringBuilder numberBuilder = new();
@@ -154,7 +154,7 @@ public class Tokenizer
         {
             char c = m_text[m_textIndex];
 
-            if (IsNumber(c, isNegative ? '\0': GetNextChar(m_textIndex, m_text)))
+            if (IsNumber(c, checkNegative ? GetNextChar(m_textIndex, m_text) : '\0'))
             {
                 numberBuilder.Append(c);
             }
@@ -168,6 +168,7 @@ public class Tokenizer
             else
                 break;
 
+            checkNegative = false;
             m_textIndex++;
             m_lineCharOffset++;
         }
