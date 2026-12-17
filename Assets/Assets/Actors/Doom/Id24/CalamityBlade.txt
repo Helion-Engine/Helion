@@ -6,7 +6,6 @@ actor ID24CalamityBlade : DoomWeapon
 	Weapon.AmmoType "ID24Fuel"
 	+Weapon.NoAutoAim
 	Inventory.PickupMessage "$ID24_GOTCALAMITYBLADE"
-	Tag "$TAG_ID24CALAMITYBLADE"
 	
 	States
 	{

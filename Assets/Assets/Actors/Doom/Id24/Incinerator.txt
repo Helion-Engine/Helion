@@ -5,7 +5,6 @@ actor ID24Incinerator : DoomWeapon
 	Weapon.AmmoGive 20
 	Weapon.AmmoType "ID24Fuel"
 	Inventory.PickupMessage "$ID24_GOTINCINERATOR"
-	Tag "$TAG_ID24INCINERATOR"
 	
 	States
 	{
