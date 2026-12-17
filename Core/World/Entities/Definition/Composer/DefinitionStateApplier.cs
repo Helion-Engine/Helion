@@ -15,20 +15,16 @@ public class DefinitionStateApplier
 {
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
 
-    private readonly Dictionary<string, EntityFrame> ProcessedFrames = new();
-    private readonly List<UnresolvedGotoFrame> UnresolvedGotoFrames = new();
-    private readonly List<string> ModifiedLabels = new();
+    private readonly Dictionary<string, EntityFrame> ProcessedFrames = [];
+    private readonly List<UnresolvedGotoFrame> UnresolvedGotoFrames = [];
+    private readonly List<string> ModifiedLabels = [];
 
-    private sealed class FrameLabel
+    private sealed class FrameLabel(int index)
     {
-        public FrameLabel(int index, int localIndex)
-        {
-            Index = index;
-            LocalIndex = index;
-        }
-
-        public int Index { get; set; }
-        public int LocalIndex { get; set; }
+        // Index to master frame table
+        public int Index { get; set; } = index;
+        // Index to local actor frame table
+        public int LocalIndex { get; set; } = index;
     }
 
     public void Apply(EntityFrameTable entityFrameTable, EntityDefinition definition, IList<ActorDefinition> actorDefinitions)
@@ -214,7 +210,7 @@ public class DefinitionStateApplier
         }
     }
 
-    private void UpdateMasterLabelTable(int frameOffset, EntityFrame frame, Dictionary<string, FrameLabel> masterLabelTable,
+    private void UpdateMasterLabelTable(int localOffset, EntityFrame frame, Dictionary<string, FrameLabel> masterLabelTable,
         out List<string> modifiedLabels)
     {
         ModifiedLabels.Clear();
@@ -223,7 +219,7 @@ public class DefinitionStateApplier
         // TODO this sucks
         foreach (var pair in masterLabelTable)
         {
-            if (pair.Value.Index != frameOffset)
+            if (pair.Value.LocalIndex != localOffset)
                 continue;
 
             masterLabelTable[pair.Key].Index = frame.MasterFrameIndex;
@@ -265,9 +261,9 @@ public class DefinitionStateApplier
         foreach (var pair in definition.States.Labels)
         {
             if (includeGenericLabels)
-                masterLabelTable[pair.Key] = new FrameLabel(pair.Value + offset, 0);
+                masterLabelTable[pair.Key] = new FrameLabel(pair.Value + offset);
             string key = string.Intern($"{upperActorName}::{pair.Key}");
-            masterLabelTable[key] = new FrameLabel(pair.Value + offset, 0);
+            masterLabelTable[key] = new FrameLabel(pair.Value + offset);
         }
     }
 

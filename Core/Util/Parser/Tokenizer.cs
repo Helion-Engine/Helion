@@ -41,7 +41,7 @@ public class Tokenizer
 
     private static bool IsSpace(char c) => c == ' ' || c == '\t' || c == '\r';
 
-    private static bool IsNumber(char c) => c >= '0' && c <= '9';
+    private static bool IsNumber(char c, char nextChar) => (c >= '0' && c <= '9') || (c == '-' && nextChar >= '0' && nextChar <= '9');
 
     private static bool IsPrintableCharacter(char c) => c >= 32 && c <= 126;
 
@@ -153,7 +153,7 @@ public class Tokenizer
         {
             char c = m_text[m_textIndex];
 
-            if (IsNumber(c))
+            if (IsNumber(c, GetNextChar(m_textIndex, m_text)))
                 numberBuilder.Append(c);
             else if (c == '.')
             {
@@ -264,6 +264,8 @@ public class Tokenizer
         }
     }
 
+    private static char GetNextChar(int index, string text) => index + 1 >= text.Length ? ' ' : text[index + 1];
+
     private void Tokenize()
     {
         for (m_textIndex = 0; m_textIndex < m_text.Length; m_textIndex++, m_lineCharOffset++)
@@ -279,7 +281,7 @@ public class Tokenizer
                 if (BuildingIdentifier)
                     CompleteIdentifierIfAvailable();
             }
-            else if (IsNumber(c))
+            else if (IsNumber(c, GetNextChar(m_textIndex, m_text)))
             {
                 if (BuildingIdentifier)
                     m_identifierBuilder.Append(c);

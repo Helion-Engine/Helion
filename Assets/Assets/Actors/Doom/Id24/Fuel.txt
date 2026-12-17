@@ -1,0 +1,17 @@
+actor ID24Fuel : Ammo
+{
+    SpawnID 140
+    Ammo.BackpackAmount 10
+    Ammo.BackpackMaxAmount 300
+    Inventory.Amount 10
+    Inventory.Icon "FTNKA0"
+    Inventory.MaxAmount 150
+    Inventory.PickupMessage "$ID24_GOTFUEL"
+    
+    States
+    {
+    Spawn:
+        ROCK A -1
+        Stop
+    }
+}

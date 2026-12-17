@@ -22,7 +22,6 @@ using NLog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 using static Helion.Dehacked.DehackedDefinition;
 
 namespace Helion.World.Entities.Definition.States;
@@ -393,7 +392,14 @@ public static class EntityActionFunctions
         ["A_JumpIfTargetInSight"] = A_JumpIfTargetInSight,
         ["A_JumpIfTracerInSight"] = A_JumpIfTracerInSight,
         ["A_JumpIfFlagsSet"] = A_JumpIfFlagsSet,
-        ["A_FireRailGun"] = A_FireRailGun
+        ["A_FireRailGun"] = A_FireRailGun,
+
+        //MBF21 functions accessed through decorate
+        ["MBF21_WeaponProjectile"] = MBF21_WeaponProjectile,
+        ["MBF21_CheckAmmo"] = MBF21_CheckAmmo,
+        ["MBF21_RefireTo"] = MBF21_RefireTo,
+        ["MBF21_GunFlashTo"] = MBF21_GunFlashTo,
+        ["MBF21_ConsumeAmmo"] = MBF21_ConsumeAmmo
     };
 
     public static ActionFunction? Find(string? actionFuncName)
@@ -1346,11 +1352,11 @@ public static class EntityActionFunctions
 
     private static void A_GiveInventory(Entity entity)
     {
-        if (!entity.World.GetPickupPlayer(entity, out var player) || entity.FrameState.Frame.Args.Values.Count == 0)
+        if (!entity.World.GetPickupPlayer(entity, out var player) || entity.FrameState.Frame.Args.Values.Length == 0)
             return;
 
         int amount = 1;
-        if (entity.FrameState.Frame.Args.Values.Count > 1)
+        if (entity.FrameState.Frame.Args.Values.Length > 1)
             amount = entity.FrameState.Frame.Args.GetInt(1);
 
         var def = WorldStatic.EntityManager.DefinitionComposer.GetByName(entity.FrameState.Frame.Args.GetString(0));
@@ -1428,7 +1434,24 @@ public static class EntityActionFunctions
 
     private static void A_Jump(Entity entity)
     {
-        // TODO
+        ref var frameState = ref entity.FrameState;
+        EntityFrame? frame = entity.FrameState.Frame;
+        var definition = entity.Definition;
+        if (frame.Args.Values.Length == 0 && entity.PlayerObj?.Weapon != null)
+        {
+            frame = entity.PlayerObj.Weapon.FrameState.Frame;
+            frameState = ref entity.PlayerObj.Weapon.FrameState;
+            definition = entity.PlayerObj.Weapon.Definition;
+        }
+
+        if (frame != null && WorldStatic.Random.NextByte() < frame.Args.GetInt(0))
+        {
+            var label = frame.Args.GetString(1);
+            if (label.Length > 0)
+                frameState.SetState(entity, definition, label);
+            else
+                frameState.SetStateOffset(entity, frame.Args.GetInt(1));
+        }
     }
 
     private static void A_JumpIf(Entity entity)
@@ -1766,7 +1789,11 @@ public static class EntityActionFunctions
 
     private static void A_PlayWeaponSound(Entity entity)
     {
-        // TODO
+        if (!GetPlayerWeaponFrame(entity, out var frame))
+            return;
+
+        var soundName = frame.Args.GetString(0);
+        WorldStatic.SoundManager.CreateSoundOn(entity, soundName, new SoundParams(entity, channel: SoundChannel.Weapon));
     }
 
     private static void A_PlayerSkinCheck(Entity entity)
@@ -2153,7 +2180,7 @@ public static class EntityActionFunctions
 
     private static void A_SelectWeapon(Entity entity)
     {
-        if (!entity.World.GetPickupPlayer(entity, out var player) || entity.FrameState.Frame.Args.Values.Count == 0)
+        if (!entity.World.GetPickupPlayer(entity, out var player) || entity.FrameState.Frame.Args.Values.Length == 0)
             return;
 
         var weapon = player.Inventory.Weapons.GetWeapon(entity.FrameState.Frame.Args.GetString(0));
@@ -2819,7 +2846,7 @@ public static class EntityActionFunctions
     private static void A_RandomJump(Entity entity)
     {
         var entityFrameTable = WorldStatic.World.ArchiveCollection.Definitions.EntityFrameTable;
-        if (WorldStatic.World.Random.NextByte() < entity.FrameState.Frame.DehackedMisc2 &&
+        if (WorldStatic.Random.NextByte() < entity.FrameState.Frame.DehackedMisc2 &&
             entityFrameTable.VanillaFrameMap.TryGetValue(entity.FrameState.Frame.DehackedMisc1, out EntityFrame? newFrame))
         {
             entity.FrameState.SetState(entity, newFrame);
@@ -2828,8 +2855,14 @@ public static class EntityActionFunctions
 
     private static void A_PlaySound(Entity entity)
     {
-        int soundIndex = entity.FrameState.Frame.DehackedMisc1;
+        if (entity.FrameState.Frame.Args.Values.Length > 0)
+        {
+            var soundName = entity.FrameState.Frame.Args.GetString(0);
+            var channel = (SoundChannel)entity.FrameState.Frame.Args.GetInt(1);
+            WorldStatic.SoundManager.CreateSoundOn(entity, soundName, new SoundParams(entity, channel: channel));
+        }
 
+        var soundIndex = entity.FrameState.Frame.DehackedMisc1;
         Attenuation attenuation = entity.FrameState.Frame.DehackedMisc2 > 0 ? Attenuation.None : Attenuation.Default;
         PlayDehackedSound(entity, soundIndex, attenuation, SoundChannel.Default);
     }
@@ -3018,38 +3051,70 @@ public static class EntityActionFunctions
         }
     }
 
-    private static void A_ConsumeAmmo(Entity entity)
+    private static void MBF21_ConsumeAmmo(Entity entity)
     {
-        if (!GetPlayerWeaponFrame(entity, out EntityFrame? frame))
+        if (!GetPlayerWeaponFrame(entity, out var frame))
             return;
 
-        int amount = frame.DehackedArgs1;
-        if (amount == 0 && entity.PlayerObj != null && entity.PlayerObj.Weapon != null)
-            amount = entity.PlayerObj.Weapon.Definition.Properties.Weapons.AmmoUse;
+        ConsumeAmmo(entity, entity.PlayerObj!, frame.Args.GetInt(0));
+    }
+
+    private static void A_ConsumeAmmo(Entity entity)
+    {
+        if (!GetPlayerWeaponFrame(entity, out var frame))
+            return;
+
+        ConsumeAmmo(entity, entity.PlayerObj!, frame.DehackedArgs1);
+    }
+
+    private static void ConsumeAmmo(Entity entity, Player player, int amount)
+    {
+        if (amount == 0 && entity.PlayerObj != null && player.Weapon != null)
+            amount = player.Weapon.Definition.Properties.Weapons.AmmoUse;
 
         if (amount < 0)
-            entity.PlayerObj!.AddAmmo(-amount);
+            player.AddAmmo(-amount);
         else
-            entity.PlayerObj!.DecreaseAmmo(amount);
+            player.DecreaseAmmo(amount);
+    }
+
+    public static void MBF21_CheckAmmo(Entity entity)
+    {
+        if (!GetPlayerWeaponFrame(entity, out var frame))
+            return;
+
+        var weapon = entity.PlayerObj!.Weapon!;
+        var label = frame.Args.GetString(0);        
+        if (!weapon.Definition.States.TryGetFrameByLabel(label, out var setFrame))
+            return;
+
+        CheckAmmo(entity, entity.PlayerObj!, weapon, setFrame, frame.Args.GetInt(1));
     }
 
     public static void A_CheckAmmo(Entity entity)
     {
-        if (!GetPlayerWeaponFrame(entity, out EntityFrame? frame))
+        if (!GetPlayerWeaponFrame(entity, out var frame))
             return;
 
-        Weapon weapon = entity.PlayerObj!.Weapon!;
-        int state = frame.DehackedArgs1;
-        int amount = frame.DehackedArgs2 == 0 ? weapon.Definition.Properties.Weapons.AmmoUse : frame.DehackedArgs2;
         var entityFrameTable = WorldStatic.World.ArchiveCollection.Definitions.EntityFrameTable;
-        if (entity.PlayerObj!.Inventory.Amount(weapon.Definition.Properties.Weapons.AmmoType) < amount &&
-            entityFrameTable.VanillaFrameMap.TryGetValue(state, out EntityFrame? newFrame))
+        if (!entityFrameTable.VanillaFrameMap.TryGetValue(frame.DehackedArgs1, out var setFrame))
+            return;
+
+        var weapon = entity.PlayerObj!.Weapon!;
+        CheckAmmo(entity, entity.PlayerObj!, weapon, setFrame, frame.DehackedArgs2);
+    }
+
+    private static void CheckAmmo(Entity entity, Player player, Weapon weapon, EntityFrame setFrame, int amount)
+    {
+        if (amount == 0)
+            amount = weapon.Definition.Properties.Weapons.AmmoUse;
+
+        if (entity.PlayerObj!.Inventory.Amount(weapon.Definition.Properties.Weapons.AmmoType) < amount)
         {
-            var player = entity.PlayerObj!;
             if (player.WeaponFlashState)
-                weapon.FlashState.SetState(entity, newFrame);
+                weapon.FlashState.SetState(entity, setFrame);
             else
-                weapon.FrameState.SetState(entity, newFrame);
+                weapon.FrameState.SetState(entity, setFrame);
         }
     }
 
@@ -3066,29 +3131,64 @@ public static class EntityActionFunctions
         WorldStatic.World.FireHitscan(entity, entity.AngleRadians, entity.PlayerObj.PitchRadians, 8192, 150, HitScanOptions.PassThroughEntities | HitScanOptions.DrawRail);
     }
 
+    private static void MBF21_RefireTo(Entity entity)
+    {
+        if (!GetPlayerWeaponFrame(entity, out EntityFrame? frame))
+            return;
+
+        if (entity.PlayerObj!.PendingWeapon != null || entity.IsDead() || !entity.PlayerObj!.TickCommand.Has(TickCommands.Attack))
+            return;
+
+        var weapon = entity.PlayerObj!.Weapon!;
+        if (!weapon.Definition.States.TryGetFrameByLabel(frame.Args.GetString(0), out var setFrame))
+            return;
+
+        var checkAmmo = frame.Args.GetInt(1) == 0;
+        RefireTo(entity, entity.PlayerObj!, weapon, setFrame, checkAmmo);
+    }
+
     private static void A_RefireTo(Entity entity)
     {
         if (!GetPlayerWeaponFrame(entity, out EntityFrame? frame))
             return;
 
-        int state = frame.DehackedArgs1;
-        bool checkAmmo = frame.DehackedArgs2 == 0;
-
-        if (entity.PlayerObj!.PendingWeapon != null || entity.IsDead() || !entity.PlayerObj!.TickCommand.Has(TickCommands.Attack))
-            return;
-
-        if (checkAmmo && !entity.PlayerObj!.CheckAmmo())
-            return;
-
-        Weapon weapon = entity.PlayerObj!.Weapon!;
         var entityFrameTable = WorldStatic.World.ArchiveCollection.Definitions.EntityFrameTable;
-        if (entityFrameTable.VanillaFrameMap.TryGetValue(state, out EntityFrame? newFrame))
-        {
-            if (entity.PlayerObj!.WeaponFlashState)
-                weapon.FlashState.SetState(entity, newFrame);
-            else
-                weapon.FrameState.SetState(entity, newFrame);
-        }
+        if (!entityFrameTable.VanillaFrameMap.TryGetValue(frame.DehackedArgs1, out var setFrame))
+            return;
+
+        var checkAmmo = frame.DehackedArgs2 == 0;
+        RefireTo(entity, entity.PlayerObj!, entity.PlayerObj!.Weapon!, setFrame, checkAmmo);
+    }
+
+    private static void RefireTo(Entity entity, Player player, Weapon weapon, EntityFrame setFrame, bool checkAmmo)
+    {
+        if (player.PendingWeapon != null || entity.IsDead() || !player.TickCommand.Has(TickCommands.Attack))
+            return;
+
+        if (checkAmmo && !player.CheckAmmo())
+            return;
+
+        if (player.WeaponFlashState)
+            weapon.FlashState.SetState(entity, setFrame);
+        else
+            weapon.FrameState.SetState(entity, setFrame);
+    }
+
+    private static void MBF21_GunFlashTo(Entity entity)
+    {
+        if (!GetPlayerWeaponFrame(entity, out EntityFrame? frame))
+            return;
+
+        var weapon = entity.PlayerObj!.Weapon!;
+        var thirdPersonFrame = frame.Args.GetInt(1) == 0;
+
+        if (thirdPersonFrame)
+            entity.PlayerObj!.FrameState.SetState(entity, entity.Definition, Constants.FrameStates.Missile);
+
+        if (!weapon.Definition.States.TryGetFrameByLabel(frame.Args.GetString(0), out var setFrame))
+            return;
+
+        GunFlashTo(entity, entity.PlayerObj!, weapon, thirdPersonFrame, setFrame);
     }
 
     private static void A_GunFlashTo(Entity entity)
@@ -3096,16 +3196,26 @@ public static class EntityActionFunctions
         if (!GetPlayerWeaponFrame(entity, out EntityFrame? frame))
             return;
 
-        Weapon weapon = entity.PlayerObj!.Weapon!;
-        int state = frame.DehackedArgs1;
-        bool thirdPersonFrame = frame.DehackedArgs2 == 0;
+        var weapon = entity.PlayerObj!.Weapon!;
+        var thirdPersonFrame = frame.DehackedArgs2 == 0;
 
         if (thirdPersonFrame)
             entity.PlayerObj!.FrameState.SetState(entity, entity.Definition, Constants.FrameStates.Missile);
 
+        int state = frame.DehackedArgs1;
         var entityFrameTable = WorldStatic.World.ArchiveCollection.Definitions.EntityFrameTable;
-        if (entityFrameTable.VanillaFrameMap.TryGetValue(state, out EntityFrame? newFrame))
-            weapon.SetFlashState(newFrame);
+        if (!entityFrameTable.VanillaFrameMap.TryGetValue(state, out var setFrame))
+            return;
+
+        GunFlashTo(entity, entity.PlayerObj!, weapon, thirdPersonFrame, setFrame);
+    }
+
+    private static void GunFlashTo(Entity entity, Player player, Weapon weapon, bool thirdPersonFrame, EntityFrame setFrame)
+    {
+        if (thirdPersonFrame)
+            player.FrameState.SetState(entity, entity.Definition, Constants.FrameStates.Missile);
+
+        weapon.SetFlashState(setFrame);
     }
 
     private static void A_WeaponAlert(Entity entity)
@@ -3177,11 +3287,29 @@ public static class EntityActionFunctions
         if (!GetDehackedActorDefinition(frame.DehackedArgs1, out var projectileDef))
             return;
 
-        double angle = MathHelper.ToRadians(MathHelper.FromFixed(frame.DehackedArgs2));
-        double pitch = GetDehackedProjectilePitch(frame.DehackedArgs3);
-        double offsetXY = MathHelper.FromFixed(frame.DehackedArgs4);
-        double zOffset = MathHelper.FromFixed(frame.DehackedArgs5);
+        var angle = MathHelper.ToRadians(MathHelper.FromFixed(frame.DehackedArgs2));
+        var pitch = GetDehackedProjectilePitch(frame.DehackedArgs3);
+        var offsetXY = MathHelper.FromFixed(frame.DehackedArgs4);
+        var zOffset = MathHelper.FromFixed(frame.DehackedArgs5);
         FireProjectile(entity, null, projectileDef, angle, pitch, offsetXY, zOffset, WorldStatic.World.Config.Game.AutoAim);
+    }
+
+    private static void MBF21_WeaponProjectile(Entity entity)
+    {
+        if (entity.PlayerObj == null || !GetPlayerWeaponFrame(entity, out EntityFrame? frame))
+            return;
+
+        var name = frame.Args.GetString(0);
+        if (name.Length == 0)
+            return;
+
+        var projectileDef = WorldStatic.EntityManager.DefinitionComposer.GetByName(name);
+        if (projectileDef == null)
+            return;
+
+        var angle = MathHelper.ToRadians(frame.Args.GetDouble(1));
+        var pitch = MathHelper.ToRadians(frame.Args.GetDouble(2));
+        FireProjectile(entity, null, projectileDef, angle, pitch, frame.Args.GetDouble(3), frame.Args.GetDouble(4), WorldStatic.World.Config.Game.AutoAim);
     }
 
     private static void A_MonsterProjectile(Entity entity)
@@ -3247,9 +3375,17 @@ public static class EntityActionFunctions
 
     public static void A_RadiusDamage(Entity entity)
     {
-        int maxDamage = entity.FrameState.Frame.DehackedArgs1;
-        Entity? attackSource = entity.Owner() ?? entity.Target();
-        WorldStatic.World.RadiusExplosion(entity, attackSource, entity.FrameState.Frame.DehackedArgs2, maxDamage);
+        var radius = entity.FrameState.Frame.DehackedArgs2;
+        var maxDamage = entity.FrameState.Frame.DehackedArgs1;
+
+        if (entity.FrameState.Frame.Args.Values.Length > 0)
+        {
+            radius = entity.FrameState.Frame.Args.GetInt(1);
+            maxDamage = entity.FrameState.Frame.Args.GetInt(0);
+        }
+
+        var attackSource = entity.Owner() ?? entity.Target();
+        WorldStatic.World.RadiusExplosion(entity, attackSource, radius, maxDamage);
     }
 
     private static void A_NoiseAlert(Entity entity)
@@ -3628,6 +3764,6 @@ public static class EntityActionFunctions
 
     private static int DamageAttackFunction(DamageFuncParams damageParams)
     {
-        return damageParams.Arg0 * ((WorldStatic.World.Random.NextByte() % damageParams.Arg1) + 1);
+        return damageParams.Arg0 * ((WorldStatic.Random.NextByte() % damageParams.Arg1) + 1);
     }
 }

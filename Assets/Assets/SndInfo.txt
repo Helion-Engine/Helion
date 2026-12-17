@@ -461,3 +461,14 @@ $alias				intermission/nextstage		weapons/rocklx
 $alias				intermission/paststats		weapons/shotgr
 $alias				intermission/pastcoopstats	weapons/shotgr
 $alias				intermission/pastdmstats	*gibbed
+
+weapons/incinerator/fire1   dsincfi1
+weapons/incinerator/fire2   dsincfi2
+weapons/incinerator/burn    dsincbrn
+weapons/incinerator/hot1	dsincht1
+weapons/incinerator/hot2	dsincht2
+weapons/incinerator/hot3	dsincht3
+
+weapons/calamityblade/charge	dshetchg
+weapons/calamityblade/shoot     dshetsht
+weapons/calamityblade/explode   dshetxpl

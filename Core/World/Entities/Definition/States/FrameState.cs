@@ -120,6 +120,18 @@ public struct FrameState
         return false;
     }
 
+    public bool SetStateOffset(Entity entity, int offset)
+    {
+        var index = Frame.MasterFrameIndex + offset;
+        if (index < WorldStatic.Frames.Count)
+        {
+            SetFrameIndexInternal(entity, index);
+            return true;
+        }
+
+        return false;
+    }
+
     public bool SetStateNoAction(Entity entity, string label, int offset = 0, bool warn = true)
     {
         if (entity.Definition.States.Labels.TryGetValue(label, out int index))

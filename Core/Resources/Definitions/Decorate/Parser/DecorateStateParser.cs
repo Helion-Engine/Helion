@@ -6,6 +6,7 @@ using Helion.Maps.Specials;
 using Helion.Resources.Definitions.Decorate.States;
 using Helion.Util;
 using Helion.Util.Extensions;
+using Helion.World.Sound;
 using static Helion.Util.Assertion.Assert;
 
 namespace Helion.Resources.Definitions.Decorate.Parser;
@@ -18,6 +19,18 @@ public partial class DecorateParser
     private static readonly HashSet<string> FramePropertyKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
         "BRIGHT", "CANRAISE", "FAST", "LIGHT", "NODELAY", "OFFSET", "SLOW",
+    };
+
+    private readonly Dictionary<string, object> ParamConstants = new(StringComparer.OrdinalIgnoreCase)
+    {
+        {"CHAN_AUTO", (int)SoundChannel.Auto },
+        {"CHAN_WEAPON", (int)SoundChannel.Weapon },
+        {"CHAN_VOICE", (int)SoundChannel.Voice },
+        {"CHAN_ITEM", (int)SoundChannel.Item },
+        {"CHAN_BODY", (int)SoundChannel.Default },
+        {"CHAN_5", (int)SoundChannel.Channel5 },
+        {"CHAN_6", (int)SoundChannel.Channel6 },
+        {"CHAN_7", (int)SoundChannel.Channel7 },
     };
 
     private static bool IsValidFrameLetter(char frame)
@@ -171,13 +184,13 @@ public partial class DecorateParser
         }
     }
 
-    private List<object> m_argList = new();
-    private StringBuilder m_argStringBuilder = new();
+    private readonly List<object> m_argList = new();
+    private readonly StringBuilder m_argStringBuilder = new();
 
-    private IList<object> ConsumeActionFunctionArguments()
+    private object[] ConsumeActionFunctionArguments()
     {
         if (!ConsumeIf('('))
-            return Array.Empty<object>();
+            return [];
 
         const string quote = "\"";
         m_argList.Clear();
@@ -226,13 +239,20 @@ public partial class DecorateParser
         }
 
         if (m_argList.Count == 0)
-            return Array.Empty<object>();
+            return [];
 
-        return m_argList.ToList();
+        return [.. m_argList];
     }
 
     private object ConsumeActionParam()
     {
+        var text = PeekCurrentText();
+        if (text != null && ParamConstants.TryGetValue(text, out var value))
+        {
+            ConsumeString();
+            return value;
+        }
+
         int? iValue = ConsumeIfInt();
         if (iValue != null)
             return iValue;
@@ -245,14 +265,10 @@ public partial class DecorateParser
 
     private ActorActionFunction? ConsumeActionFunctionIfAny()
     {
-        string? text = PeekCurrentText();
-        if (text == null)
-            throw MakeException($"Ran out of tokens when reading an actor frame action function on actor '{m_currentDefinition.Name}'");
+        var text = PeekCurrentText() ?? throw MakeException($"Ran out of tokens when reading an actor frame action function on actor '{m_currentDefinition.Name}'");
 
-        // It is possible that no such action function exists and we would
-        // be reading a label or frame.
-        string upperText = text.ToUpperInvariant();
-        if (upperText.StartsWith("A_", StringComparison.Ordinal) || ActionSpecialHelper.Exists(upperText))
+        // It is possible that no such action function exists and we would be reading a label or frame.
+        if (text.StartsWithIgnoreCase("A_") || text.StartsWithIgnoreCase("MBF21_") || ActionSpecialHelper.Exists(text))
         {
             string functionName = string.Intern(ConsumeIdentifier());
             return new ActorActionFunction(functionName, ConsumeActionFunctionArguments());
