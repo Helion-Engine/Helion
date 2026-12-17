@@ -443,8 +443,7 @@ public class OptionsLayer : IGameLayer, IAnimationLayer
         m_windowSize = hud.Dimension;
         m_backForwardPos.Clear();
         ctx.ClearDepth();
-        if (!ShaderVars.ReversedZ)
-            ctx.DepthTest(false);
+        ctx.DepthTest(false);
         hud.Clear(Color.Gray);
 
         SetMouseFromRender(hud);
@@ -530,8 +529,7 @@ public class OptionsLayer : IGameLayer, IAnimationLayer
             RenderFooter(m_footerLines, hud.Height - m_footerHeight, Font, footerFontSize, hud);
         }
 
-        if (!ShaderVars.ReversedZ)
-            ctx.DepthTest(true);
+        ctx.DepthTest(true);
     }
 
     private void RenderFallBackHeader(IHudRenderContext hud, int fontSize, int smallPad, int padding)
