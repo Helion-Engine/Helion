@@ -9,8 +9,8 @@ namespace Helion.Util.Parser;
 /// </summary>
 public class Tokenizer
 {
-    private readonly List<Token> m_tokens = new List<Token>();
-    private readonly StringBuilder m_identifierBuilder = new StringBuilder();
+    private readonly List<Token> m_tokens = new(2048);
+    private readonly StringBuilder m_identifierBuilder = new();
     private readonly string m_text;
     private int m_lineNumber = 1;
     private int m_lineCharOffset;
@@ -34,7 +34,7 @@ public class Tokenizer
     /// </exception>
     public static List<Token> Read(string text)
     {
-        Tokenizer tokenizer = new Tokenizer(text);
+        var tokenizer = new Tokenizer(text);
         tokenizer.Tokenize();
         return tokenizer.m_tokens;
     }
@@ -88,7 +88,7 @@ public class Tokenizer
         int lineCharOffset = m_lineCharOffset - text.Length;
         int charOffset = m_textIndex - text.Length;
 
-        Token token = new Token(m_lineNumber, lineCharOffset, charOffset, text, TokenType.String);
+        var token = new Token(m_lineNumber, lineCharOffset, charOffset, text, TokenType.String);
         m_tokens.Add(token);
 
         m_identifierBuilder.Clear();
@@ -97,7 +97,7 @@ public class Tokenizer
     private void AddCompletedQuotedString(StringBuilder builder, int lineCharOffset, int textIndex)
     {
         string innerString = builder.ToString();
-        Token token = new Token(m_lineNumber, lineCharOffset, textIndex, innerString, TokenType.QuotedString);
+        var token = new Token(m_lineNumber, lineCharOffset, textIndex, innerString, TokenType.QuotedString);
         m_tokens.Add(token);
     }
 
@@ -145,16 +145,19 @@ public class Tokenizer
     private void ConsumeNumber()
     {
         bool isFloat = false;
+        var isNegative = false;
         int startCharOffset = m_textIndex;
         int startLineCharOffset = m_lineCharOffset;
-        StringBuilder numberBuilder = new StringBuilder();
+        StringBuilder numberBuilder = new();
 
         while (m_textIndex < m_text.Length)
         {
             char c = m_text[m_textIndex];
 
-            if (IsNumber(c, GetNextChar(m_textIndex, m_text)))
+            if (IsNumber(c, isNegative ? '\0': GetNextChar(m_textIndex, m_text)))
+            {
                 numberBuilder.Append(c);
+            }
             else if (c == '.')
             {
                 if (isFloat)
@@ -175,12 +178,12 @@ public class Tokenizer
 
         if (isFloat)
         {
-            Token floatToken = new Token(m_lineNumber, startLineCharOffset, startCharOffset, text, TokenType.FloatingPoint);
+            var floatToken = new Token(m_lineNumber, startLineCharOffset, startCharOffset, text, TokenType.FloatingPoint);
             m_tokens.Add(floatToken);
         }
         else
         {
-            Token intToken = new Token(m_lineNumber, startLineCharOffset, startCharOffset, text, TokenType.Integer);
+            var intToken = new Token(m_lineNumber, startLineCharOffset, startCharOffset, text, TokenType.Integer);
             m_tokens.Add(intToken);
         }
 
@@ -216,7 +219,7 @@ public class Tokenizer
             }
         }
 
-        Token token = new Token(m_lineNumber, m_lineCharOffset, m_textIndex, '/');
+        var token = new Token(m_lineNumber, m_lineCharOffset, m_textIndex, '/');
         m_tokens.Add(token);
     }
 
@@ -264,7 +267,7 @@ public class Tokenizer
         }
     }
 
-    private static char GetNextChar(int index, string text) => index + 1 >= text.Length ? ' ' : text[index + 1];
+    private static char GetNextChar(int index, string text) => index + 1 >= text.Length ? '\0' : text[index + 1];
 
     private void Tokenize()
     {
@@ -298,7 +301,7 @@ public class Tokenizer
                     ConsumeSlashTokenOrComments();
                 else
                 {
-                    Token token = new Token(m_lineNumber, m_lineCharOffset, m_textIndex, c);
+                    var token = new Token(m_lineNumber, m_lineCharOffset, m_textIndex, c);
                     m_tokens.Add(token);
                 }
             }
