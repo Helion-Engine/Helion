@@ -37,7 +37,9 @@ public enum Id24WeaponPickupType
     PlasmaRifle,
     BFG9000,
     Chainsaw,
-    SuperShotgun
+    SuperShotgun,
+    Id24Incinerator = -1879048132,
+    Id24CalamityBlade = -1879048133
 }
 
 public enum Id24AmmoType

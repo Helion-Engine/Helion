@@ -1,4 +1,4 @@
-actor ID24CalamityBlade : DoomWeapon
+actor ID24CalamityBlade : DoomWeapon -28620
 {
 	Weapon.SelectionOrder 1000
 	Weapon.AmmoUse 10
@@ -6,6 +6,7 @@ actor ID24CalamityBlade : DoomWeapon
 	Weapon.AmmoType "ID24Fuel"
 	+Weapon.NoAutoAim
 	Inventory.PickupMessage "$ID24_GOTCALAMITYBLADE"
+	Tag "$TAG_ID24CALAMITYBLADE"
 	
 	States
 	{

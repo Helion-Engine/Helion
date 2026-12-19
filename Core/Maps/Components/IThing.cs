@@ -14,7 +14,7 @@ public interface IThing
     int ThingId { get; }
     Vec3D Position { get; }
     ushort Angle { get; }
-    ushort EditorNumber { get; }
+    short EditorNumber { get; }
     ThingFlags Flags { get; }
     ZDoomLineSpecialType Special { get; }
     ref SpecialArgs Args { get; }

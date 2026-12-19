@@ -1,17 +1,31 @@
-actor ID24Fuel : Ammo
+actor ID24Fuel : Ammo -28622
 {
-    SpawnID 140
     Ammo.BackpackAmount 10
     Ammo.BackpackMaxAmount 300
     Inventory.Amount 10
     Inventory.Icon "FTNKA0"
     Inventory.MaxAmount 150
     Inventory.PickupMessage "$ID24_GOTFUEL"
+    Tag "$AMMO_ID24FUEL"
     
     States
     {
     Spawn:
-        ROCK A -1
+        FCPU A -1
+        Stop
+    }
+}
+
+actor ID24FuelTank : ID24Fuel -28621
+{
+    Inventory.Amount 50
+    Inventory.PickupMessage "$ID24_GOTFUELTANK"
+    Tag "$AMMO_ID24FUELTANK"
+    
+    States
+    {
+    Spawn:
+        FTNK A -1
         Stop
     }
 }

@@ -128,8 +128,8 @@ public static class Constants
         { 6, "BFG9000" },
         { 7, "Chainsaw" },
         { 8, "SuperShotgun" },
-        { -1879048132, "ID24Incinerator" },
-        { -1879048133, "ID24CalamityBlade" }
+        { -1879048192, "ID24Incinerator" },
+        { -1879048191, "ID24CalamityBlade" }
     };
 
     public static class MenuSounds

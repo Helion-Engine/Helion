@@ -287,8 +287,8 @@ public class HexenMap : IMap
             Fixed y = new(reader.ReadInt16(), 0);
             Fixed z = new(reader.ReadInt16(), 0);
             Vec3Fixed position = (x, y, z);
-            ushort angle = reader.ReadUInt16();
-            ushort editorNumber = reader.ReadUInt16();
+            var angle = reader.ReadUInt16();
+            var editorNumber = reader.ReadInt16();
             ThingFlags flags = ThingFlags.ZDoom(reader.ReadUInt16());
             ZDoomLineSpecialType specialType = (ZDoomLineSpecialType)reader.ReadByte();
             SpecialArgs args = new(reader.ReadByte(), reader.ReadByte(), reader.ReadByte(), reader.ReadByte(), reader.ReadByte());

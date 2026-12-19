@@ -569,27 +569,8 @@ public class DehackedApplier
 
     private EntityDefinition? GetWeaponDefinition(int weaponNumber, EntityDefinitionComposer composer, bool warn = true)
     {
-        switch (weaponNumber)
-        {
-            case 0:
-                return composer.GetByName("Fist");
-            case 1:
-                return composer.GetByName("Pistol");
-            case 2:
-                return composer.GetByName("Shotgun");
-            case 3:
-                return composer.GetByName("Chaingun");
-            case 4:
-                return composer.GetByName("RocketLauncher");
-            case 5:
-                return composer.GetByName("PlasmaRifle");
-            case 6:
-                return composer.GetByName("BFG9000");
-            case 7:
-                return composer.GetByName("Chainsaw");
-            case 8:
-                return composer.GetByName("SuperShotgun");
-        }
+        if (Constants.Id24WeaponsById.TryGetValue(weaponNumber, out var weaponName))
+            return composer.GetByName(weaponName);
 
         if (m_dehacked.WeaponDefinitionLookup.TryGetValue(weaponNumber, out var weapon))
             return weapon;

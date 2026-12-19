@@ -12,7 +12,7 @@ public class HexenThing : IThing
     public int ThingId { get; }
     public Vec3D Position { get; }
     public ushort Angle { get; }
-    public ushort EditorNumber { get; }
+    public short EditorNumber { get; }
     public ThingFlags Flags { get; }
     public ZDoomLineSpecialType Special { get; set; }
     public ref SpecialArgs Args => ref _args;
@@ -22,7 +22,7 @@ public class HexenThing : IThing
     public float Gravity => 1f;
     public int? Health => null;
 
-    internal HexenThing(int id, ushort tid, Vec3D position, ushort angle, ushort editorNumber,
+    internal HexenThing(int id, ushort tid, Vec3D position, ushort angle, short editorNumber,
         ThingFlags flags, ZDoomLineSpecialType special, SpecialArgs args)
     {
         Id = id;
