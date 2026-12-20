@@ -2862,7 +2862,7 @@ public static class EntityActionFunctions
         PlayDehackedSound(entity, soundIndex, attenuation, SoundChannel.Default);
     }
 
-    private static void A_StartSound(Entity entity)
+    public static void A_StartSound(Entity entity)
     {
         var args = GetEntityArgs(entity);
         var length = args.Values.Length;
@@ -2874,15 +2874,25 @@ public static class EntityActionFunctions
         var flags = (ZDoomSoundFlags)args.GetInt(2, (int)ZDoomSoundFlags.Default);
         var volume = (float)args.GetDouble(3, 1.0);
         var attenuationFactor = (float)args.GetDouble(4, 1.0);
-        //var pitch = args.GetDouble(5, 0.0); not supported
+        var pitch = (float)args.GetDouble(5, 1.0);
+        var startTime = (float)args.GetDouble(6, 0.0);
 
-        var attenuation = Attenuation.Default;
-        if (attenuation == 0.0f)
-            attenuation = Attenuation.None;
+        attenuationFactor = FromZDoomAttenuation(attenuationFactor, out var attenuation);
 
         var loop = (flags & ZDoomSoundFlags.Loop) != 0;
         WorldStatic.SoundManager.CreateSoundOn(entity, soundName, 
-            new SoundParams(entity, attenuation: attenuation, volume: volume, loop: loop, channel: channel, attenuationFactor: attenuationFactor));
+            new SoundParams(entity, attenuation: attenuation, volume: volume, loop: loop, channel: channel, attenuationFactor: attenuationFactor, pitch: pitch, offsetNormalized: startTime));
+    }
+
+    private static float FromZDoomAttenuation(float attenuationFactor, out Attenuation attenuation)
+    {
+        attenuation = Attenuation.Default;
+        if (attenuation == 0.0f)
+        {
+            attenuation = Attenuation.None;
+            return 1.0f;
+        }
+        return attenuationFactor;
     }
 
     private static void A_Detonate(Entity entity)

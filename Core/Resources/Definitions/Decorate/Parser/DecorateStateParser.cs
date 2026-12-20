@@ -1,12 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using Helion.Audio;
 using Helion.Maps.Specials;
 using Helion.Resources.Definitions.Decorate.States;
 using Helion.Util;
 using Helion.Util.Extensions;
 using Helion.World.Sound;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 using static Helion.Util.Assertion.Assert;
 
 namespace Helion.Resources.Definitions.Decorate.Parser;
@@ -31,6 +32,23 @@ public partial class DecorateParser
         {"CHAN_5", (int)SoundChannel.Channel5 },
         {"CHAN_6", (int)SoundChannel.Channel6 },
         {"CHAN_7", (int)SoundChannel.Channel7 },
+
+        {"CHANF_DEFAULT", (int)ZDoomSoundFlags.Default },
+        {"CHANF_LISTENERZ", (int)ZDoomSoundFlags.ListenerZ },
+        {"CHANF_MAYBE_LOCAL", (int)ZDoomSoundFlags.MaybeLocal },
+        {"CHANF_UI", (int)ZDoomSoundFlags.Ui },
+        {"CHANF_NOPAUSE", (int)ZDoomSoundFlags.NoPause },
+        {"CHANF_LOOP", (int)ZDoomSoundFlags.Loop },
+        {"CHANF_OVERLAP", (int)ZDoomSoundFlags.Overlap },
+        {"CHANF_LOCAL", (int)ZDoomSoundFlags.Local },
+        {"CHANF_NOSTOP", (int)ZDoomSoundFlags.NoStop },
+        {"CHANF_FORCE", (int)ZDoomSoundFlags.Force },
+        {"CHANF_LOOPING", (int)ZDoomSoundFlags.Looping },
+
+        {"ATTN_NONE", ZDoomAttenuation.None },
+        {"ATTN_NORM", ZDoomAttenuation.Normal },
+        {"ATTN_IDLE", ZDoomAttenuation.Idle },
+        {"ATTN_STATIC", ZDoomAttenuation.Static },
     };
 
     private static bool IsValidFrameLetter(char frame)
@@ -230,8 +248,11 @@ public partial class DecorateParser
             }
             else
             {
+                var param = ConsumeActionParam();
+                if (param.GetType() == typeof(int))
+                    param = ParseIntParams(param);
 
-                m_argList.Add(ConsumeActionParam());
+                m_argList.Add(param);
                 continue;
             }
 
@@ -242,6 +263,21 @@ public partial class DecorateParser
             return [];
 
         return [.. m_argList];
+    }
+
+    private object ParseIntParams(object param)
+    {
+        var intParam = (int)param;
+        while (Peek('|'))
+        {
+            Consume();
+            var nextParam = ConsumeActionParam();
+            if (nextParam.GetType() != typeof(int))
+                throw MakeException("Expect int or int type constant for flags");
+            intParam |= (int)nextParam;
+        }
+        param = intParam;
+        return param;
     }
 
     private object ConsumeActionParam()

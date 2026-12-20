@@ -4,7 +4,7 @@ using Helion.World.Sound;
 namespace Helion.Audio;
 
 public struct AudioData(ISoundSource soundSource, SoundInfo soundInfo, SoundChannel channel, Attenuation attenuation,
-    int priority, bool loop, bool relative, float volume, float attenuationFactor, float offsetSeconds, int gametick)
+    int priority, bool loop, bool relative, float volume, float attenuationFactor, float offsetSeconds, int gametick, float pitch, float offsetNormalized)
 {
 
     /// <summary>
@@ -44,6 +44,10 @@ public struct AudioData(ISoundSource soundSource, SoundInfo soundInfo, SoundChan
     public float AttenuationFactor = attenuationFactor;
 
     public float OffsetSeconds = offsetSeconds;
+
+    public float Pitch = pitch;
+
+    public float OffsetNormalized = offsetNormalized;
 
     public int GameTick = gametick;
 }
