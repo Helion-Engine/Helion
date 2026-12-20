@@ -3209,7 +3209,7 @@ public static class EntityActionFunctions
         GunFlashTo(entity, entity.PlayerObj!, weapon, thirdPersonFrame, setFrame);
     }
 
-    private static void A_GunFlashTo(Entity entity)
+    public static void A_GunFlashTo(Entity entity)
     {
         if (!GetPlayerWeaponFrame(entity, out EntityFrame? frame))
             return;
