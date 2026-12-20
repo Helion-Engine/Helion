@@ -3165,7 +3165,7 @@ public static class EntityActionFunctions
         RefireTo(entity, entity.PlayerObj!, weapon, setFrame, checkAmmo);
     }
 
-    private static void A_RefireTo(Entity entity)
+    public static void A_RefireTo(Entity entity)
     {
         if (!GetPlayerWeaponFrame(entity, out EntityFrame? frame))
             return;
@@ -3737,6 +3737,7 @@ public static class EntityActionFunctions
 
     private static bool GetPlayerWeaponFrame(Entity entity, [NotNullWhen(true)] out EntityFrame? frame)
     {
+        // TODO should probably be changed to use ActionFrame
         if (entity.PlayerObj == null || entity.PlayerObj.Weapon == null)
         {
             frame = null;
