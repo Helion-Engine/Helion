@@ -3297,7 +3297,7 @@ public static class EntityActionFunctions
     private static double GetDehackedProjectilePitch(int fixedPitch) =>
         MathHelper.ToRadians(MathHelper.FromFixed(fixedPitch)) * -1;
 
-    private static void A_WeaponProjectile(Entity entity)
+    public static void A_WeaponProjectile(Entity entity)
     {
         if (entity.PlayerObj == null || !GetPlayerWeaponFrame(entity, out EntityFrame? frame))
             return;
