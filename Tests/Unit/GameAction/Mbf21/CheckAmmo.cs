@@ -48,9 +48,9 @@ public class CheckAmmo
         GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         Player.Inventory.SetAmount(GetClip(), 10);
         var weapon = Player.Weapon!;
-        weapon.Should().NotBe(GetTestFrame());
+        weapon.FrameState.Frame.Should().NotBe(GetTestFrame());
         ExecuteCheckAmmo(Player, Player.Weapon!.FrameState.Frame, GetTestFrame(), 10);
-        weapon.Should().NotBe(GetTestFrame());
+        weapon.FrameState.Frame.Should().NotBe(GetTestFrame());
     }
 
     [Fact(DisplayName = "A_CheckAmmo amount 10 success")]
@@ -59,9 +59,9 @@ public class CheckAmmo
         GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         Player.Inventory.SetAmount(GetClip(), 9);
         var weapon = Player.Weapon!;
-        weapon.Should().NotBe(GetTestFrame());
+        weapon.FrameState.Frame.Should().NotBe(GetTestFrame());
         ExecuteCheckAmmo(Player, Player.Weapon!.FrameState.Frame, GetTestFrame(), 10);
-        weapon.Should().NotBe(GetTestFrame());
+        weapon.FrameState.Frame.Should().Be(GetTestFrame());
     }
 
     private EntityDefinition GetClip()
