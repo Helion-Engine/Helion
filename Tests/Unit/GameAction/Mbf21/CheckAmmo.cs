@@ -80,6 +80,6 @@ public class CheckAmmo
         frame.ActionFunction = EntityActionFunctions.A_CheckAmmo;
         frame.DehackedArgs1 = toFrame.VanillaIndex;
         frame.DehackedArgs2 = amount;
-        frame.ActionFunction(entity);
+        frame.ActionFunction(entity, ref entity.FrameState);
     }
 }

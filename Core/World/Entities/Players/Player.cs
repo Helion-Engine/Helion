@@ -1808,7 +1808,7 @@ public class Player : Entity
 
     private void SetWeaponFrameState(Weapon weapon, string label)
     {
-        weapon.FrameState.SetState(this, weapon.Definition, label);
+        weapon.FrameState.SetState(this, label);
     }
 
     public void SetWeaponUp()

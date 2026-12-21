@@ -50,6 +50,6 @@ public class ConsumeAmmo
     {
         frame.ActionFunction = EntityActionFunctions.A_ConsumeAmmo;
         frame.DehackedArgs1 = amount;
-        frame.ActionFunction(entity);
+        frame.ActionFunction(entity, ref entity.FrameState);
     }
 }

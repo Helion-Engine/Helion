@@ -42,7 +42,7 @@ public class RadiusDamage : IDisposable
         baron.SetTarget(Player);
         thing.FrameState.Frame.DehackedArgs1 = 64;
         thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        EntityActionFunctions.A_RadiusDamage(thing, ref thing.FrameState);
         baron.Health.Should().Be(health - 64);
         baron.Target().Should().Be(Player);
     }
@@ -58,7 +58,7 @@ public class RadiusDamage : IDisposable
         baron.SetTarget(Player);
         thing.FrameState.Frame.DehackedArgs1 = 64;
         thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        EntityActionFunctions.A_RadiusDamage(thing, ref thing.FrameState);
         baron.Health.Should().Be(health - 64);
         baron.Target().Should().Be(owner);
     }
@@ -72,7 +72,7 @@ public class RadiusDamage : IDisposable
         baron.SetTarget(Player);
         thing.FrameState.Frame.DehackedArgs1 = 64;
         thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        EntityActionFunctions.A_RadiusDamage(thing, ref thing.FrameState    );
         baron.Health.Should().Be(health - 64);
         baron.Target().Should().Be(Player);
     }
@@ -86,7 +86,7 @@ public class RadiusDamage : IDisposable
         baron.SetTarget(Player);
         thing.FrameState.Frame.DehackedArgs1 = 128;
         thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        EntityActionFunctions.A_RadiusDamage(thing, ref thing.FrameState);
         baron.Health.Should().Be(health - 128);
         baron.Target().Should().Be(Player);
     }
@@ -100,7 +100,7 @@ public class RadiusDamage : IDisposable
         baron.SetTarget(Player);
         thing.FrameState.Frame.DehackedArgs1 = 128;
         thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        EntityActionFunctions.A_RadiusDamage(thing, ref thing.FrameState);
         baron.Health.Should().Be(health - 128);
         baron.Target().Should().Be(Player);
     }
@@ -114,7 +114,7 @@ public class RadiusDamage : IDisposable
         baron.SetTarget(Player);
         thing.FrameState.Frame.DehackedArgs1 = 128;
         thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        EntityActionFunctions.A_RadiusDamage(thing, ref thing.FrameState);
         baron.Health.Should().Be(health - 88);
         baron.Target().Should().Be(Player);
     }
@@ -128,7 +128,7 @@ public class RadiusDamage : IDisposable
         baron.SetTarget(Player);
         thing.FrameState.Frame.DehackedArgs1 = 128;
         thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        EntityActionFunctions.A_RadiusDamage(thing, ref thing.FrameState);
         baron.Health.Should().Be(health);
         baron.Target().Should().Be(Player);
     }

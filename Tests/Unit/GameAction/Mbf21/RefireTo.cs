@@ -84,6 +84,6 @@ public class RefireTo
     {
         frame.ActionFunction = EntityActionFunctions.A_RefireTo;
         frame.DehackedArgs1 = toFrame.VanillaIndex;
-        frame.ActionFunction(entity);
+        frame.ActionFunction(entity, ref entity.FrameState);
     }
 }

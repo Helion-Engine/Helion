@@ -117,7 +117,7 @@ public partial class EndGameLayer
                     break;
 
                 case CastEntityState.Attack:
-                    if (m_castFrameCount == 24 || m_castEntity.FrameState.IsState(m_castEntity.Definition, Constants.FrameStates.See))
+                    if (m_castFrameCount == 24 || m_castEntity.FrameState.IsState(Constants.FrameStates.See))
                     {
                         m_castFrameCount = 0;
                         SetCastEntityState(CastEntityState.See, false);
@@ -271,9 +271,9 @@ public partial class EndGameLayer
 
         EntityFrame? frame;
         if (ShouldUseMeleeState(m_castEntity, m_castIsMelee))
-            frame = FrameState.GetStateFrame(m_castEntity.Definition, Constants.FrameStates.Melee);
+            frame = m_castEntity.FrameState.GetStateFrame(Constants.FrameStates.Melee);
         else
-            frame = FrameState.GetStateFrame(m_castEntity.Definition, Constants.FrameStates.Missile);
+            frame = m_castEntity.FrameState.GetStateFrame(Constants.FrameStates.Missile);
 
         return frame;
     }

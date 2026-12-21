@@ -36,19 +36,22 @@ public struct FrameState
     private static int SlowTickOffsetTracer;
 
     public EntityFrame Frame;
+    public EntityDefinition Definition;
     public readonly FrameStateOptions Options;
 
     public int CurrentTick;
     public int FrameIndex;
 
-    public FrameState(FrameStateOptions options)
+    public FrameState(EntityDefinition definition, FrameStateOptions options)
     {
+        Definition = definition;
         Options = options;
         Frame = WorldStatic.Frames[FrameIndex];
     }
 
-    public FrameState(Entity entity, FrameStateModel frameStateModel)
+    public FrameState(Entity entity, EntityDefinition definition, FrameStateModel frameStateModel)
     {
+        Definition = definition;
         FrameIndex = frameStateModel.FrameIndex;
         CurrentTick = frameStateModel.Tics;
 
@@ -67,9 +70,9 @@ public struct FrameState
             entity.ClosetFlags |= ClosetFlags.MonsterCloset;
     }
 
-    public static EntityFrame? GetStateFrame(EntityDefinition def, string label)
+    public readonly EntityFrame? GetStateFrame(string label)
     {
-        if (def.States.Labels.TryGetValue(label, out int index))
+        if (Definition.States.Labels.TryGetValue(label, out int index))
             return WorldStatic.Frames[index];
 
         return null;
@@ -99,12 +102,12 @@ public struct FrameState
         CurrentTick = Frame.Ticks;
     }
 
-    public bool SetState(Entity entity, EntityDefinition def, string label, int offset = 0, bool warn = true, bool executeStateFunctions = true)
+    public bool SetState(Entity entity, string label, int offset = 0, bool warn = true, bool executeStateFunctions = true)
     {
         if (!executeStateFunctions)
             return SetStateNoAction(entity, label, offset, warn);
 
-        if (def.States.Labels.TryGetValue(label, out int index))
+        if (Definition.States.Labels.TryGetValue(label, out int index))
         {
             if (index + offset >= 0 && index + offset < WorldStatic.Frames.Count)
                 SetFrameIndexInternal(entity, index + offset);
@@ -115,7 +118,7 @@ public struct FrameState
         }
 
         if (warn)
-            Log.Warn("Unable to find state label {0} for actor {1}", label, def.Name);
+            Log.Warn("Unable to find state label {0} for actor {1}", label, Definition.Name);
 
         return false;
     }
@@ -155,9 +158,9 @@ public struct FrameState
     public void SetState(Entity entity, EntityFrame entityFrame) =>
         SetFrameIndexInternal(entity, entityFrame.MasterFrameIndex);
 
-    public bool IsState(EntityDefinition def, string label)
+    public readonly bool IsState(string label)
     {
-        if (def.States.Labels.TryGetValue(label, out int index))
+        if (Definition.States.Labels.TryGetValue(label, out int index))
             return FrameIndex == index;
 
         return false;
@@ -217,12 +220,11 @@ public struct FrameState
             loopCount++;
             if (loopCount > InfiniteLoopLimit)
             {
-                LogStackError(entity.Definition);
+                LogStackError();
                 return;
             }
 
-            EntityActionFunctions.ActionArgs = Frame.Args;
-            Frame.ActionFunction?.Invoke(entity);
+            Frame.ActionFunction?.Invoke(entity, ref this);
             if (entity == null || FrameIndex == Constants.NullFrameIndex)
                 return;
 
@@ -273,13 +275,13 @@ public struct FrameState
         }
     }
 
-    private readonly void LogStackError(EntityDefinition def)
+    private readonly void LogStackError()
     {
         string method = string.Empty;
         if (Frame.ActionFunction != null)
             method = $"function '{Frame.ActionFunction.Method.Name}'";
 
-        Log.Error($"Stack limit reached for '{def.Name}' {method}");
+        Log.Error($"Stack limit reached for '{Definition.Name}' {method}");
     }
 
     public void TickEntity(Entity entity)

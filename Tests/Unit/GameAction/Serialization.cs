@@ -158,7 +158,7 @@ public class Serialization : IDisposable
         GameActions.TickWorld(world, () => { return revenant.Target() == null; }, () => { });
         revenant.Target().Should().Be(world.Player);
 
-        EntityActionFunctions.A_SkelMissile(revenant);
+        EntityActionFunctions.A_SkelMissile(revenant, ref revenant.FrameState);
         var tracer = GameActions.GetEntity(world, "RevenantTracer");
         tracer.SetTracer(world.Player);
         tracer.Tracer().Should().Be(world.Player);

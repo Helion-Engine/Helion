@@ -44,6 +44,6 @@ public class WeaponProjectile
         frame.DehackedArgs4 = MathHelper.ToFixed(OffsetXY);
         frame.DehackedArgs5 = MathHelper.ToFixed(OffsetZ);
         frame.ActionFunction = EntityActionFunctions.A_WeaponProjectile;
-        frame.ActionFunction(entity);
+        frame.ActionFunction(entity, ref entity.FrameState);
     }
 }

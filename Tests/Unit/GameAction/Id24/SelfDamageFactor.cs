@@ -30,7 +30,7 @@ public class SelfDamageFactor
         rocket.SetOwner(Player);
         rocket.Properties.SelfDamageFactor.Should().Be(1);
         // Will deal max 128 damage, self damage factor reduces to 64
-        EntityActionFunctions.A_Explode(rocket);
+        EntityActionFunctions.A_Explode(rocket, ref rocket.FrameState);
         Player.Health.Should().Be(-28);
     }
 
@@ -43,7 +43,7 @@ public class SelfDamageFactor
         rocket.SetOwner(Player);
         rocket.Properties.SelfDamageFactor.Should().Be(0.5);
         // Will deal max 128 damage, self damage factor reduces to 64
-        EntityActionFunctions.A_Explode(rocket);
+        EntityActionFunctions.A_Explode(rocket, ref rocket.FrameState);
         Player.Health.Should().Be(36);
     }
 
@@ -55,7 +55,7 @@ public class SelfDamageFactor
         var rocket = GameActions.CreateEntity(World, "*deh/entity42068", ItemPos);
         rocket.SetOwner(rocket);
         rocket.Properties.SelfDamageFactor.Should().Be(0.5);
-        EntityActionFunctions.A_Explode(rocket);
+        EntityActionFunctions.A_Explode(rocket, ref rocket.FrameState);
         Player.Health.Should().Be(-28);
     }
 

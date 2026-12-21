@@ -57,6 +57,6 @@ public class GunFlashTo
         frame.ActionFunction = EntityActionFunctions.A_GunFlashTo;
         frame.DehackedArgs1 = toFrame.VanillaIndex;
         frame.DehackedArgs2 = missileState ? 0 : 1;
-        frame.ActionFunction(entity);
+        frame.ActionFunction(entity, ref entity.FrameState);
     }
 }

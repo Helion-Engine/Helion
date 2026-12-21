@@ -36,14 +36,14 @@ public class Weapon : InventoryItem, ITickable
         Owner = owner;
 
         if (frameStateModel == null)
-            FrameState = new FrameState(FrameStateOptions.PlayerSprite);
+            FrameState = new FrameState(Definition, FrameStateOptions.PlayerSprite);
         else
-            FrameState = new FrameState(owner, frameStateModel.Value);
+            FrameState = new FrameState(owner, Definition, frameStateModel.Value);
 
         if (flashStateModel == null)
-            FlashState = new FrameState(FrameStateOptions.None);
+            FlashState = new FrameState(Definition, FrameStateOptions.None);
         else
-            FlashState = new FrameState(owner, flashStateModel.Value);
+            FlashState = new FrameState(owner, Definition, flashStateModel.Value);
 
         AmmoDefinition = WorldStatic.EntityManager.DefinitionComposer.GetByName(definition.Properties.Weapons.AmmoType);
         AmmoSprite = string.Empty;
@@ -66,19 +66,19 @@ public class Weapon : InventoryItem, ITickable
 
     public void SetFireState()
     {
-        FrameState.SetState(Owner, Definition, Constants.FrameStates.Fire);
+        FrameState.SetState(Owner, Constants.FrameStates.Fire);
     }
 
     public void SetFlashState(int offset = 0)
     {
         Owner.WeaponFlashState = true;
-        FlashState.SetState(Owner, Definition, Constants.FrameStates.Flash, offset, false);
+        FlashState.SetState(Owner, Constants.FrameStates.Flash, offset, false);
         Owner.WeaponFlashState = false;
     }
 
     public void SetReadyState()
     {
-        FrameState.SetState(Owner, Definition, Constants.FrameStates.Ready);
+        FrameState.SetState(Owner, Constants.FrameStates.Ready);
     }
 
     public void Tick()
@@ -103,7 +103,7 @@ public class Weapon : InventoryItem, ITickable
 
     private void SetToFireState()
     {
-        if (!FrameState.SetState(Owner, Definition, Constants.FrameStates.Fire))
+        if (!FrameState.SetState(Owner, Constants.FrameStates.Fire))
             Log.Warn("Unable to find Fire state for weapon {0}", Definition.Name);
     }
 

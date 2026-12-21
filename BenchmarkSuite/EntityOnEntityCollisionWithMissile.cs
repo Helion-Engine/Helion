@@ -33,7 +33,7 @@ public class EntityOnEntityCollisionWithMissile
         {
             foreach (var entity in Monsters)
             {
-                EntityActionFunctions.A_TroopAttack(entity);
+                EntityActionFunctions.A_TroopAttack(entity, ref entity.FrameState);
                 entity.SetNewChaseDirection();
             }
         }

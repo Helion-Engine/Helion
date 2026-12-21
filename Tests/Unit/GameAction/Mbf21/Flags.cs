@@ -5,6 +5,7 @@ using Helion.Resources.IWad;
 using Helion.World;
 using Helion.World.Entities.Definition.States;
 using Helion.World.Impl.SinglePlayer;
+using System.Net.Sockets;
 using Xunit;
 using static Helion.Dehacked.DehackedDefinition;
 
@@ -47,7 +48,7 @@ public class Flags
 
         entity.FrameState.Frame.DehackedArgs1 = (int)flags;
         entity.FrameState.Frame.DehackedArgs2 = (int)mbf21Flags;
-        EntityActionFunctions.A_AddFlags(entity);
+        EntityActionFunctions.A_AddFlags(entity, ref entity.FrameState);
         entity.RenderStyle.Should().Be(RenderStyle.ColorAddFullBright);
         entity.Alpha.Should().Be(DehackedApplier.TranslucentValue);
         entity.Gravity.Should().Be(DehackedApplier.LowGravity);
@@ -74,7 +75,7 @@ public class Flags
         startFrame.DehackedArgs2 = 0;
         startFrame.DehackedArgs3 = (int)Mbf21ThingFlags.LOGRAV;
 
-        EntityActionFunctions.A_JumpIfFlagsSet(entity);
+        EntityActionFunctions.A_JumpIfFlagsSet(entity, ref entity.FrameState);
         entity.FrameState.Frame.MasterFrameIndex.Should().Be(startFrame.MasterFrameIndex);
 
         AssertJumpTest(entity, jumpFrame, setFlagFrame, startFrame, Mbf21ThingFlags.LOGRAV, true);
@@ -146,12 +147,12 @@ public class Flags
             startFrame.DehackedArgs3 = (int)flags;
             setFlagFrame.DehackedArgs2 = (int)flags;
             entity.FrameState.SetFrameIndex(entity, setFlagFrame.MasterFrameIndex);
-            EntityActionFunctions.A_AddFlags(entity);
+            EntityActionFunctions.A_AddFlags(entity, ref entity.FrameState);
         }
 
         DehackedApplier.CheckEntityFlagsMbf21(entity, (uint)flags).Should().Be(setFlag);
         entity.FrameState.SetFrameIndex(entity, startFrame.MasterFrameIndex);
-        EntityActionFunctions.A_JumpIfFlagsSet(entity);
+        EntityActionFunctions.A_JumpIfFlagsSet(entity, ref entity.FrameState);
         entity.FrameState.Frame.MasterFrameIndex.Should().Be(setFlag ? jumpFrame.MasterFrameIndex : startFrame.MasterFrameIndex);
         entity.FrameState.SetFrameIndex(entity, startFrame.MasterFrameIndex);
     }
@@ -165,11 +166,11 @@ public class Flags
 
         entity.FrameState.Frame.DehackedArgs1 = (int)flags;
         entity.FrameState.Frame.DehackedArgs2 = (int)mbf21Flags;
-        EntityActionFunctions.A_AddFlags(entity);
+        EntityActionFunctions.A_AddFlags(entity, ref entity.FrameState);
 
         entity.FrameState.Frame.DehackedArgs1 = 0;
         entity.FrameState.Frame.DehackedArgs2 = (int)Mbf21ThingFlags.LOGRAV;
-        EntityActionFunctions.A_RemoveFlags(entity);
+        EntityActionFunctions.A_RemoveFlags(entity, ref entity.FrameState);
         entity.RenderStyle.Should().Be(RenderStyle.ColorAddFullBright);
         entity.Alpha.Should().Be(DehackedApplier.TranslucentValue);
         entity.Gravity.Should().Be(1);
@@ -178,7 +179,7 @@ public class Flags
         entity.MeleeThreshold.Should().Be(DehackedApplier.LongMeleeRange);
 
         entity.FrameState.Frame.DehackedArgs2 = (int)Mbf21ThingFlags.SHORTMRANGE;
-        EntityActionFunctions.A_RemoveFlags(entity);
+        EntityActionFunctions.A_RemoveFlags(entity, ref entity.FrameState);
         entity.RenderStyle.Should().Be(RenderStyle.ColorAddFullBright);
         entity.Alpha.Should().Be(DehackedApplier.TranslucentValue);
         entity.Gravity.Should().Be(1);
@@ -187,7 +188,7 @@ public class Flags
         entity.MeleeThreshold.Should().Be(DehackedApplier.LongMeleeRange);
 
         entity.FrameState.Frame.DehackedArgs2 = (int)Mbf21ThingFlags.HIGHERMPROB;
-        EntityActionFunctions.A_RemoveFlags(entity);
+        EntityActionFunctions.A_RemoveFlags(entity, ref entity.FrameState);
         entity.RenderStyle.Should().Be(RenderStyle.ColorAddFullBright);
         entity.Alpha.Should().Be(DehackedApplier.TranslucentValue);
         entity.Gravity.Should().Be(1);
@@ -198,7 +199,7 @@ public class Flags
         entity.FrameState.Frame.DehackedArgs2 = (int)Mbf21ThingFlags.LONGMELEE;
         entity.RenderStyle.Should().Be(RenderStyle.ColorAddFullBright);
         entity.Alpha.Should().Be(DehackedApplier.TranslucentValue);
-        EntityActionFunctions.A_RemoveFlags(entity);
+        EntityActionFunctions.A_RemoveFlags(entity, ref entity.FrameState);
         entity.Gravity.Should().Be(1);
         entity.MaxTargetRange.Should().Be(0);
         entity.MinMissileChance.Should().Be(DehackedApplier.DefaultMissileProb);
@@ -206,7 +207,7 @@ public class Flags
 
         entity.FrameState.Frame.DehackedArgs1 = unchecked((int)ThingProperties.TRANSLUCENT);
         entity.FrameState.Frame.DehackedArgs2 = 0;
-        EntityActionFunctions.A_RemoveFlags(entity);
+        EntityActionFunctions.A_RemoveFlags(entity, ref entity.FrameState);
         entity.RenderStyle.Should().Be(RenderStyle.Normal);
         entity.Alpha.Should().Be(1);
         entity.Gravity.Should().Be(1);

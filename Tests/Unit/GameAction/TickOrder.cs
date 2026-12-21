@@ -24,7 +24,7 @@ public class TickOrder
     public void EntityMove()
     {
         var cleared = false;
-        void ClearVelocity(Entity entity)
+        void ClearVelocity(Entity entity, ref FrameState frameState)
         {
             entity.Velocity = Vec3D.Zero;
             cleared = true;
