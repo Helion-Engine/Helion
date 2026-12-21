@@ -2888,7 +2888,7 @@ public static class EntityActionFunctions
     private static float FromZDoomAttenuation(float attenuationFactor, out Attenuation attenuation)
     {
         attenuation = Attenuation.Default;
-        if (attenuation == 0.0f)
+        if (attenuationFactor == 0.0f)
         {
             attenuation = Attenuation.None;
             return 1.0f;
