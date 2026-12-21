@@ -22,13 +22,14 @@ using NLog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using static Helion.Dehacked.DehackedDefinition;
 
 namespace Helion.World.Entities.Definition.States;
 
 public static class EntityActionFunctions
 {
-    public static EntityFrame? ActionFrame;
+    public static FrameArgs ActionArgs = FrameArgs.Default;
     public delegate void ActionFunction(Entity entity);
 
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
@@ -2864,7 +2865,7 @@ public static class EntityActionFunctions
 
     public static void A_StartSound(Entity entity)
     {
-        var args = GetEntityArgs(entity);
+        var args = GetActionArgs();
         var length = args.Values.Length;
         if (length == 0)
             return;
@@ -3796,8 +3797,6 @@ public static class EntityActionFunctions
         return damageParams.Arg0 * ((WorldStatic.Random.NextByte() % damageParams.Arg1) + 1);
     }
 
-    private static FrameArgs GetEntityArgs(Entity entity)
-    {
-        return ActionFrame == null ? entity.FrameState.Frame.Args : ActionFrame.Args;
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static FrameArgs GetActionArgs() => ActionArgs;
 }

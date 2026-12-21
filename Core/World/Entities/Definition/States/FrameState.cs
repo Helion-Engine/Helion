@@ -221,7 +221,7 @@ public struct FrameState
                 return;
             }
 
-            EntityActionFunctions.ActionFrame = Frame;
+            EntityActionFunctions.ActionArgs = Frame.Args;
             Frame.ActionFunction?.Invoke(entity);
             if (entity == null || FrameIndex == Constants.NullFrameIndex)
                 return;
