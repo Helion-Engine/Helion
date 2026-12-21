@@ -199,7 +199,7 @@ public class OpenALAudioSource : IAudioSource
             return;
         }
 
-        var dist = updateParams.DistanceFromListener * 3;
+        var dist = updateParams.DistanceFromListener * m_audioData.AttenuationFactor;
         if (dist > MaxAudibleDistance)
         {
             AL.Source(m_sourceId, ALSourcef.Gain, NoGain);
