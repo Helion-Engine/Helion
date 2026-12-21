@@ -51,7 +51,7 @@ public class Window : GameWindow, IWindow
     {
         get
         {
-            var size = m_isMacOS ? FramebufferSize : ClientSize;
+            var size = FramebufferSize;
             // See UpdateWindow BorderlessFullscreen case
             if (IsWindowsBorderlessFullscreen)
                 size.Y--;
@@ -64,7 +64,6 @@ public class Window : GameWindow, IWindow
     private readonly bool m_isLinuxWayland = OperatingSystem.IsLinux() && GLFW.GetPlatform() == Platform.Wayland;
     private readonly bool m_isLinuxX11 = OperatingSystem.IsLinux() && GLFW.GetPlatform() == Platform.X11;
     private readonly bool m_isWindows = OperatingSystem.IsWindows();
-    private readonly bool m_isMacOS = OperatingSystem.IsMacOS();
     private Vec2F m_clientScaling = new(1, 1);
     private bool m_disposed;
     private RenderWindowState m_renderWindowState;
