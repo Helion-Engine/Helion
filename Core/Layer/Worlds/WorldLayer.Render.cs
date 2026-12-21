@@ -25,11 +25,17 @@ public partial class WorldLayer
     {
         m_profiler.Render.World.Start();
 
+        if (ctx.ReverseZ)
+            ctx.SetReverseZ(true);
+
         ctx.ClearDepth();
         ctx.ClearStencil();
 
         SetWorldContextVars(CameraOptions.EarthQuake);
         ctx.World(m_worldContext, m_renderWorldAction);
+
+        if (ctx.ReverseZ)
+            ctx.SetReverseZ(false);
 
         m_profiler.Render.World.Stop();
     }
