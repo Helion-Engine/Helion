@@ -3211,9 +3211,6 @@ public static class EntityActionFunctions
         var weapon = entity.PlayerObj!.Weapon!;
         var thirdPersonFrame = frame.Args.GetInt(1) == 0;
 
-        if (thirdPersonFrame)
-            entity.PlayerObj!.FrameState.SetState(entity, entity.Definition, Constants.FrameStates.Missile);
-
         if (!weapon.Definition.States.TryGetFrameByLabel(frame.Args.GetString(0), out var setFrame))
             return;
 
@@ -3228,10 +3225,7 @@ public static class EntityActionFunctions
         var weapon = entity.PlayerObj!.Weapon!;
         var thirdPersonFrame = frame.DehackedArgs2 == 0;
 
-        if (thirdPersonFrame)
-            entity.PlayerObj!.FrameState.SetState(entity, entity.Definition, Constants.FrameStates.Missile);
-
-        int state = frame.DehackedArgs1;
+        var state = frame.DehackedArgs1;
         var entityFrameTable = WorldStatic.World.ArchiveCollection.Definitions.EntityFrameTable;
         if (!entityFrameTable.VanillaFrameMap.TryGetValue(state, out var setFrame))
             return;
