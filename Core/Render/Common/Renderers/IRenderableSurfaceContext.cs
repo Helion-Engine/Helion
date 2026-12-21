@@ -17,6 +17,8 @@ public interface IRenderableSurfaceContext
     /// </summary>
     IRenderableSurface Surface { get; }
 
+    bool ReverseZ { get; }
+
     /// <summary>
     /// Clears the color, depth, and stencil buffer based on what the
     /// arguments are set to.
@@ -69,6 +71,8 @@ public interface IRenderableSurfaceContext
     /// </summary>
     /// <param name="enable">True to enable depth test.</param>
     void DepthTest(bool enable);
+
+    void SetReverseZ(bool enable);
 
     /// <summary>
     /// Begins hud rendering actions.

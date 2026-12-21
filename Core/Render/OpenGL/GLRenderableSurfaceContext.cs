@@ -14,6 +14,7 @@ namespace Helion.Render.OpenGL;
 public class GLRenderableSurfaceContext : IRenderableSurfaceContext
 {
     public IRenderableSurface Surface { get; }
+    public bool ReverseZ { get; }
     public readonly RenderCommands Commands;
     private readonly IWindow m_window;
     private readonly Renderer m_renderer;
@@ -21,7 +22,7 @@ public class GLRenderableSurfaceContext : IRenderableSurfaceContext
     private readonly GLWorldRenderContext m_worldRenderContext;
     private Box2I m_viewport;
 
-    internal GLRenderableSurfaceContext(Renderer renderer, GLSurface surface, Profiler profiler)
+    internal GLRenderableSurfaceContext(Renderer renderer, GLSurface surface, Profiler profiler, bool reverseZ)
     {
         m_renderer = renderer;
         Surface = surface;
@@ -29,6 +30,7 @@ public class GLRenderableSurfaceContext : IRenderableSurfaceContext
         m_hudRenderContext = new(renderer.m_archiveCollection, Commands, renderer.Textures, renderer, profiler, renderer.StatusBarRenderer);
         m_worldRenderContext = new(Commands);
         m_window = renderer.Window;
+        ReverseZ = reverseZ;
     }
 
     internal void Begin()
@@ -86,6 +88,11 @@ public class GLRenderableSurfaceContext : IRenderableSurfaceContext
     public void DrawVirtualFrameBuffer()
     {
         Commands.DrawVirtualFrameBuffer();
+    }
+
+    public void SetReverseZ(bool enable)
+    {
+        Commands.SetReverseZ(enable);
     }
 
     public void Hud(HudRenderContext context, Action<IHudRenderContext> action)

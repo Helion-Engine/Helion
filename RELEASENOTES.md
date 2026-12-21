@@ -49,3 +49,4 @@
 - Optimized shader generation for sector color and sector fog. Maps that do not use these features can see up to a 14% performance improvement on integrated GPUs.
 - Write application info for GPU preference instead of relying on registry for Windows. Prevents restarts on desktops/system that don't have permissions to write the registry key.
 - Moved entity id mapping to only script activators and as dictionary lookup. Helps with maps that create a lot of entities since the previous lookup would just keep expanding and removes overhead on entity creation.
+- Always use framebuffer size for rendering since it can differ from the client size on certain systems.

@@ -115,7 +115,7 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
         m_hudRenderer = new LegacyHudRenderer(config, Textures, m_renderPrograms.HudProgram, RenderProfiler);
         m_automapRenderer = new LegacyAutomapRenderer(archiveCollection, profiler.Automap);
         m_transitionRenderer = new TransitionRenderer(window);
-        Default = new(window, this, profiler);
+        Default = new(window, this, profiler, ShaderVars.ReversedZ);
         m_useVirtualBuffer = ShouldUseVirtualBuffer();
         m_mainFramebuffer = GenerateMainFramebuffer();
         m_virtualFramebuffer = GenerateVirtualFramebuffer();
@@ -633,7 +633,10 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
                     HandleScissorCommand(renderCommands.ScissorCommands[cmd.Index]);
                     break;
                 case RenderCommandType.DepthTest:
-                    HandleDepthCommand(renderCommands.DepthCommands[cmd.Index]);
+                    HandleDepthCommand(renderCommands.EnableCommands[cmd.Index]);
+                    break;
+                case RenderCommandType.SetReverseZ:
+                    HandleReverseZ(renderCommands.EnableCommands[cmd.Index]);
                     break;
                 default:
                     Fail($"Unsupported render command type: {cmd.Type}");
@@ -649,6 +652,24 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
 
         LastDrawCounts = RenderProfiler.DisplayDrawCounts;
         LastVertexCounts = RenderProfiler.DisplayVertexCounts;
+    }
+
+    private static void HandleReverseZ(EnableCommand cmd)
+    {
+        if (cmd.Enable)
+        {
+            GL.ClipControl(ClipOrigin.LowerLeft, ClipDepthMode.ZeroToOne);
+            GL.DepthFunc(DepthFunction.Greater);
+            GL.Enable(EnableCap.DepthTest);
+            GL.ClearDepth(0.0);
+        }
+        else
+        {
+            GL.ClipControl(ClipOrigin.LowerLeft, ClipDepthMode.NegativeOneToOne);
+            GL.DepthFunc(DepthFunction.Less);
+            GL.Disable(EnableCap.DepthTest);
+            GL.ClearDepth(1.0);
+        }
     }
 
     private void DrawHudImagesAction()
@@ -671,7 +692,7 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
         GL.Scissor(cmd.Box.Min.X, cmd.Box.Min.Y, cmd.Box.Width, cmd.Box.Height);
     }
 
-    private static void HandleDepthCommand(DepthCommand depthCommand)
+    private static void HandleDepthCommand(EnableCommand depthCommand)
     {
         if (depthCommand.Enable)
             GL.Enable(EnableCap.DepthTest);
@@ -953,25 +974,9 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
 
         DrawHudImagesIfAnyQueued(viewport, m_renderInfo.Uniforms);
 
-        if (ShaderVars.ReversedZ)
-        {
-            GL.ClipControl(ClipOrigin.LowerLeft, ClipDepthMode.ZeroToOne);
-            GL.DepthFunc(DepthFunction.Greater);
-            GL.Enable(EnableCap.DepthTest);
-            GL.ClearDepth(0.0);
-        }
-
         m_lastDrawWorldCmd = cmd;
         UpdateBuffers();
         m_worldRenderer.Render(cmd.World, m_renderInfo, m_worldFramebuffer);
-
-        if (ShaderVars.ReversedZ)
-        {
-            GL.ClipControl(ClipOrigin.LowerLeft, ClipDepthMode.NegativeOneToOne);
-            GL.DepthFunc(DepthFunction.Less);
-            GL.Disable(EnableCap.DepthTest);
-            GL.ClearDepth(1.0);
-        }
     }
 
     private static void HandleViewportCommand(ViewportCommand viewportCommand, out Rectangle viewport)
