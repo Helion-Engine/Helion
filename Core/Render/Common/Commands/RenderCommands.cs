@@ -31,7 +31,8 @@ public enum RenderCommandType
     Hud,
     Transition,
     Scissor,
-    DepthTest
+    DepthTest,
+    SetReverseZ
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -68,7 +69,7 @@ public class RenderCommands
     public DynamicArray<DrawShapeCommand> ShapeCommands = [];
     public DynamicArray<TransitionCommand> TransitionCommands = [];
     public DynamicArray<ScissorCommand> ScissorCommands = [];
-    public DynamicArray<DepthCommand> DepthCommands = [];
+    public DynamicArray<EnableCommand> EnableCommands = [];
 
     public Dimension RenderDimension => m_renderDimensions;
     public Dimension WindowDimension => m_windowDimensions;
@@ -104,7 +105,7 @@ public class RenderCommands
         AutomapCommands.Clear();
         TransitionCommands.Clear();
         ScissorCommands.Clear();
-        DepthCommands.Clear();
+        EnableCommands.Clear();
 
         ResolutionInfo = new ResolutionInfo { VirtualDimensions = RenderDimension };
         m_scale = Vec2D.One;
@@ -193,8 +194,14 @@ public class RenderCommands
 
     public void DepthTest(bool enable)
     {
-        Commands.Add(new RenderCommand(RenderCommandType.DepthTest, DepthCommands.Count));
-        DepthCommands.Add(new DepthCommand(enable));
+        Commands.Add(new RenderCommand(RenderCommandType.DepthTest, EnableCommands.Count));
+        EnableCommands.Add(new EnableCommand(enable));
+    }
+
+    public void SetReverseZ(bool enable)
+    {
+        Commands.Add(new RenderCommand(RenderCommandType.SetReverseZ, EnableCommands.Count));
+        EnableCommands.Add(new EnableCommand(enable));
     }
 
     /// <summary>

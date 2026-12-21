@@ -15,11 +15,11 @@ public class GLSurface : IRenderableSurface
     private readonly GLRenderableSurfaceContext ctx;
     private Dimension m_overrideDimension;
 
-    public GLSurface(IWindow window, Renderer renderer, Profiler profiler)
+    public GLSurface(IWindow window, Renderer renderer, Profiler profiler, bool reverseZ)
     {
         m_window = window;
         m_renderer = renderer;
-        ctx = new GLRenderableSurfaceContext(renderer, this, profiler);
+        ctx = new GLRenderableSurfaceContext(renderer, this, profiler, reverseZ);
     }
 
     public void Render(Action<IRenderableSurfaceContext> action)
