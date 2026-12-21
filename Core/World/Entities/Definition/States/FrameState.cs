@@ -126,7 +126,7 @@ public struct FrameState
     public bool SetStateOffset(Entity entity, int offset)
     {
         var index = Frame.MasterFrameIndex + offset;
-        if (index < WorldStatic.Frames.Count)
+        if ((uint)index < WorldStatic.Frames.Count)
         {
             SetFrameIndexInternal(entity, index);
             return true;
