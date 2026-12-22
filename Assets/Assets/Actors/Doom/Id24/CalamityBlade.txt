@@ -112,7 +112,7 @@ actor ID24CalamityBlade : DoomWeapon -28620
 		HETF A 0 BRIGHT MBF21_WeaponProjectile("ID24IncineratorProjectile", 5, 0, 0, 0)
 		Goto FireAnim
 	FireAnim:
-		HETF A 0 BRIGHT A_PlayWeaponSound("weapons/calamityblade/shoot", CHAN_WEAPON)
+		HETF A 0 BRIGHT A_StartSound("weapons/calamityblade/shoot", CHAN_WEAPON)
 		HETF A 3 BRIGHT A_GunFlash
 		HETF B 5 BRIGHT
 		HETG D 4
