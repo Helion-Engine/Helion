@@ -309,7 +309,7 @@ public sealed class UdmfMap : IMap, IMapSpecials
             else if (prop.Name.EqualsIgnoreCase("angle"))
                 thing.Angle = (ushort)parser.ParseInt(prop.Value);
             else if (prop.Name.EqualsIgnoreCase("type"))
-                thing.EditorNumber = (ushort)parser.ParseInt(prop.Value);
+                thing.EditorNumber = (short)parser.ParseInt(prop.Value);
             else if (prop.Name.EqualsIgnoreCase("special"))
                 thing.Special = (ZDoomLineSpecialType)parser.ParseInt(prop.Value);
             else if (prop.Name.EqualsIgnoreCase("arg0"))

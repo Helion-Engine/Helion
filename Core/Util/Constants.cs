@@ -117,18 +117,20 @@ public static class Constants
         "InvulnerabilitySphere",
     ];
 
-    public static readonly string[] Id24WeaponsById =
-    [
-        "Fist",
-        "Pistol",
-        "Shotgun",
-        "Chaingun",
-        "RocketLauncher",
-        "PlasmaRifle",
-        "BFG9000",
-        "Chainsaw",
-        "SuperShotgun"
-    ];
+    public static readonly Dictionary<int, string> Id24WeaponsById = new()
+    {
+        { 0, "Fist" },
+        { 1, "Pistol" },
+        { 2, "Shotgun" },
+        { 3, "Chaingun" },
+        { 4, "RocketLauncher" },
+        { 5, "PlasmaRifle" },
+        { 6, "BFG9000" },
+        { 7, "Chainsaw" },
+        { 8, "SuperShotgun" },
+        { -1879048192, "ID24Incinerator" },
+        { -1879048191, "ID24CalamityBlade" }
+    };
 
     public static class MenuSounds
     {

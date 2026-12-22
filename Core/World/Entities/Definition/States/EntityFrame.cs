@@ -43,7 +43,7 @@ public class EntityFrame
     private readonly EntityFrameTable m_table;
 
     public EntityFrame(EntityFrameTable table, string sprite, int frame, int ticks, in EntityFrameProperties properties,
-        ActionFunction? actionFunction, int nextFrameIndex, string vanillaActorName, IList<object>? frameArgs = null)
+        ActionFunction? actionFunction, int nextFrameIndex, string vanillaActorName, object[]? frameArgs = null)
     {
         Precondition(nextFrameIndex >= 0, "Cannot have a negative 'next frame index' for an entity frame");
         m_table = table;
@@ -57,13 +57,13 @@ public class EntityFrame
         NextFrameIndex = nextFrameIndex;
         BranchType = ActorStateBranch.None;
 
-        if (frameArgs != null)
+        if (frameArgs != null && frameArgs.Length > 0)
             Args = new FrameArgs(frameArgs);
 
-        IsSlowTickChase = ActionFunction == EntityActionFunctions.A_Chase || ActionFunction == EntityActionFunctions.A_VileChase ||
-            ActionFunction == EntityActionFunctions.A_HealChase;
-        IsSlowTickLook = ActionFunction == EntityActionFunctions.A_Look;
-        IsSlowTickTracer = ActionFunction == EntityActionFunctions.A_Tracer || ActionFunction == EntityActionFunctions.A_SeekTracer;
+        IsSlowTickChase = ActionFunction == A_Chase || ActionFunction == A_VileChase ||
+            ActionFunction == A_HealChase;
+        IsSlowTickLook = ActionFunction == A_Look;
+        IsSlowTickTracer = ActionFunction == A_Tracer || ActionFunction == A_SeekTracer;
 
         CheckSetInvisible();
     }

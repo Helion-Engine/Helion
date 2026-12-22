@@ -117,9 +117,9 @@ public class WorldSoundManager : SoundManager, ITickable
 
     private float GetPitchModifiers(ISoundSource soundSource, IAudioSource source, SoundInfo? soundInfo)
     {
-        var pitch = 1f;
+        var pitch = source.Pitch;
         if (m_world.Config.Audio.Pitch != 1)
-            pitch *= (float)m_world.Config.Audio.Pitch;
+            pitch *= (float)m_world.Config.Audio.Pitch.Value;
 
         if (soundInfo == null)
             return pitch;

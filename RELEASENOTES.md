@@ -8,8 +8,13 @@
 - Add profiler view. Can be toggled in Options -> Misc -> Profiler. Individual sections can be toggled through profiler.* in the console.
 - Add hud font options to switch between the loaded doom font and Helion's true type font for stats info and messages.
 - Add support for new weapons and ammo for id24hacked.
+- Support id24 Incerator, Calamity Blade, and fuel ammo when id24 specified from GAMECONF.
 - Add binds for weapon slots 0, 8, and 9.
 - Support scrolling from sky transfers.
+- Support A_Jump
+- Support A_StartSound
+    attenuation: ATTN_NORM will use ATTN_IDLE (Doom's normal default sound attenuation behavior).
+    flags: Only CHANF_DEFAULT and CHANF_LOOP supported.
 
 ## Bug Fixes:
 - Fix various float checks would prevent floating enemies from floating up and/or getting stuck in ceilings when bunched together.

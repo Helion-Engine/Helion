@@ -16,7 +16,7 @@ public class UdmfThing : IThing
 
     public ushort Angle { get; set; }
 
-    public ushort EditorNumber { get; set; }
+    public short EditorNumber { get; set; }
 
     public ThingFlags Flags { get; set; } = new();
     public ZDoomLineSpecialType Special { get; set; }

@@ -266,30 +266,11 @@ public struct EntityFlags
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetDontFall(bool value) { if (value) SetDontFall(); else ClearDontFall(); }
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public void ClearDontFall() => Flags2 &= FlagValue.InvFlag17;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public readonly bool WeaponWimpyWeapon() => (Flags2 & FlagValue.Flag18) != 0;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponWimpyWeapon() => Flags2 |= FlagValue.Flag18;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponWimpyWeapon(bool value) { if (value) SetWeaponWimpyWeapon(); else ClearWeaponWimpyWeapon(); }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void ClearWeaponWimpyWeapon() => Flags2 &= FlagValue.InvFlag18;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public readonly bool WeaponNoAutoSwitch() => (Flags2 & FlagValue.Flag19) != 0;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponNoAutoSwitch() => Flags2 |= FlagValue.Flag19;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponNoAutoSwitch(bool value) { if (value) SetWeaponNoAutoSwitch(); else ClearWeaponNoAutoSwitch(); }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void ClearWeaponNoAutoSwitch() => Flags2 &= FlagValue.InvFlag19;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public readonly bool InventoryAlwaysPickup() => (Flags2 & FlagValue.Flag20) != 0;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetInventoryAlwaysPickup() => Flags2 |= FlagValue.Flag20;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetInventoryAlwaysPickup(bool value) { if (value) SetInventoryAlwaysPickup(); else ClearInventoryAlwaysPickup(); }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void ClearInventoryAlwaysPickup() => Flags2 &= FlagValue.InvFlag20;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public readonly bool WeaponNoAlert() => (Flags2 & FlagValue.Flag21) != 0;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponNoAlert() => Flags2 |= FlagValue.Flag21;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponNoAlert(bool value) { if (value) SetWeaponNoAlert(); else ClearWeaponNoAlert(); }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void ClearWeaponNoAlert() => Flags2 &= FlagValue.InvFlag21;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public readonly bool WeaponMeleeWeapon() => (Flags2 & FlagValue.Flag22) != 0;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponMeleeWeapon() => Flags2 |= FlagValue.Flag22;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponMeleeWeapon(bool value) { if (value) SetWeaponMeleeWeapon(); else ClearWeaponMeleeWeapon(); }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void ClearWeaponMeleeWeapon() => Flags2 &= FlagValue.InvFlag22;
+    // Flags2 Flag18 Free
+    // Flags2 Flag19 Free
+    // Flags2 Flag20 Free
+    // Flags2 Flag21 Free
+    // Flags2 Flag22 Free
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public readonly bool WindThrust() => (Flags2 & FlagValue.Flag23) != 0;
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWindThrust() => Flags2 |= FlagValue.Flag23;
@@ -366,10 +347,7 @@ public struct EntityFlags
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetIsTeleportSpot(bool value) { if (value) SetIsTeleportSpot(); else ClearIsTeleportSpot(); }
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public void ClearIsTeleportSpot() => Flags3 &= FlagValue.InvFlag5;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public readonly bool WeaponNoAutofire() => (Flags3 & FlagValue.Flag6) != 0;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponNoAutofire() => Flags3 |= FlagValue.Flag6;
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWeaponNoAutofire(bool value) { if (value) SetWeaponNoAutofire(); else ClearWeaponNoAutofire(); }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public void ClearWeaponNoAutofire() => Flags3 &= FlagValue.InvFlag6;
+    // Flags3 Flag6 Free
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public readonly bool IgnoreDropOff() => (Flags3 & FlagValue.Flag7) != 0;
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetIgnoreDropOff() => Flags3 |= FlagValue.Flag7;

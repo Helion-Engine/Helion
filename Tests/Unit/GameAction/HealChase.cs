@@ -43,7 +43,7 @@ public class HealChase : IDisposable
         archvile.SetTarget(World.Player);
         archvile.SetMoveDirection(MoveDir.West);
 
-        EntityActionFunctions.A_VileChase(archvile);
+        EntityActionFunctions.A_VileChase(archvile, ref archvile.FrameState);
         GameActions.AssertSound(World, imp, "dsslop");
         GameActions.TickWorld(World, 35);
         imp.IsDead().Should().BeFalse();
@@ -68,7 +68,7 @@ public class HealChase : IDisposable
         // Pistol sound
         archvile.FrameState.Frame.DehackedArgs2 = 1;
 
-        EntityActionFunctions.A_HealChase(archvile);
+        EntityActionFunctions.A_HealChase(archvile, ref archvile.FrameState);
         GameActions.AssertSound(World, imp, "dspistol");
         archvile.FrameState.Frame.Sprite.Should().Be("SKEL");
         GameActions.TickWorld(World, 35);
@@ -90,7 +90,7 @@ public class HealChase : IDisposable
         archvile.SetTarget(World.Player);
         archvile.SetMoveDirection(MoveDir.West);
 
-        EntityActionFunctions.A_VileChase(archvile);
+        EntityActionFunctions.A_VileChase(archvile, ref archvile.FrameState);
         GameActions.TickWorld(World, 35);
         imp.IsDead().Should().BeTrue();
     }
@@ -106,7 +106,7 @@ public class HealChase : IDisposable
         archvile.SetTarget(World.Player);
         archvile.SetMoveDirection(MoveDir.West);
 
-        EntityActionFunctions.A_VileChase(archvile);
+        EntityActionFunctions.A_VileChase(archvile, ref archvile.FrameState);
         GameActions.TickWorld(World, 35);
         imp.IsDead().Should().BeTrue();
     }

@@ -1,0 +1,3 @@
+#include "Actors/Doom/Id24/Fuel.txt"
+#include "Actors/Doom/Id24/Incinerator.txt"
+#include "Actors/Doom/Id24/CalamityBlade.txt"

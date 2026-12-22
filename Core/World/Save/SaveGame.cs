@@ -5,6 +5,7 @@ using Helion.Util;
 using Helion.Util.Extensions;
 using Helion.Util.SerializationContexts;
 using Helion.Util.Streams;
+using Helion.World.Entities.Definition.Flags;
 using Helion.World.Util;
 using SixLabors.ImageSharp.PixelFormats;
 using System;
@@ -131,10 +132,13 @@ public class SaveGame
 
     private void ApplyVersionFix(WorldModel worldModel)
     {
+        if (Model == null)
+            return;
+
         // Checks for versions < 0.9.8.0 as it was the first version to serialize solonet
         // This change removed a frame from the table and requires shifting the index down after that point:
         // https://github.com/Helion-Engine/Helion/commit/5217c33c74690fde574be70da6953c0db57c5ad2
-        if (Model != null && Model.AppVersion.Length == 0 && !worldModel.ConfigValues.Any(x => x.Key.EqualsIgnoreCase("game.solonet")))
+        if (Model.AppVersion.Length == 0 && !worldModel.ConfigValues.Any(x => x.Key.EqualsIgnoreCase("game.solonet")))
         {
             const int StartIndex = 731;
             for (int i = 0; i < worldModel.Entities.Count; i++)
@@ -165,6 +169,17 @@ public class SaveGame
                 }
             }
         }
+
+        if (Model.Version < (int)SaveVersion.Version_12)
+        {
+            // These flags were moved to weapon properties and will likely be used later.
+            for (int i = 0; i < worldModel.Entities.Count; i++)
+            {
+                var entity = worldModel.Entities[i];
+                entity.Flags.Flags2 &= ~(FlagValue.Flag18 | FlagValue.Flag19 | FlagValue.Flag20 | FlagValue.Flag21 | FlagValue.Flag22);
+                entity.Flags.Flags3 &= ~FlagValue.Flag6;
+            }
+        }
     }
 
     public static void AllocateJsonMapping()
@@ -185,7 +200,7 @@ public class SaveGame
             ImageFile = image == null ? "" : ImageFile,
             Files = worldModel.Files,
             AppVersion = AppVersion.Current.VersionString,
-            Version = 1,
+            Version = (int)SaveVersion.Version_12,
 
             SaveGameStats = new SaveGameStats()
             {

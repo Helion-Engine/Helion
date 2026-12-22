@@ -1,0 +1,5 @@
+gameinfo
+{
+    weaponslot = 8, "ID24Incinerator"
+	weaponslot = 9, "ID24CalamityBlade"
+}

@@ -94,6 +94,6 @@ public class BoomTelefrag : IDisposable
         var entity = GameActions.CreateEntity(World, "SpawnShot", (0, 0, 0), frozen: false);
         entity.ReactionTime = 0;
         entity.SetTarget(Spawn);
-        EntityActionFunctions.A_SpawnFly(entity);
+        EntityActionFunctions.A_SpawnFly(entity, ref entity.FrameState);
     }
 }

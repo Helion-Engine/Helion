@@ -450,7 +450,8 @@ public class SoundManager : IDisposable
             }
         }
 
-        var audioData = new AudioData(source, soundInfo, soundParams.Channel, soundParams.Attenuation, priority, soundParams.Loop, soundParams.Relative, soundParams.Volume, soundParams.AttenuationFactor, offset, gametick);
+        var audioData = new AudioData(source, soundInfo, soundParams.Channel, soundParams.Attenuation, priority, soundParams.Loop, soundParams.Relative, soundParams.Volume, 
+            soundParams.AttenuationFactor, offset, gametick, soundParams.Pitch, soundParams.OffsetNormalized);
         var audioSource = AudioManager.Create(soundInfo.EntryName, audioData);
         if (audioSource == null)
             return null;

@@ -1,6 +1,7 @@
 ﻿using FluentAssertions;
 using Helion.Dehacked;
 using Helion.Resources.IWad;
+using Helion.World.Entities;
 using Helion.World.Entities.Definition.States;
 using Helion.World.Entities.Players;
 using Helion.World.Impl.SinglePlayer;
@@ -12,12 +13,18 @@ namespace Helion.Tests.Unit.GameAction.Mbf21;
 [Collection("GameActions")]
 public class RadiusDamage : IDisposable
 {
+    enum RadiusAmount
+    {
+        _64,
+        _128
+    }
+
     private readonly SinglePlayerWorld World;
     private Player Player => World.Player;
 
     public RadiusDamage()
     {
-        World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, WorldInit, IWadType.Doom2);
+        World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, WorldInit, IWadType.Doom2, dehackedPatch: Dehacked);
     }
 
     private void WorldInit(SinglePlayerWorld world)
@@ -40,9 +47,7 @@ public class RadiusDamage : IDisposable
         var thing = GameActions.CreateEntity(World, "Column", (-356, -320, 0));
         var health = baron.Health;
         baron.SetTarget(Player);
-        thing.FrameState.Frame.DehackedArgs1 = 64;
-        thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        DoRadiusDamage(thing, RadiusAmount._64);
         baron.Health.Should().Be(health - 64);
         baron.Target().Should().Be(Player);
     }
@@ -56,9 +61,7 @@ public class RadiusDamage : IDisposable
         var health = baron.Health;
         thing.SetOwner(owner);
         baron.SetTarget(Player);
-        thing.FrameState.Frame.DehackedArgs1 = 64;
-        thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        DoRadiusDamage(thing, RadiusAmount._64);
         baron.Health.Should().Be(health - 64);
         baron.Target().Should().Be(owner);
     }
@@ -70,9 +73,7 @@ public class RadiusDamage : IDisposable
         var thing = GameActions.CreateEntity(World, "Column", (-356, -320, 128));
         var health = baron.Health;
         baron.SetTarget(Player);
-        thing.FrameState.Frame.DehackedArgs1 = 64;
-        thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        DoRadiusDamage(thing, RadiusAmount._64);
         baron.Health.Should().Be(health - 64);
         baron.Target().Should().Be(Player);
     }
@@ -84,9 +85,7 @@ public class RadiusDamage : IDisposable
         var thing = GameActions.CreateEntity(World, "Column", (-320, -256, 0));
         var health = baron.Health;
         baron.SetTarget(Player);
-        thing.FrameState.Frame.DehackedArgs1 = 128;
-        thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        DoRadiusDamage(thing, RadiusAmount._128);
         baron.Health.Should().Be(health - 128);
         baron.Target().Should().Be(Player);
     }
@@ -98,9 +97,7 @@ public class RadiusDamage : IDisposable
         var thing = GameActions.CreateEntity(World, "Column", (-320, -192, 0));
         var health = baron.Health;
         baron.SetTarget(Player);
-        thing.FrameState.Frame.DehackedArgs1 = 128;
-        thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        DoRadiusDamage(thing, RadiusAmount._128);
         baron.Health.Should().Be(health - 128);
         baron.Target().Should().Be(Player);
     }
@@ -112,9 +109,7 @@ public class RadiusDamage : IDisposable
         var thing = GameActions.CreateEntity(World, "Column", (-320, -128, 0));
         var health = baron.Health;
         baron.SetTarget(Player);
-        thing.FrameState.Frame.DehackedArgs1 = 128;
-        thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        DoRadiusDamage(thing, RadiusAmount._128);
         baron.Health.Should().Be(health - 88);
         baron.Target().Should().Be(Player);
     }
@@ -126,10 +121,36 @@ public class RadiusDamage : IDisposable
         var thing = GameActions.CreateEntity(World, "Column", (-320, -32, 0));
         var health = baron.Health;
         baron.SetTarget(Player);
-        thing.FrameState.Frame.DehackedArgs1 = 128;
-        thing.FrameState.Frame.DehackedArgs2 = 256;
-        EntityActionFunctions.A_RadiusDamage(thing);
+        DoRadiusDamage(thing, RadiusAmount._128);
         baron.Health.Should().Be(health);
         baron.Target().Should().Be(Player);
     }
+
+    private void DoRadiusDamage(Entity entity, RadiusAmount amount)
+    {
+        var frame = amount switch
+        {
+            RadiusAmount._64 => 100,
+            RadiusAmount._128 => 101,
+            _ => throw new ArgumentException("Invalid amount"),
+        };
+
+        var masterIndex = World.ArchiveCollection.Definitions.EntityFrameTable.VanillaFrameMap[frame].MasterFrameIndex;
+        entity.FrameState.SetFrameIndex(entity, masterIndex);
+    }
+
+    private static readonly string Dehacked =
+@"
+FRAME 100
+Args1 = 64
+Args2 = 256
+
+FRAME 101
+Args1 = 128
+Args2 = 256
+
+[CODEPTR]
+FRAME 100 = RadiusDamage
+FRAME 101 = RadiusDamage
+";
 }

@@ -6,7 +6,6 @@ using Helion.Maps.Specials;
 using Helion.Maps.Specials.ZDoom;
 using Helion.Models;
 using Helion.Render.Common.World;
-using Helion.Render.OpenGL.Context;
 using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
 using Helion.Render.OpenGL.Shared;
 using Helion.Resources.Definitions.MapInfo;
@@ -133,6 +132,7 @@ public class Player : Entity
     public override Player? PlayerObj => this;
     public override bool IsPlayer => true;
     public override int ProjectileKickBack => Weapon == null ? WorldStatic.World.GameInfo.DefKickBack : Weapon.KickBack;
+    public override bool ShouldAutoAim => Weapon == null || !Weapon.Definition.Properties.Weapons.NoAutoAim;
     public virtual bool IsCamera => false;
 
     public virtual bool DrawFullBright()
@@ -1487,7 +1487,7 @@ public class Player : Entity
     private bool AddHealthOrArmor(EntityDefinition definition, EntityFlags? flags, ref int value, int amount, bool isArmor)
     {
         int max = GetMaxAmount(definition, isArmor);
-        if (flags != null && !flags.Value.InventoryAlwaysPickup() && value >= max)
+        if (flags != null && !definition.Properties.Inventory.AlwaysPickup && value >= max)
             return false;
 
         value = MathHelper.Clamp(value + amount, 0, max);
@@ -1513,7 +1513,7 @@ public class Player : Entity
 
     private void CheckAutoSwitchAmmo(EntityDefinition ammoDef, int oldCount)
     {
-        if (Weapon != null && !Weapon.Definition.Flags.WeaponWimpyWeapon())
+        if (Weapon != null && !Weapon.Definition.Properties.Weapons.Wimpy)
             return;
 
         string name = Inventory.GetBaseInventoryName(ammoDef);
@@ -1537,7 +1537,7 @@ public class Player : Entity
                 ammoWeapon.Definition.Properties.Weapons.SelectionOrder < Weapon.Definition.Properties.Weapons.SelectionOrder)
             {
                 // Only switch to rocket launcher on fist.
-                if (Weapon != null && !Weapon.Definition.Flags.WeaponWimpyWeapon() && ammoWeapon.Definition.Flags.WeaponNoAutoSwitch())
+                if (Weapon != null && !Weapon.Definition.Properties.Weapons.Wimpy && ammoWeapon.Definition.Properties.Weapons.NoAutoSwitchTo)
                     return;
 
                 if (!Inventory.Weapons.CanSelectWeapon(ammoWeapon))
@@ -1598,7 +1598,7 @@ public class Player : Entity
         foreach (Weapon weapon in weapons)
         {
             if (weapon != Weapon && CheckAmmo(weapon) &&
-                !weapon.Definition.Flags.WeaponNoAutoSwitch() && Inventory.Weapons.CanSelectWeapon(weapon))
+                !weapon.Definition.Properties.Weapons.NoAutoSwitchTo && Inventory.Weapons.CanSelectWeapon(weapon))
             {
                 ChangeWeapon(weapon);
                 break;
@@ -1690,7 +1690,7 @@ public class Player : Entity
         Weapon.RequestFire();
         SetFireState();
 
-        if (!Weapon.Definition.Flags.WeaponNoAlert())
+        if (!Weapon.Definition.Properties.Weapons.NoAlert)
             WorldStatic.World.NoiseAlert(this, this);
 
         return true;
@@ -1701,7 +1701,7 @@ public class Player : Entity
         if (Weapon == null)
             return;
 
-        if (Weapon.Definition.Flags.WeaponMeleeWeapon())
+        if (Weapon.Definition.Properties.Weapons.Melee)
         {
             if (Definition.MissileState.HasValue)
                 FrameState.SetFrameIndex(this, Definition.MissileState.Value);
@@ -1808,7 +1808,7 @@ public class Player : Entity
 
     private void SetWeaponFrameState(Weapon weapon, string label)
     {
-        weapon.FrameState.SetState(this, weapon.Definition, label);
+        weapon.FrameState.SetState(this, label);
     }
 
     public void SetWeaponUp()

@@ -145,6 +145,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public double ClosetChaseSpeed = DefaultClosetChaseSpeed;
     public virtual SoundChannel WeaponSoundChannel => SoundChannel.Default;
     public virtual int ProjectileKickBack => Properties.ProjectileKickBack;
+    public virtual bool ShouldAutoAim => true;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsBlocked() => BlockingEntity != null || BlockingBlockLineIndex != -1 || BlockingSectorPlane != null;
@@ -247,7 +248,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         MeleeThreshold = Properties.MeleeThreshold;
         IsBoomSentient = GetBoomSentient();
 
-        FrameState = new(FrameStateOptions.DestroyOnStop);
+        FrameState = new(Definition, FrameStateOptions.DestroyOnStop);
         Args = args;
     }
 
@@ -296,7 +297,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
 
         MonsterMovementSpeed = Properties.MonsterMovementSpeed;
 
-        FrameState = new(this, entityModel.Frame);
+        FrameState = new(this, Definition, entityModel.Frame);
 
         if (entityModel.OnGround.HasValue)
             OnGround = entityModel.OnGround.Value;
@@ -723,8 +724,8 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public bool SetCrushState()
     {
         // Check if there is a Crush state, otherwise default to GenericCrush
-        if (FrameState.SetState(this, Definition, Constants.FrameStates.Crush, warn: false) ||
-            FrameState.SetState(this, Definition, Constants.FrameStates.GenericCrush, warn: false))
+        if (FrameState.SetState(this, Constants.FrameStates.Crush, warn: false) ||
+            FrameState.SetState(this, Constants.FrameStates.GenericCrush, warn: false))
         {
             Flags.SetDontGib();
             Flags.ClearSolid();
@@ -749,7 +750,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     }
 
     public void SetHealState() =>
-        FrameState.SetState(this, Definition, Constants.FrameStates.Heal);
+        FrameState.SetState(this, Constants.FrameStates.Heal);
 
     public void PlaySeeSound(SoundContext ctx = default)
     {

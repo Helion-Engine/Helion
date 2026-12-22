@@ -401,8 +401,8 @@ public class DoomMap : IMap
             Fixed x = new(reader.ReadInt16(), 0);
             Fixed y = new(reader.ReadInt16(), 0);
             Vec2Fixed position = (x, y);
-            ushort angle = reader.ReadUInt16();
-            ushort editorNumber = reader.ReadUInt16();
+            var angle = reader.ReadUInt16();
+            var editorNumber = reader.ReadInt16();
             ThingFlags flags = ThingFlags.Doom(reader.ReadUInt16());
 
             DoomThing thing = new(id, position, angle, editorNumber, flags);

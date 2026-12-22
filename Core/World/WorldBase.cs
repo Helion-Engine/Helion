@@ -2581,7 +2581,7 @@ public abstract partial class WorldBase : IWorld
 
         // TODO
         m_itemPickupIndexToPlayers[item.Index] = player;
-        item.FrameState.SetState(item, item.Definition, Constants.FrameStates.Pickup, warn: false);
+        item.FrameState.SetState(item, Constants.FrameStates.Pickup, warn: false);
         m_itemPickupIndexToPlayers.Remove(item.Index);
 
         if (item.Flags.CountItem())
@@ -3445,6 +3445,9 @@ public abstract partial class WorldBase : IWorld
         pitch = 0;
         setAngle = angle;
 
+        if (!shooter.ShouldAutoAim)
+            return false;
+
         double spread;
         int iterateTracers;
         if (tracers <= 1)
@@ -4100,7 +4103,7 @@ public abstract partial class WorldBase : IWorld
 
         var saveTarget = healChaseEntity.Target();
         healChaseEntity.SetTarget(entity);
-        EntityActionFunctions.A_FaceTarget(healChaseEntity);
+        EntityActionFunctions.A_FaceTarget(healChaseEntity, ref healChaseEntity.FrameState);
         healChaseEntity.SetTarget(saveTarget);
         healChaseEntity.FrameState.SetState(healChaseEntity, m_healChaseData.HealState);
 

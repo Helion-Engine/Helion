@@ -50,7 +50,7 @@ public class OpenALAudioSource : IAudioSource
     {
         Owner = owner;
         m_audioData = audioData;
-        Pitch = 1f;
+        Pitch = audioData.Pitch;
 
         var rolloffFactor = 1f;
         var maxDistance = 65536.0f;
@@ -78,15 +78,14 @@ public class OpenALAudioSource : IAudioSource
         AL.Source(m_sourceId, ALSourceb.Looping, audioData.Loop);
         AL.Source(m_sourceId, ALSourcei.Buffer, buffer.BufferId);
 
-        if (audioData.OffsetSeconds > 0)
+        if (audioData.OffsetSeconds > 0 || audioData.OffsetNormalized > 0)
         {
             var channels = AL.GetBuffer(m_sourceId, ALGetBufferi.Channels);
             var bitsPerSample = AL.GetBuffer(m_sourceId, ALGetBufferi.Bits);
-
-            var offset = audioData.OffsetSeconds;
             var totalDuration = buffer.Bytes / Math.Max(buffer.SampleRate * channels * (bitsPerSample / 8f), 1);
-            offset %= totalDuration;
 
+            var offset = audioData.OffsetSeconds > 0 ? audioData.OffsetSeconds : audioData.OffsetNormalized * totalDuration;
+            offset %= totalDuration;
             AL.Source(m_sourceId, ALSourcef.SecOffset, Math.Max(offset, 0));
         }
 
@@ -269,7 +268,6 @@ public class OpenALAudioSource : IAudioSource
         {
             OpenALDebug.Start("Stopping sound source");
             AL.SourceStop(m_sourceId);
-            var test = IsPlaying();
             OpenALDebug.End("Stopping sound source");
         }
     }

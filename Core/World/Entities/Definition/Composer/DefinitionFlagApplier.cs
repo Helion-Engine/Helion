@@ -61,9 +61,7 @@ public static class DefinitionFlagApplier
         if (flags.Friendly != null)
             definition.Flags.SetFriendly(flags.Friendly.Value);
         if (flags.FullVolDeath != null)
-            definition.Flags.SetFullVolDeath(flags.FullVolDeath.Value);
-        if (flags.Inventory.AlwaysPickup != null)
-            definition.Flags.SetInventoryAlwaysPickup(flags.Inventory.AlwaysPickup.Value);       
+            definition.Flags.SetFullVolDeath(flags.FullVolDeath.Value);   
         if (flags.Invulnerable != null)
             definition.Flags.SetInvulnerable(flags.Invulnerable.Value);
         if (flags.IsMonster != null)
@@ -144,14 +142,6 @@ public static class DefinitionFlagApplier
             definition.Flags.SetTeleport(flags.Teleport.Value);
         if (flags.Touchy != null)
             definition.Flags.SetTouchy(flags.Touchy.Value);
-        if (flags.Weapon.MeleeWeapon != null)
-            definition.Flags.SetWeaponMeleeWeapon(flags.Weapon.MeleeWeapon.Value);
-        if (flags.Weapon.NoAlert != null)
-            definition.Flags.SetWeaponNoAlert(flags.Weapon.NoAlert.Value);
-        if (flags.Weapon.NoAutoSwitchTo != null)
-            definition.Flags.SetWeaponNoAutoSwitch(flags.Weapon.NoAutoSwitchTo.Value);
-        if (flags.Weapon.WimpyWeapon != null)
-            definition.Flags.SetWeaponWimpyWeapon(flags.Weapon.WimpyWeapon.Value);
         if (flags.WindThrust != null)
             definition.Flags.SetWindThrust(flags.WindThrust.Value);
         if (flags.Invisible != null)
@@ -188,5 +178,20 @@ public static class DefinitionFlagApplier
             definition.Flags.SetStealth(flags.Stealth.Value);
         if (flags.DontMirrorCorpse != null)
             definition.Flags.SetDontMirrorCorpse(flags.DontMirrorCorpse.Value);
+
+
+        if (flags.Inventory.AlwaysPickup != null)
+            definition.Properties.Inventory.AlwaysPickup = flags.Inventory.AlwaysPickup.Value;
+
+        if (flags.Weapon.NoAlert != null)
+            definition.Properties.Weapons.NoAlert = flags.Weapon.NoAlert.Value;
+        if (flags.Weapon.NoAutoaim != null)
+            definition.Properties.Weapons.NoAutoAim = flags.Weapon.NoAutoaim.Value;
+        if (flags.Weapon.NoAutoSwitchTo != null)
+            definition.Properties.Weapons.NoAutoSwitchTo = flags.Weapon.NoAutoSwitchTo.Value;
+        if (flags.Weapon.WimpyWeapon != null)
+            definition.Properties.Weapons.Wimpy = flags.Weapon.WimpyWeapon.Value;
+        if (flags.Weapon.MeleeWeapon != null)
+            definition.Properties.Weapons.Melee = flags.Weapon.MeleeWeapon.Value;
     }
 }

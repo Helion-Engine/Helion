@@ -1,11 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using Helion.Audio;
 using Helion.Maps.Specials;
 using Helion.Resources.Definitions.Decorate.States;
 using Helion.Util;
 using Helion.Util.Extensions;
+using Helion.World.Sound;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 using static Helion.Util.Assertion.Assert;
 
 namespace Helion.Resources.Definitions.Decorate.Parser;
@@ -18,6 +20,35 @@ public partial class DecorateParser
     private static readonly HashSet<string> FramePropertyKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
         "BRIGHT", "CANRAISE", "FAST", "LIGHT", "NODELAY", "OFFSET", "SLOW",
+    };
+
+    private readonly Dictionary<string, object> ParamConstants = new(StringComparer.OrdinalIgnoreCase)
+    {
+        {"CHAN_AUTO", (int)SoundChannel.Auto },
+        {"CHAN_WEAPON", (int)SoundChannel.Weapon },
+        {"CHAN_VOICE", (int)SoundChannel.Voice },
+        {"CHAN_ITEM", (int)SoundChannel.Item },
+        {"CHAN_BODY", (int)SoundChannel.Default },
+        {"CHAN_5", (int)SoundChannel.Channel5 },
+        {"CHAN_6", (int)SoundChannel.Channel6 },
+        {"CHAN_7", (int)SoundChannel.Channel7 },
+
+        {"CHANF_DEFAULT", (int)ZDoomSoundFlags.Default },
+        {"CHANF_LISTENERZ", (int)ZDoomSoundFlags.ListenerZ },
+        {"CHANF_MAYBE_LOCAL", (int)ZDoomSoundFlags.MaybeLocal },
+        {"CHANF_UI", (int)ZDoomSoundFlags.Ui },
+        {"CHANF_NOPAUSE", (int)ZDoomSoundFlags.NoPause },
+        {"CHANF_LOOP", (int)ZDoomSoundFlags.Loop },
+        {"CHANF_OVERLAP", (int)ZDoomSoundFlags.Overlap },
+        {"CHANF_LOCAL", (int)ZDoomSoundFlags.Local },
+        {"CHANF_NOSTOP", (int)ZDoomSoundFlags.NoStop },
+        {"CHANF_FORCE", (int)ZDoomSoundFlags.Force },
+        {"CHANF_LOOPING", (int)ZDoomSoundFlags.Looping },
+
+        {"ATTN_NONE", ZDoomAttenuation.None },
+        {"ATTN_NORM", ZDoomAttenuation.Normal },
+        {"ATTN_IDLE", ZDoomAttenuation.Idle },
+        {"ATTN_STATIC", ZDoomAttenuation.Static },
     };
 
     private static bool IsValidFrameLetter(char frame)
@@ -171,13 +202,13 @@ public partial class DecorateParser
         }
     }
 
-    private List<object> m_argList = new();
-    private StringBuilder m_argStringBuilder = new();
+    private readonly List<object> m_argList = new();
+    private readonly StringBuilder m_argStringBuilder = new();
 
-    private IList<object> ConsumeActionFunctionArguments()
+    private object[] ConsumeActionFunctionArguments()
     {
         if (!ConsumeIf('('))
-            return Array.Empty<object>();
+            return [];
 
         const string quote = "\"";
         m_argList.Clear();
@@ -217,8 +248,11 @@ public partial class DecorateParser
             }
             else
             {
+                var param = ConsumeActionParam();
+                if (param.GetType() == typeof(int))
+                    param = ParseIntParams(param);
 
-                m_argList.Add(ConsumeActionParam());
+                m_argList.Add(param);
                 continue;
             }
 
@@ -226,13 +260,35 @@ public partial class DecorateParser
         }
 
         if (m_argList.Count == 0)
-            return Array.Empty<object>();
+            return [];
 
-        return m_argList.ToList();
+        return [.. m_argList];
+    }
+
+    private object ParseIntParams(object param)
+    {
+        var intParam = (int)param;
+        while (Peek('|'))
+        {
+            Consume();
+            var nextParam = ConsumeActionParam();
+            if (nextParam.GetType() != typeof(int))
+                throw MakeException("Expect int or int type constant for flags");
+            intParam |= (int)nextParam;
+        }
+        param = intParam;
+        return param;
     }
 
     private object ConsumeActionParam()
     {
+        var text = PeekCurrentText();
+        if (text != null && ParamConstants.TryGetValue(text, out var value))
+        {
+            ConsumeString();
+            return value;
+        }
+
         int? iValue = ConsumeIfInt();
         if (iValue != null)
             return iValue;
@@ -245,14 +301,10 @@ public partial class DecorateParser
 
     private ActorActionFunction? ConsumeActionFunctionIfAny()
     {
-        string? text = PeekCurrentText();
-        if (text == null)
-            throw MakeException($"Ran out of tokens when reading an actor frame action function on actor '{m_currentDefinition.Name}'");
+        var text = PeekCurrentText() ?? throw MakeException($"Ran out of tokens when reading an actor frame action function on actor '{m_currentDefinition.Name}'");
 
-        // It is possible that no such action function exists and we would
-        // be reading a label or frame.
-        string upperText = text.ToUpperInvariant();
-        if (upperText.StartsWith("A_", StringComparison.Ordinal) || ActionSpecialHelper.Exists(upperText))
+        // It is possible that no such action function exists and we would be reading a label or frame.
+        if (text.StartsWithIgnoreCase("A_") || text.StartsWithIgnoreCase("MBF21_") || ActionSpecialHelper.Exists(text))
         {
             string functionName = string.Intern(ConsumeIdentifier());
             return new ActorActionFunction(functionName, ConsumeActionFunctionArguments());

@@ -302,9 +302,9 @@ public class DehackedApplier
             }
 
             if (weapon.AllowSwitchWithOwnedWeapon.HasValue)
-                weaponDef.Properties.Weapons.AllowSwitchWithOwnedWeapon = GetWeaponByIdDefinition(dehacked, composer, weapon.AllowSwitchWithOwnedWeapon.Value);
+                weaponDef.Properties.Weapons.AllowSwitchWithOwnedWeapon = GetWeaponByIdDefinition(composer, weapon.AllowSwitchWithOwnedWeapon.Value);
             if (weapon.NoSwitchWithOwnedWeapon.HasValue)
-                weaponDef.Properties.Weapons.NoSwitchWithOwnedWeapon = GetWeaponByIdDefinition(dehacked, composer, weapon.NoSwitchWithOwnedWeapon.Value);
+                weaponDef.Properties.Weapons.NoSwitchWithOwnedWeapon = GetWeaponByIdDefinition(composer, weapon.NoSwitchWithOwnedWeapon.Value);
             if (weapon.AllowSwitchWithOwnedItem.HasValue && TryGetId24PickupType(composer, weapon.AllowSwitchWithOwnedItem.Value, out var allowSwitchItemDef))
                 weaponDef.Properties.Weapons.AllowSwitchWithOwnedItem = allowSwitchItemDef;
             if (weapon.NoSwitchWithOwnedItem.HasValue && TryGetId24PickupType(composer, weapon.NoSwitchWithOwnedItem.Value, out var noSwitchItemDef))
@@ -380,17 +380,17 @@ public class DehackedApplier
         return weapon;
     }
 
-    private static EntityDefinition? GetWeaponByIdDefinition(DehackedDefinition dehacked, EntityDefinitionComposer composer, int id)
+    private static EntityDefinition? GetWeaponByIdDefinition(EntityDefinitionComposer composer, int id)
     {
-        if (id < 0 || id >= Constants.Id24WeaponsById.Length)
+        if (!Constants.Id24WeaponsById.TryGetValue(id, out var name))
             return null;
 
-        return composer.GetByName(Constants.Id24WeaponsById[id]);
+        return composer.GetByName(name);
     }
 
     private void RemapWeaponSlotPriorities(DehackedDefinition dehacked, EntityDefinitionComposer composer, GameInfoDef gameDef)
     {
-        foreach (var weaponName in Constants.Id24WeaponsById)
+        foreach (var weaponName in Constants.Id24WeaponsById.Values)
         {
             var weaponDef = composer.GetByName(weaponName);
             if (weaponDef == null)
@@ -413,6 +413,10 @@ public class DehackedApplier
             else if (weaponName.Equals("PlasmaRifle", StringComparison.OrdinalIgnoreCase))
                 weaponDef.Properties.Weapons.SlotPriority = 0;
             else if (weaponName.Equals("BFG9000", StringComparison.OrdinalIgnoreCase))
+                weaponDef.Properties.Weapons.SlotPriority = 0;
+            else if (weaponName.Equals("ID24Incinerator", StringComparison.OrdinalIgnoreCase))
+                weaponDef.Properties.Weapons.SlotPriority = 0;
+            else if (weaponName.Equals("ID24CalamityBlade", StringComparison.OrdinalIgnoreCase))
                 weaponDef.Properties.Weapons.SlotPriority = 0;
         }
 
@@ -508,11 +512,11 @@ public class DehackedApplier
             weaponDef.Properties.Weapons.KickBack = 0;
         }
 
-        weaponDef.Flags.SetWeaponNoAlert((flags & Mbf21WeaponFlags.SILENT) != 0);
-        weaponDef.Flags.SetWeaponNoAutofire((flags & Mbf21WeaponFlags.NOAUTOFIRE) != 0);
-        weaponDef.Flags.SetWeaponMeleeWeapon((flags & Mbf21WeaponFlags.FLEEMELEE) != 0);
-        weaponDef.Flags.SetWeaponWimpyWeapon((flags & Mbf21WeaponFlags.AUTOSWITCHFROM) != 0);
-        weaponDef.Flags.SetWeaponNoAutoSwitch((flags & Mbf21WeaponFlags.NOAUTOSWITCHTO) != 0);
+        weaponDef.Properties.Weapons.NoAlert = (flags & Mbf21WeaponFlags.SILENT) != 0;
+        weaponDef.Properties.Weapons.NoAutoFire = (flags & Mbf21WeaponFlags.NOAUTOFIRE) != 0;
+        weaponDef.Properties.Weapons.Melee = (flags & Mbf21WeaponFlags.FLEEMELEE) != 0;
+        weaponDef.Properties.Weapons.Wimpy = (flags & Mbf21WeaponFlags.AUTOSWITCHFROM) != 0;
+        weaponDef.Properties.Weapons.NoAutoSwitchTo = (flags & Mbf21WeaponFlags.NOAUTOSWITCHTO) != 0;
     }
 
     private static void SetWeaponAmmo(DehackedDefinition dehacked, EntityDefinition weaponDef, List<WeaponProperty> properties, int ammoType, bool warn)
@@ -565,27 +569,8 @@ public class DehackedApplier
 
     private EntityDefinition? GetWeaponDefinition(int weaponNumber, EntityDefinitionComposer composer, bool warn = true)
     {
-        switch (weaponNumber)
-        {
-            case 0:
-                return composer.GetByName("Fist");
-            case 1:
-                return composer.GetByName("Pistol");
-            case 2:
-                return composer.GetByName("Shotgun");
-            case 3:
-                return composer.GetByName("Chaingun");
-            case 4:
-                return composer.GetByName("RocketLauncher");
-            case 5:
-                return composer.GetByName("PlasmaRifle");
-            case 6:
-                return composer.GetByName("BFG9000");
-            case 7:
-                return composer.GetByName("Chainsaw");
-            case 8:
-                return composer.GetByName("SuperShotgun");
-        }
+        if (Constants.Id24WeaponsById.TryGetValue(weaponNumber, out var weaponName))
+            return composer.GetByName(weaponName);
 
         if (m_dehacked.WeaponDefinitionLookup.TryGetValue(weaponNumber, out var weapon))
             return weapon;
@@ -1042,13 +1027,13 @@ public class DehackedApplier
             return;
         }
 
-        if (weaponType < 0 || weaponType >= Constants.Id24WeaponsById.Length)
+        if (!Constants.Id24WeaponsById.TryGetValue(weaponType, out var weaponName))
         {
             Log.Warn("Invalid weapon pickup type {type} for {number} {name}", weaponType, thing.Number, thing.Name);
             return;
         }
 
-        var weaponDef = composer.GetByName(Constants.Id24WeaponsById[weaponType]);
+        var weaponDef = composer.GetByName(weaponName);
         if (weaponDef == null)
             return;
 
