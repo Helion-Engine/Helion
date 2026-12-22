@@ -11,6 +11,7 @@
 - Support id24 Incerator, Calamity Blade, and fuel ammo when id24 specified from GAMECONF.
 - Add binds for weapon slots 0, 8, and 9.
 - Support scrolling from sky transfers.
+- Support A_Jump
 - Support A_StartSound
     attenuation: ATTN_NORM will use ATTN_IDLE (Doom's normal default sound attenuation behavior).
     flags: Only CHANF_DEFAULT and CHANF_LOOP supported.
