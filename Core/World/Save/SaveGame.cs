@@ -176,7 +176,7 @@ public class SaveGame
             for (int i = 0; i < worldModel.Entities.Count; i++)
             {
                 var entity = worldModel.Entities[i];
-                entity.Flags.Flags2 &= ~(FlagValue.Flag18 | FlagValue.Flag19 | FlagValue.Flag20 | FlagValue.Flag21);
+                entity.Flags.Flags2 &= ~(FlagValue.Flag18 | FlagValue.Flag19 | FlagValue.Flag20 | FlagValue.Flag21 | FlagValue.Flag22);
                 entity.Flags.Flags3 &= ~FlagValue.Flag6;
             }
         }

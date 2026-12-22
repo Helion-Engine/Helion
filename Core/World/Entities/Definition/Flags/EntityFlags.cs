@@ -270,6 +270,7 @@ public struct EntityFlags
     // Flags2 Flag19 Free
     // Flags2 Flag20 Free
     // Flags2 Flag21 Free
+    // Flags2 Flag22 Free
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public readonly bool WindThrust() => (Flags2 & FlagValue.Flag23) != 0;
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public void SetWindThrust() => Flags2 |= FlagValue.Flag23;
