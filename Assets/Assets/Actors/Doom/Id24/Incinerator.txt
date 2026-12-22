@@ -69,18 +69,18 @@ actor ID24IncineratorFlame
 		IFLM A 0 BRIGHT A_StartSound("weapons/incinerator/hot2", CHAN_BODY)
 		Goto DeathExplosion
 	DeathExplosion:
-		IFLM I 2 BRIGHT A_RadiusDamage(5, 64)
+		IFLM I 2 BRIGHT MBF21_RadiusDamage(5, 64)
 		IFLM JI 2 BRIGHT
-		IFLM J 2 BRIGHT A_RadiusDamage(5, 64)
+		IFLM J 2 BRIGHT MBF21_RadiusDamage(5, 64)
 		IFLM KJ 2 BRIGHT
-		IFLM K 2 BRIGHT A_RadiusDamage(5, 64)
+		IFLM K 2 BRIGHT MBF21_RadiusDamage(5, 64)
 		IFLM L 2 BRIGHT
-		IFLM K 2 BRIGHT A_PlaySound("weapons/incinerator/hot3", CHAN_BODY)
-		IFLM L 2 BRIGHT A_RadiusDamage(5, 64)
+		IFLM K 2 BRIGHT A_StartSound("weapons/incinerator/hot3", CHAN_BODY)
+		IFLM L 2 BRIGHT MBF21_RadiusDamage(5, 64)
 		IFLM ML 2 BRIGHT
-		IFLM M 2 BRIGHT A_RadiusDamage(5, 64)
+		IFLM M 2 BRIGHT MBF21_RadiusDamage(5, 64)
 		IFLM NM 2 BRIGHT
-		IFLM N 2 BRIGHT A_RadiusDamage(5, 64)
+		IFLM N 2 BRIGHT MBF21_RadiusDamage(5, 64)
 		IFLM ONO 2 BRIGHT
 		IFLM POP 2 BRIGHT
 		Stop

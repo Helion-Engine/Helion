@@ -400,7 +400,8 @@ public static class EntityActionFunctions
         ["MBF21_CheckAmmo"] = MBF21_CheckAmmo,
         ["MBF21_RefireTo"] = MBF21_RefireTo,
         ["MBF21_GunFlashTo"] = MBF21_GunFlashTo,
-        ["MBF21_ConsumeAmmo"] = MBF21_ConsumeAmmo
+        ["MBF21_ConsumeAmmo"] = MBF21_ConsumeAmmo,
+        ["MBF21_RadiusDamage"] = MBF21_RadiusDamage
     };
 
     public static ActionFunction? Find(string? actionFuncName)
@@ -3381,17 +3382,22 @@ public static class EntityActionFunctions
         }
     }
 
+    public static void MBF21_RadiusDamage(Entity entity, ref FrameState frameState)
+    {
+        var radius = entity.FrameState.Frame.Args.GetInt(1);
+        var maxDamage = entity.FrameState.Frame.Args.GetInt(0);
+        RadiusDamage(entity, radius, maxDamage);
+    }
+
     public static void A_RadiusDamage(Entity entity, ref FrameState frameState)
     {
         var radius = entity.FrameState.Frame.DehackedArgs2;
         var maxDamage = entity.FrameState.Frame.DehackedArgs1;
+        RadiusDamage(entity, radius, maxDamage);
+    }
 
-        if (entity.FrameState.Frame.Args.Values.Length > 0)
-        {
-            radius = entity.FrameState.Frame.Args.GetInt(1);
-            maxDamage = entity.FrameState.Frame.Args.GetInt(0);
-        }
-
+    private static void RadiusDamage(Entity entity, int radius, int maxDamage)
+    {
         var attackSource = entity.Owner() ?? entity.Target();
         WorldStatic.World.RadiusExplosion(entity, attackSource, radius, maxDamage);
     }
