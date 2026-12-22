@@ -1781,11 +1781,7 @@ public static class EntityActionFunctions
 
     private static void A_PlayWeaponSound(Entity entity, ref FrameState frameState)
     {
-        if (!GetPlayerWeaponFrame(entity, out var frame))
-            return;
-
-        var soundName = frame.Args.GetString(0);
-        WorldStatic.SoundManager.CreateSoundOn(entity, soundName, new SoundParams(entity, channel: SoundChannel.Weapon));
+        // TODO
     }
 
     private static void A_PlayerSkinCheck(Entity entity, ref FrameState frameState)
@@ -3731,7 +3727,7 @@ public static class EntityActionFunctions
 
     private static bool GetPlayerWeaponFrame(Entity entity, [NotNullWhen(true)] out EntityFrame? frame)
     {
-        // TODO should probably be changed to use ActionFrame
+        // TODO should probably be changed to use FrameState passed into the action function
         if (entity.PlayerObj == null || entity.PlayerObj.Weapon == null)
         {
             frame = null;
