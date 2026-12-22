@@ -18,8 +18,7 @@ public class CheckAmmo
 
     public CheckAmmo()
     {
-        World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, (world) => { }, IWadType.Doom2, dehackedPatch: "");
-        World.Player.SetDefaultInventory();
+        World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, (world) => { }, IWadType.Doom2, dehackedPatch: Dehacked);
         TestFrame = new EntityFrame(World.ArchiveCollection.EntityFrameTable, "", 0, -1, default, null, 0, "")
         {
             VanillaIndex = 42069
@@ -30,43 +29,39 @@ public class CheckAmmo
     [Fact(DisplayName = "A_CheckAmmo 0 fail")]
     public void CheckAmmoZeroFail()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         var weapon = Player.Weapon!;
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
-        ExecuteCheckAmmo(Player, weapon.FrameState.Frame, TestFrame, 0);
+        ExecuteCheckAmmo(true);
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
     }
 
     [Fact(DisplayName = "A_CheckAmmo 0 success")]
     public void CheckAmmoZero()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         Player.Inventory.SetAmount(GetClip(), 0);
         var weapon = Player.Weapon!;
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
-        ExecuteCheckAmmo(Player, weapon.FrameState.Frame, TestFrame, 0);
+        ExecuteCheckAmmo(true);
         weapon.FrameState.Frame.Should().Be(TestFrame);
     }
 
     [Fact(DisplayName = "A_CheckAmmo amount 10 fail")]
     public void CheckAmmountAmountTen()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         Player.Inventory.SetAmount(GetClip(), 10);
         var weapon = Player.Weapon!;
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
-        ExecuteCheckAmmo(Player, Player.Weapon!.FrameState.Frame, TestFrame, 10);
+        ExecuteCheckAmmo(false);
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
     }
 
     [Fact(DisplayName = "A_CheckAmmo amount 10 success")]
     public void CheckAmmountAmountTenFail()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         Player.Inventory.SetAmount(GetClip(), 9);
         var weapon = Player.Weapon!;
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
-        ExecuteCheckAmmo(Player, Player.Weapon!.FrameState.Frame, TestFrame, 10);
+        ExecuteCheckAmmo(false);
         weapon.FrameState.Frame.Should().Be(TestFrame);
     }
 
@@ -75,11 +70,30 @@ public class CheckAmmo
         return World.EntityManager.DefinitionComposer.GetByName("Clip")!;
     }
 
-    private static void ExecuteCheckAmmo(Entity entity, EntityFrame frame, EntityFrame toFrame, int amount)
+    private void ExecuteCheckAmmo(bool zero)
     {
-        frame.ActionFunction = EntityActionFunctions.A_CheckAmmo;
-        frame.DehackedArgs1 = toFrame.VanillaIndex;
-        frame.DehackedArgs2 = amount;
-        frame.ActionFunction(entity, ref entity.FrameState);
+        var weapon = Player.Weapon!;
+
+        if (zero)
+            weapon.FrameState.SetFrameIndex(Player, World.ArchiveCollection.Definitions.EntityFrameTable.VanillaFrameMap[10].MasterFrameIndex);
+        else
+            weapon.FrameState.SetFrameIndex(Player, World.ArchiveCollection.Definitions.EntityFrameTable.VanillaFrameMap[11].MasterFrameIndex);
+
+        weapon.FrameState.Frame.ActionFunction?.Invoke(Player, ref weapon.FrameState);
     }
+
+    private static readonly string Dehacked =
+@"
+FRAME 10
+Args1 = 42069
+Args2 = 0
+
+FRAME 11
+Args1 = 42069
+Args2 = 10
+
+[CODEPTR]
+FRAME 10 = CheckAmmo
+FRAME 11 = CheckAmmo
+";
 }

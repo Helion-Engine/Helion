@@ -17,7 +17,7 @@ public class GunFlashTo
 
     public GunFlashTo()
     {
-        World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, (world) => { }, IWadType.Doom2, dehackedPatch: "", cacheWorld: false);
+        World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, (world) => { }, IWadType.Doom2, dehackedPatch: Dehacked, cacheWorld: false);
         TestFrame = new EntityFrame(World.ArchiveCollection.EntityFrameTable, "", 0, -1, default, null, 0, "")
         {
             VanillaIndex = 42069
@@ -28,12 +28,11 @@ public class GunFlashTo
     [Fact(DisplayName = "GunFlashTo no missile")]
     public void GunFlashToNoMissile()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         var weapon = Player.Weapon!;
         Player.TickCommand.Add(TickCommands.Attack);
         var playerState = Player.FrameState.Frame;
         weapon.FlashState.Frame.Should().NotBe(TestFrame);
-        ExecuteGunFlashTo(Player, Player.Weapon!.FrameState.Frame, TestFrame, missileState: false);
+        ExecuteGunFlashTo(missileState: false);
         weapon.FlashState.Frame.Should().Be(TestFrame);
         Player.FrameState.Frame.Should().Be(playerState);
     }
@@ -41,22 +40,39 @@ public class GunFlashTo
     [Fact(DisplayName = "GunFlashTo set missile")]
     public void GunFlashToSetMissile()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         var weapon = Player.Weapon!;
         Player.TickCommand.Add(TickCommands.Attack);
-        var playerState = Player.FrameState.Frame;
         weapon.FlashState.Frame.Should().NotBe(TestFrame);
-        ExecuteGunFlashTo(Player, Player.Weapon!.FrameState.Frame, TestFrame, missileState: true);
+        ExecuteGunFlashTo(missileState: true);
         weapon.FlashState.Frame.Should().Be(TestFrame);
         Player.Definition.States.TryGetFrameByLabel("missile", out var missileFrame).Should().BeTrue();
         Player.FrameState.Frame.Should().Be(missileFrame);
     }
 
-    private static void ExecuteGunFlashTo(Entity entity, EntityFrame frame, EntityFrame toFrame, bool missileState)
+    private void ExecuteGunFlashTo(bool missileState)
     {
-        frame.ActionFunction = EntityActionFunctions.A_GunFlashTo;
-        frame.DehackedArgs1 = toFrame.VanillaIndex;
-        frame.DehackedArgs2 = missileState ? 0 : 1;
-        frame.ActionFunction(entity, ref entity.FrameState);
+        var weapon = Player.Weapon!;
+
+        if (missileState)
+            weapon.FrameState.SetFrameIndex(Player, World.ArchiveCollection.Definitions.EntityFrameTable.VanillaFrameMap[100].MasterFrameIndex);
+        else
+            weapon.FrameState.SetFrameIndex(Player, World.ArchiveCollection.Definitions.EntityFrameTable.VanillaFrameMap[101].MasterFrameIndex);
+
+        weapon.FrameState.Frame.ActionFunction?.Invoke(Player, ref weapon.FrameState);
     }
+
+    private static readonly string Dehacked =
+@"
+FRAME 100
+Args1 = 42069
+Args2 = 0
+
+FRAME 101
+Args1 = 42069
+Args2 = 1
+
+[CODEPTR]
+FRAME 100 = GunFlashTo
+FRAME 101 = GunFlashTo
+";
 }

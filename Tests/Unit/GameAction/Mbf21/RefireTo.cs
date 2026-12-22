@@ -19,7 +19,7 @@ public class RefireTo
 
     public RefireTo()
     {
-        World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, (world) => { }, IWadType.Doom2, dehackedPatch: "", cacheWorld: false);
+        World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, (world) => { }, IWadType.Doom2, dehackedPatch: Dehacked, cacheWorld: false);
         TestFrame = new EntityFrame(World.ArchiveCollection.EntityFrameTable, "", 0, -1, default, null, 0, "")
         {
             VanillaIndex = 42069
@@ -30,48 +30,41 @@ public class RefireTo
     [Fact(DisplayName = "RefireTo success")]
     public void RefireToSuccess()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         var weapon = Player.Weapon!;
         Player.TickCommand.Add(TickCommands.Attack);
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
-        ExecuteRefireTo(Player, Player.Weapon!.FrameState.Frame, TestFrame);
+        ExecuteRefireTo(flashState: false);
         weapon.FrameState.Frame.Should().Be(TestFrame);
     }
 
     [Fact(DisplayName = "RefireTo failure not attacking")]
     public void RefireToNotAttacking()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         var weapon = Player.Weapon!;
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
-        ExecuteRefireTo(Player, Player.Weapon!.FrameState.Frame, TestFrame);
+        ExecuteRefireTo(flashState: false);
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
     }
 
     [Fact(DisplayName = "RefireTo failure not enough ammo")]
     public void RefireToNotEnoughAmmo()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         Player.Inventory.SetAmount(GetClip(), 0);
         var weapon = Player.Weapon!;
         Player.TickCommand.Add(TickCommands.Attack);
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
-        ExecuteRefireTo(Player, Player.Weapon!.FrameState.Frame, TestFrame);
+        ExecuteRefireTo(flashState: false);
         weapon.FrameState.Frame.Should().NotBe(TestFrame);
     }
 
     [Fact(DisplayName = "RefireTo flash frame")]
     public void RefireToFlashFrame()
     {
-        GameActions.TickWorld(World, () => { return Player.PendingWeapon != null; }, () => { });
         var weapon = Player.Weapon!;
         Player.TickCommand.Add(TickCommands.Attack);
 
         weapon.FlashState.Frame.Should().NotBe(TestFrame);
-        var flashFrame = World.ArchiveCollection.EntityFrameTable.VanillaFrameMap[(int)ThingState.PISTOLFLASH];
-        flashFrame.ActionFunction = EntityActionFunctions.A_RefireTo;
-        flashFrame.DehackedArgs1 = TestFrame.VanillaIndex;
-        weapon.SetFlashState();
+        ExecuteRefireTo(flashState: true);
         weapon.FlashState.Frame.Should().Be(TestFrame);
     }
 
@@ -80,10 +73,23 @@ public class RefireTo
         return World.EntityManager.DefinitionComposer.GetByName("Clip")!;
     }
 
-    private static void ExecuteRefireTo(Entity entity, EntityFrame frame, EntityFrame toFrame)
+    private void ExecuteRefireTo(bool flashState)
     {
-        frame.ActionFunction = EntityActionFunctions.A_RefireTo;
-        frame.DehackedArgs1 = toFrame.VanillaIndex;
-        frame.ActionFunction(entity, ref entity.FrameState);
+        var index = World.ArchiveCollection.Definitions.EntityFrameTable.VanillaFrameMap[100].MasterFrameIndex;
+        var weapon = Player.Weapon!;
+        if (flashState)
+            weapon.SetFlashState(World.ArchiveCollection.Definitions.EntityFrameTable.Frames[index]);
+        else
+            weapon.FrameState.SetFrameIndex(Player, index);
     }
+
+    private static readonly string Dehacked =
+@"
+FRAME 100
+Args1 = 42069
+Args2 = 0
+
+[CODEPTR]
+FRAME 100 = RefireTo
+";
 }
