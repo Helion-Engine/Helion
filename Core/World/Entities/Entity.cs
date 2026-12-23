@@ -149,7 +149,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsBlocked() => BlockingEntity != null || BlockingBlockLineIndex != -1 || BlockingSectorPlane != null;
-    public readonly DynamicArray<int> IntersectMidTexLines = new();
+    public DynamicArray<int>? IntersectMidTexLines;
     public LinkableNode<Entity>? ThingIdNode;
     public bool IsDisposed;
     public bool WaitSoundDispose;
@@ -512,7 +512,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
             RenderBlock = -1;
         }
 
-        IntersectMidTexLines.Clear();
+        IntersectMidTexLines?.Clear();
         BlockingBlockLineIndex = -1;
         BlockingEntity = null;
         BlockingSectorPlane = null;
@@ -1244,7 +1244,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         FrameState.SetFrameIndex(this, Constants.NullFrameIndex);
 
         IntersectSectors.Clear();
-        IntersectMidTexLines.Clear();
+        IntersectMidTexLines?.Clear();
 
         m_target = null;
         m_targetId = 0;
