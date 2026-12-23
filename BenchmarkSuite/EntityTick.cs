@@ -1,5 +1,6 @@
 ﻿using BenchmarkDotNet.Attributes;
 using Helion.Tests.Unit.GameAction;
+using Helion.Util.RandomGenerators;
 using Helion.World.Impl.SinglePlayer;
 using System;
 
@@ -11,7 +12,10 @@ public class EntityTick
 
     public EntityTick()
     {
-        World = WorldAllocator.LoadMap("Resources/idumea.zip", "idumea.wad", "MAP01", Guid.NewGuid().ToString(), (world) => { });
+        World = WorldAllocator.LoadMap("Resources/idumea.zip", "idumea.wad", "MAP01", Guid.NewGuid().ToString(), (world) =>
+        {
+            world.SetRandom(new NoRandom());
+        });
     }
 
     [Benchmark]
