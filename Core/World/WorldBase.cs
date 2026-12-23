@@ -1164,7 +1164,7 @@ public abstract partial class WorldBase : IWorld
             player.StatusBar.Tick();
     }
 
-    private void TickEntities()
+    public void TickEntities()
     {
         Profiler.World.TickEntity.Start();
         var entity = EntityManager.Head;

@@ -1,5 +1,6 @@
 ﻿using BenchmarkDotNet.Attributes;
 using Helion.Tests.Unit.GameAction;
+using Helion.Util.RandomGenerators;
 using Helion.World.Entities;
 using Helion.World.Impl.SinglePlayer;
 using System;
@@ -16,6 +17,7 @@ public class EntityMoveGeneral2D
     {
         World = WorldAllocator.LoadMap("Resources/idumea.zip", "idumea.wad", "MAP01", Guid.NewGuid().ToString(), (world) =>
         {
+            world.SetRandom(new NoRandom());
             foreach (var entity in world.GetMonstersNoCloset())
             {
                 entity.SetTarget(world.Player);
@@ -28,10 +30,7 @@ public class EntityMoveGeneral2D
     [Benchmark]
     public void SetNewChaseDirection()
     {
-        for (int i = 0; i < 50; i++)
-        {
-            foreach (var entity in Monsters)
-                entity.SetNewChaseDirection();
-        }
+        foreach (var entity in Monsters)
+            entity.SetNewChaseDirection();
     }
 }

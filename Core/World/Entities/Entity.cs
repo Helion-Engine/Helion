@@ -110,7 +110,8 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public IFloorCeilingAnchor LowestCeilingObject;
     public double LowestCeilingZ;
     public double HighestFloorZ;
-    public DynamicArray<IntersectSectorNode> IntersectSectors = new(16, arrayPool: true);
+    public DynamicArray<IntersectSectorNode> IntersectSectors = null!;
+    public DynamicArray<int>? IntersectMidTexLines;
     public int Id;
     public int ThingId { get; private set; }
     // Index in Blockmap.BlockLines
@@ -149,7 +150,6 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool IsBlocked() => BlockingEntity != null || BlockingBlockLineIndex != -1 || BlockingSectorPlane != null;
-    public readonly DynamicArray<int> IntersectMidTexLines = new();
     public LinkableNode<Entity>? ThingIdNode;
     public bool IsDisposed;
     public bool WaitSoundDispose;
@@ -209,6 +209,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public void Set(int index, int id, int thingId, EntityDefinition definition, in Vec3D position, double angleRadians,
         Sector sector, IWorld world, in SpecialArgs args)
     {
+        EnsureIntersectSectorsAllocated();
         IsDisposed = false;
         Health = definition.Properties.Health;
 
@@ -254,6 +255,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
 
     public void Set(int index, EntityModel entityModel, EntityDefinition definition, IWorld world)
     {
+        EnsureIntersectSectorsAllocated();
         World = world;
         Index = index;
         IsDisposed = false;
@@ -316,6 +318,9 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         if (Flags.Stealth())
             StealthVisible = IsDead();
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void EnsureIntersectSectorsAllocated() => IntersectSectors ??= new(16, arrayPool: true);
 
     private bool GetBoomSentient() => Definition.Properties.Health > 0 && Definition.SeeState.HasValue;
 
@@ -512,7 +517,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
             RenderBlock = -1;
         }
 
-        IntersectMidTexLines.Clear();
+        IntersectMidTexLines?.Clear();
         BlockingBlockLineIndex = -1;
         BlockingEntity = null;
         BlockingSectorPlane = null;
@@ -1244,7 +1249,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         FrameState.SetFrameIndex(this, Constants.NullFrameIndex);
 
         IntersectSectors.Clear();
-        IntersectMidTexLines.Clear();
+        IntersectMidTexLines?.Clear();
 
         m_target = null;
         m_targetId = 0;

@@ -243,7 +243,7 @@ public sealed partial class PhysicsManager
 
                 // At slower speeds we need to set entities to the floor
                 // Otherwise the entity will fall and hit the floor repeatedly creating a weird bouncing effect
-                if (entityShouldStick && (entity.IntersectMidTexLines.Length > 0 || moveType == SectorPlaneFace.Floor))
+                if (entityShouldStick && (entity.IntersectMidTexLines?.Length > 0 || moveType == SectorPlaneFace.Floor))
                 {
                     var floorZ = moveType == SectorPlaneFace.Floor ? destZ : entity.Position.Z;
                     var onEntity = entity.OnEntity();
@@ -1108,7 +1108,7 @@ public sealed partial class PhysicsManager
             if (tryMove != null)
                 hasIntersectMidTexLines = tryMove.IntersectMidTexLines.Length > 0;
             else
-                hasIntersectMidTexLines = entity.IntersectMidTexLines.Length > 0;
+                hasIntersectMidTexLines = entity.IntersectMidTexLines != null && entity.IntersectMidTexLines.Length > 0;
 
             if (!hasIntersectMidTexLines)
             {
@@ -1142,8 +1142,11 @@ public sealed partial class PhysicsManager
                 if (canPass)
                     m_world.BlockmapTraverser.EntityTraverse(entity.GetBox2D(), m_canPassTraverseFunc);
 
-                for (int i = entity.IntersectMidTexLines.Length - 1; i >= 0; i--)
-                    CanPassTraverse(GetMidTexEntity(entity.IntersectMidTexLines.Data[i]));
+                if (entity.IntersectMidTexLines != null)
+                {
+                    for (int i = entity.IntersectMidTexLines.Length - 1; i >= 0; i--)
+                        CanPassTraverse(GetMidTexEntity(entity.IntersectMidTexLines.Data[i]));
+                }
 
                 if (WorldStatic.Sector3D)
                 {
@@ -1411,7 +1414,11 @@ public sealed partial class PhysicsManager
                 entity.IntersectSectors.Add(new IntersectSectorNode(sector, sector.Link(entity)));
             }
 
-            entity.IntersectMidTexLines.AddRange(tryMove.IntersectMidTexLines);
+            if (TryMoveData.IntersectMidTexLines.Length > 0)
+            {
+                entity.IntersectMidTexLines ??= AllocateMidTexLines();
+                entity.IntersectMidTexLines.AddRange(tryMove.IntersectMidTexLines);
+            }
         }
         else
         {
@@ -1441,7 +1448,10 @@ public sealed partial class PhysicsManager
                                 goto doneLinkToSectors;
 
                             if (line.BlockFlags.MidTex3D)
+                            {
+                                entity.IntersectMidTexLines ??= AllocateMidTexLines();
                                 entity.IntersectMidTexLines.Add(line.LineId);
+                            }
 
                             if (line.FrontSector.CheckCount != checkCounter)
                             {
@@ -2262,4 +2272,7 @@ doneLinkToSectors:
             entity.SetSectorProperties3D();
         }
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static DynamicArray<int> AllocateMidTexLines() => new(8);
 }
