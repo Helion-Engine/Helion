@@ -1416,7 +1416,7 @@ public sealed partial class PhysicsManager
 
             if (TryMoveData.IntersectMidTexLines.Length > 0)
             {
-                entity.IntersectMidTexLines ??= new(8);
+                entity.IntersectMidTexLines ??= AllocateMidTexLines();
                 entity.IntersectMidTexLines.AddRange(tryMove.IntersectMidTexLines);
             }
         }
@@ -1449,7 +1449,7 @@ public sealed partial class PhysicsManager
 
                             if (line.BlockFlags.MidTex3D)
                             {
-                                entity.IntersectMidTexLines ??= new(8);
+                                entity.IntersectMidTexLines ??= AllocateMidTexLines();
                                 entity.IntersectMidTexLines.Add(line.LineId);
                             }
 
@@ -2272,4 +2272,7 @@ doneLinkToSectors:
             entity.SetSectorProperties3D();
         }
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static DynamicArray<int> AllocateMidTexLines() => new(8);
 }
