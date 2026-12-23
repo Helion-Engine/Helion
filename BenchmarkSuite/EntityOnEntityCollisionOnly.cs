@@ -28,10 +28,7 @@ public class EntityOnEntityCollisionOnly
     [Benchmark]
     public void SetNewChaseDirection()
     {
-        for (int i = 0; i < 100; i++)
-        {
-            foreach (var entity in Monsters)
-                entity.SetNewChaseDirection();
-        }
+        foreach (var entity in Monsters)
+            entity.SetNewChaseDirection();
     }
 }

@@ -28,10 +28,7 @@ public class EntityMoveGeneral3D
     [Benchmark]
     public void SetNewChaseDirection()
     {
-        for (int i = 0; i < 26; i++)
-        {
-            foreach (var entity in Monsters)
-                entity.SetNewChaseDirection();
-        }
+        foreach (var entity in Monsters)
+            entity.SetNewChaseDirection();
     }
 }
