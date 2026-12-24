@@ -213,12 +213,12 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
             var owner = entity.Owner();
             if (owner != null)
             {
-                if (owner.Properties.BloodPaletteColor.HasValue)
+                if (WorldStatic.FuzzBlood && owner.Flags.Shadow())
+                    shadow = true;
+                else if (owner.Properties.BloodPaletteColor.HasValue)
                     colorMapIndex = m_archiveCollection.Definitions.GetBloodColormap(owner.Properties.BloodPaletteColor.Value).Index;
                 else if (WorldStatic.AutoColoredBlood && owner.Properties.AutoBloodPaletteColor.HasValue)
                     colorMapIndex = m_archiveCollection.Definitions.GetBloodColormap(owner.Properties.AutoBloodPaletteColor.Value).Index;
-                else if (WorldStatic.FuzzBlood && owner.Flags.Shadow())
-                    shadow = true;
             }
         }
 
