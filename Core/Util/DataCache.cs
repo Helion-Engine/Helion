@@ -6,11 +6,9 @@ using Helion.World.Entities;
 using Helion.World.Geometry.Sectors;
 using System.Collections.Generic;
 using Helion.Audio.Sounds;
-using Helion.Render.OpenGL.Texture.Legacy;
 using Helion.World.Entities.Definition;
 using Helion.Models;
 using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Renderers.Legacy.Hud;
 using Helion.World.Special.Specials;
 using Helion.World;
 using Helion.Graphics;
@@ -31,10 +29,12 @@ public class DataCache
     private static int StaticId;
     public int Id;
     private const int DefaultLength = 1024;
+    // Index zero is reserved for null
+    private const int EntityStartIndex = 1;
 
     public int EntityLength;
     public int EntityId;
-    public Entity[] Entities = new Entity[DefaultLength];
+    public Entity[] Entities = [];
 
     private readonly DynamicArray<int> m_entities = new(DefaultLength);
     private readonly DynamicArray<IAudioSource> m_audioSources = new(64);
@@ -61,15 +61,6 @@ public class DataCache
             m_consoleMessages.Add(new ConsoleMessage());
             m_consoleMessageNodes.Add(new LinkedListNode<ConsoleMessage>(null!));
         }
-
-        // Index zero is reserved for null
-        for (int i = 1; i < Entities.Length; i++)
-        {
-            var entity = new Entity();
-            Entities[i] = entity;
-            entity.Index = i;
-            entity.Id = i;
-        }
     }
 
     // Clear pointers to references that could keep the world around and prevent garbage collection.
@@ -81,8 +72,11 @@ public class DataCache
             if (entity == null!)
                 continue;
 
-            for (int j = 0; j < entity.IntersectSectors.Length; j++)
-                entity.IntersectSectors.Data[j].Sector = null!;
+            if (entity.IntersectSectors != null!)
+            {
+                for (int j = 0; j < entity.IntersectSectors.Length; j++)
+                    entity.IntersectSectors.Data[j].Sector = null!;
+            }
         }
 
         for (int i = 0; i < m_entityLists.Capacity; i++)
@@ -109,6 +103,8 @@ public class DataCache
         if (index >= Entities.Length)
             EnsureEntityCount(Entities.Length * 2);
 
+        // These returned backwards because the linked list implementation in the EntityManager pushes to the head
+        index = Entities.Length - index;
         if (Entities[index] != null)
         {
             var entity = Entities[index];
@@ -135,33 +131,39 @@ public class DataCache
     {
         EnsureEntityCount((int)(count * 1.2));
         m_entities.Clear();
-                
-        for (int i = 1; i < EntityLength; i++)
+
+        for (int i = EntityStartIndex; i < Entities.Length; i++)
         {
             var entity = Entities[i];
-            if (entity != null && entity.IsPlayer)
+            entity.EnsureIntersectSectorsAllocated();
+
+            if (entity.IsPlayer)
                 Entities[i] = new Entity();
         }
 
         EntityId = 0;
-        EntityLength = 1;
+        EntityLength = EntityStartIndex;
     }
 
     private void EnsureEntityCount(int count)
     {
-        if (count < Entities.Length)
+        count = MathHelper.Max(count, DefaultLength);
+        if (count <= Entities.Length)
             return;
 
-        int oldLength = Entities.Length;
+        var oldLength = Math.Max(Entities.Length, EntityStartIndex);
         Array.Resize(ref Entities, count);
 
         for (int i = oldLength; i < count; i++)
         {
             var entity = new Entity();
             Entities[i] = entity;
-            entity.Id = EntityId++;
             entity.Index = i;
         }
+
+        // These are allocated later so they don't increase the space between entities
+        for (int i = oldLength; i < count; i++)
+            Entities[i].EnsureIntersectSectorsAllocated();
     }
 
     public Player GetPlayer(int thingId, EntityDefinition definition, in Vec3D position, double angleRadians,
