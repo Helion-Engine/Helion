@@ -135,10 +135,15 @@ public class DataCache
         for (int i = EntityStartIndex; i < Entities.Length; i++)
         {
             var entity = Entities[i];
-            entity.EnsureIntersectSectorsAllocated();
 
             if (entity.IsPlayer)
-                Entities[i] = new Entity();
+            {
+                entity = new();
+                entity.Index = i;
+                Entities[i] = entity;
+            }
+
+            entity.EnsureIntersectSectorsAllocated();
         }
 
         EntityId = 0;
