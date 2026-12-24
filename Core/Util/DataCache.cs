@@ -103,8 +103,6 @@ public class DataCache
         if (index >= Entities.Length)
             EnsureEntityCount(Entities.Length * 2);
 
-        // These returned backwards because the linked list implementation in the EntityManager pushes to the head
-        index = Entities.Length - index;
         if (Entities[index] != null)
         {
             var entity = Entities[index];
