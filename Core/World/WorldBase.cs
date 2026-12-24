@@ -1168,7 +1168,7 @@ public abstract partial class WorldBase : IWorld
     {
         Profiler.World.TickEntity.Start();
         var entity = EntityManager.Head;
-        var nextEntity = entity;
+        Entity? nextEntity;
 
         while (entity != null)
         {

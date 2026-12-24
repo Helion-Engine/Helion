@@ -46,6 +46,8 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     protected const int KillDamage = ushort.MaxValue - 1;
     private const int DefaultClosetChaseSpeed = 40;
     public const double FloatSpeed = 4.0;
+    public const int DisposedId = int.MinValue;
+    public const int UnusedId = -1;
 
     public int Index;
     public IWorld World;
@@ -204,6 +206,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         Properties = null!;
         BlockRange.StartX = Constants.ClearBlock;
         BlockingBlockLineIndex = -1;
+        Id = UnusedId;
     }
 
     public void Set(int index, int id, int thingId, EntityDefinition definition, in Vec3D position, double angleRadians,
@@ -320,7 +323,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void EnsureIntersectSectorsAllocated() => IntersectSectors ??= new(16, arrayPool: true);
+    public void EnsureIntersectSectorsAllocated() => IntersectSectors ??= new(16, arrayPool: true);
 
     private bool GetBoomSentient() => Definition.Properties.Health > 0 && Definition.SeeState.HasValue;
 
@@ -1240,7 +1243,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
             World.SoundManager.StopSoundBySource(this, AudioSource.AudioDataRef().SoundChannelType, AudioSource.AudioDataRef().SoundInfo.Name);
         }        
 
-        Id = int.MinValue;
+        Id = DisposedId;
         IsDisposed = true;
         ThingId = EntityManager.NoTid;
         UnlinkFromWorld();
