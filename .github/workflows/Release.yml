@@ -19,34 +19,34 @@ on:
 jobs:
   buildRelease:
     runs-on: ubuntu-22.04
-  steps:
-  - uses: actions/checkout@v7
-  - name: Setup .NET
-    uses: actions/setup-dotnet@v6
-    with:
-      dotnet-version: 10.0.x
-  - name: Build Windows
-    working-directory: Client
-    run: dotnet publish -c Release -r win-x64 -p:SelfContainedRelease=true
-  - name: Build Linux
-    working-directory: Client
-    run: dotnet publish -c Release -r linux-x64 -p:SelfContainedRelease=true
-  - name: Build MacOS
-    working-directory: Client
-    run: dotnet publish -c Release -r osx-arm64 -p:SelfContainedRelease=true
-  - name: Make Output Directory
-    run: mkdir Output
-  - name: Zip Windows
-    working-directory: Publish/win-x64_SelfContained
-    run: zip -r ../../Output/win-x64.zip *
-  - name: Zip Linux
-    working-directory: Publish/linux-x64_SelfContained
-    run: zip -r ../../Output/linux-x64.zip *
-  - name: Zip MacOS
-    working-directory: Publish/osx-arm64_SelfContained
-    run: zip -r ../../Output/osx-arm64.zip *
-  - name: Publish Release
-    uses: ncipollo/release-action@v1
-    with:
-      artifacts: "output/*"
-      bodyFile: "RELEASENOTES.md"
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+    - name: Build Windows
+      working-directory: Client
+      run: dotnet publish -c Release -r win-x64 -p:SelfContainedRelease=true
+    - name: Build Linux
+      working-directory: Client
+      run: dotnet publish -c Release -r linux-x64 -p:SelfContainedRelease=true
+    - name: Build MacOS
+      working-directory: Client
+      run: dotnet publish -c Release -r osx-arm64 -p:SelfContainedRelease=true
+    - name: Make Output Directory
+      run: mkdir Output
+    - name: Zip Windows
+      working-directory: Publish/win-x64_SelfContained
+      run: zip -r ../../Output/win-x64.zip *
+    - name: Zip Linux
+      working-directory: Publish/linux-x64_SelfContained
+      run: zip -r ../../Output/linux-x64.zip *
+    - name: Zip MacOS
+      working-directory: Publish/osx-arm64_SelfContained
+      run: zip -r ../../Output/osx-arm64.zip *
+    - name: Publish Release
+      uses: ncipollo/release-action@v1
+      with:
+        artifacts: "output/*"
+        bodyFile: "RELEASENOTES.md"
