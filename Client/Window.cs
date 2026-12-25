@@ -230,22 +230,6 @@ public class Window : GameWindow, IWindow
         };
     }
 
-
-    private void UpdateScaling()
-    {
-        if (!m_isLinuxWayland)
-        {
-            return;
-        }
-        unsafe
-        {
-            // This mainly applies to Wayland on Linux, which uses some odd "virtual resolution" logic for window size.
-            GLFW.GetWindowContentScale(WindowPtr, out float xScale, out float yScale);
-            m_clientScaling = new(xScale, yScale);
-        }
-    }
-
-
     protected override void OnResize(ResizeEventArgs e)
     {
         if (m_firstResizeEvent)
@@ -253,8 +237,6 @@ public class Window : GameWindow, IWindow
             // OpenTK fires a dummy window-resize event on startup.  Ignore whatever size the window is then.
             m_firstResizeEvent = false;
         }
-
-        UpdateScaling();
 
         if ((DateTime.Now - m_windowStateUpdateTimestamp).TotalMilliseconds > WINDOW_RESIZE_GRACE_MS
             && m_config.Window.State.Value == RenderWindowState.Normal
@@ -277,7 +259,6 @@ public class Window : GameWindow, IWindow
     public void UpdateWindow()
     {
         m_windowStateUpdateTimestamp = DateTime.Now;
-        UpdateScaling();
 
         RenderWindowState oldWindowState = m_renderWindowState;
         m_renderWindowState = m_config.Window.State.Value;
