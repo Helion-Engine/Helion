@@ -48,5 +48,5 @@ jobs:
     - name: Publish Release
       uses: ncipollo/release-action@v1
       with:
-        artifacts: "output/*"
+        artifacts: "Output/*"
         bodyFile: "RELEASENOTES.md"
