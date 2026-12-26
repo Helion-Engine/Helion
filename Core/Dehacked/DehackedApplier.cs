@@ -190,7 +190,7 @@ public class DehackedApplier
             if (definition == null || !thing.PickupWeaponType.HasValue)
                 continue;
 
-            SetWeaponType(thing, dehacked, composer, definition, thing.PickupWeaponType.Value);
+            SetWeaponType(thing, composer, definition, thing.PickupWeaponType.Value);
         }
     }
 
@@ -245,6 +245,7 @@ public class DehackedApplier
             return;
 
         var initialRaise = new List<InitialRaise>();
+        var postApply = new List<(DehackedWeapon, EntityDefinition)>();
         var properties = GetWeaponProperties(composer);
 
         var setWeaponSlot = false;
@@ -301,14 +302,28 @@ public class DehackedApplier
                 setWeaponSlot = true;
             }
 
-            if (weapon.AllowSwitchWithOwnedWeapon.HasValue)
-                weaponDef.Properties.Weapons.AllowSwitchWithOwnedWeapon = GetWeaponByIdDefinition(composer, weapon.AllowSwitchWithOwnedWeapon.Value);
-            if (weapon.NoSwitchWithOwnedWeapon.HasValue)
-                weaponDef.Properties.Weapons.NoSwitchWithOwnedWeapon = GetWeaponByIdDefinition(composer, weapon.NoSwitchWithOwnedWeapon.Value);
             if (weapon.AllowSwitchWithOwnedItem.HasValue && TryGetId24PickupType(composer, weapon.AllowSwitchWithOwnedItem.Value, out var allowSwitchItemDef))
                 weaponDef.Properties.Weapons.AllowSwitchWithOwnedItem = allowSwitchItemDef;
             if (weapon.NoSwitchWithOwnedItem.HasValue && TryGetId24PickupType(composer, weapon.NoSwitchWithOwnedItem.Value, out var noSwitchItemDef))
                 weaponDef.Properties.Weapons.NoSwitchWithOwnedItem = noSwitchItemDef;
+
+            postApply.Add((weapon, weaponDef));
+        }
+
+        foreach ((var weapon, var weaponDef) in postApply)
+        {
+            if (weapon.AllowSwitchWithOwnedWeapon.HasValue)
+            {
+                weaponDef.Properties.Weapons.AllowSwitchWithOwnedWeapon = GetWeaponDefinitionById(weapon.AllowSwitchWithOwnedWeapon.Value, composer);
+                if (weaponDef.Properties.Weapons.AllowSwitchWithOwnedItem == null)
+                    Log.Warn("Invalid AllowSwitchWithOwnedWeapon {num}", weapon.AllowSwitchWithOwnedWeapon.Value);
+            }
+            if (weapon.NoSwitchWithOwnedWeapon.HasValue)
+            {
+                weaponDef.Properties.Weapons.NoSwitchWithOwnedWeapon = GetWeaponDefinitionById(weapon.NoSwitchWithOwnedWeapon.Value, composer);
+                if (weaponDef.Properties.Weapons.NoSwitchWithOwnedWeapon == null)
+                    Log.Warn("Invalid NoSwitchWithOwnedWeapon {num}", weapon.NoSwitchWithOwnedWeapon.Value);
+            }
         }
 
         if (setWeaponSlot)
@@ -380,12 +395,12 @@ public class DehackedApplier
         return weapon;
     }
 
-    private static EntityDefinition? GetWeaponByIdDefinition(EntityDefinitionComposer composer, int id)
+    private EntityDefinition? GetWeaponDefinitionById(int id, EntityDefinitionComposer composer)
     {
-        if (!Constants.Id24WeaponsById.TryGetValue(id, out var name))
-            return null;
+        if (Constants.Id24WeaponsById.TryGetValue(id, out var name))
+            return composer.GetByName(name);
 
-        return composer.GetByName(name);
+        return m_dehacked.WeaponDefinitionLookup.TryGetValue(id, out var def) ? def : null;
     }
 
     private void RemapWeaponSlotPriorities(DehackedDefinition dehacked, EntityDefinitionComposer composer, GameInfoDef gameDef)
@@ -1019,23 +1034,14 @@ public class DehackedApplier
             definition.States.Labels[Constants.FrameStates.Pickup] = frame;
     }
 
-    private static void SetWeaponType(DehackedThing thing, DehackedDefinition dehacked, EntityDefinitionComposer composer, EntityDefinition definition, int weaponType)
+    private void SetWeaponType(DehackedThing thing, EntityDefinitionComposer composer, EntityDefinition definition, int weaponType)
     {
-        if (dehacked.WeaponDefinitionLookup.TryGetValue(weaponType, out var newWeaponDef))
-        {
-            definition.Properties.AddTranslatedPickup(newWeaponDef);
-            return;
-        }
-
-        if (!Constants.Id24WeaponsById.TryGetValue(weaponType, out var weaponName))
+        var weaponDef = GetWeaponDefinitionById(weaponType, composer);
+        if (weaponDef == null)
         {
             Log.Warn("Invalid weapon pickup type {type} for {number} {name}", weaponType, thing.Number, thing.Name);
             return;
         }
-
-        var weaponDef = composer.GetByName(weaponName);
-        if (weaponDef == null)
-            return;
 
         definition.Properties.AddTranslatedPickup(weaponDef);
     }
