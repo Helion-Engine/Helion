@@ -655,7 +655,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         Flags.ClearAttacking();
         StealthVisible = true;
 
-        if (WorldStatic.MirrorCorpse && IsDead() && Flags.IsMonster() && !Flags.DontMirrorCorpse() && (World.SecondaryRandom.NextByte() & 1) != 0)
+        if (WorldStatic.MirrorCorpse && IsDead() && Flags.IsMonster() && !Flags.DontMirrorCorpse())// && (World.SecondaryRandom.NextByte() & 1) != 0)
             Flags.FlipMirror();
 
         if (gib && Definition.XDeathState != null)
