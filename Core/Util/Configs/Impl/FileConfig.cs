@@ -12,7 +12,6 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Helion.Util.SerializationContexts;
-using Helion.World.StatusBar;
 
 namespace Helion.Util.Configs.Impl;
 
@@ -20,7 +19,7 @@ namespace Helion.Util.Configs.Impl;
 /// A configuration file that contains various settings, which are also
 /// accessible for enumeration.
 /// </summary>
-public class FileConfig : Config
+public partial class FileConfig : Config
 {
     public const string IniFile = "config.ini";
     public const string EngineSectionName = "engine";
@@ -79,42 +78,6 @@ public class FileConfig : Config
         }
 
         Window.RenderMode.Set((ConfigRenderMode)flags);
-    }
-
-    private void MigrateValues()
-    {
-        if (string.IsNullOrEmpty(Hud.StatusBarLayout.Value))
-        {
-            var oldSize = Hud.StatusBarSize.Value;
-            string migratedName = oldSize switch
-            {
-                StatusBarSizeType.Full => "Full",
-                StatusBarSizeType.Hidden => "Hidden",
-                _ => "Minimal"
-            };
-            Hud.StatusBarLayout.Set(migratedName);
-        }
-
-        if (Hud.MoveBob.Value != 1.0)
-        {
-            Hud.ViewBob.Set(Hud.MoveBob.Value);
-            Hud.WeaponBob.Set(Hud.MoveBob.Value);
-            Hud.MoveBob.Set(1.0);
-        }
-
-        if (Render.FakeContrast == false)
-        {
-            Render.ContrastMode.Set(RenderContrastMode.Off);
-            Render.FakeContrast.Set(true);
-        }
-                
-        if (Internal.Version < (int)ConfigVersion.Version_1_2_WeaponBinds)
-        {
-            Keys.Add(Key.Zero, Constants.Input.WeaponSlot0);
-            Keys.Add(Key.Eight, Constants.Input.WeaponSlot8);
-            Keys.Add(Key.Nine, Constants.Input.WeaponSlot9);
-            Internal.Version.Set((int)ConfigVersion.Version_1_2_WeaponBinds);
-        }
     }
 
     public static string GetDefaultConfigPath(string configFolder) => Path.Combine(configFolder, IniFile);
