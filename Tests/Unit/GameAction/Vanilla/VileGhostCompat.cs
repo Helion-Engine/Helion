@@ -86,7 +86,6 @@ public class VileGhostCompat
         World.PhysicsManager.TryMoveXY(imp, -352, -416).Success.Should().BeFalse();
     }
 
-
     private Entity CrushAndRaiseImp()
     {
         var crushSector = GameActions.GetSectorByTag(World, 1);
@@ -97,11 +96,15 @@ public class VileGhostCompat
         GameActions.ActivateLine(World, Player, 5, ActivationContext.UseLine).Should().BeTrue();
         imp.IsDead().Should().BeTrue();
         imp.Flags.CrushGiblets().Should().BeTrue();
+        // mirror should still be cleared
+        imp.Flags.SetMirror();
+        imp.Flags.Mirror().Should().BeTrue();
 
         GameActions.SetEntityPosition(World, Player, (-192, -448));
         World.NoiseAlert(Player, Player);
-        GameActions.TickWorld(World, () => { return imp.IsDead(); }, () => { });
+        GameActions.TickWorld(World, imp.IsDead, () => { });
         imp.Flags.CrushGiblets().Should().BeFalse();
+        imp.Flags.Mirror().Should().BeFalse();
         return imp;
     }
 
@@ -113,7 +116,7 @@ public class VileGhostCompat
 
         GameActions.SetEntityPosition(World, Player, (-192, -448));
         World.NoiseAlert(Player, Player);
-        GameActions.TickWorld(World, () => { return imp.IsDead(); }, () => { });
+        GameActions.TickWorld(World, imp.IsDead, () => { });
         return imp;
     }
 }

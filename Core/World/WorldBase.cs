@@ -4116,6 +4116,7 @@ public abstract partial class WorldBase : IWorld
         {
             entity.Flags.SetShootable(entity.Definition.Flags.Shootable());
             entity.Flags.ClearSolid();
+            entity.Flags.ClearMirror();
             entity.Height = 0;
             entity.Radius = 0;
         }
