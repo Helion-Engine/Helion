@@ -5,8 +5,10 @@ namespace Helion.Util.Configs.Components;
 
 public enum ConfigVersion
 {
-    Default,
-    Version_1_2_WeaponBinds,
+    Default = 0,
+    Version_1_2_WeaponBinds = 1,
+    Version_1_2_SoundDefault = 2,
+    Current = Version_1_2_SoundDefault
 }
 
 public class ConfigInternal : ConfigElement<ConfigInternal>
