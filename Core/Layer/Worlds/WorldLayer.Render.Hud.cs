@@ -215,6 +215,7 @@ public partial class WorldLayer
         if (showAll || m_config.Profiler.World.Value)
         {
             var world = hud.Profiler.World;
+            DrawDebugLine(hud, $"Sound:             {world.TickSound.DisplayedMilliseconds:N2}", GetTimeColor(world.TickSound.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Player:            {world.TickPlayer.DisplayedMilliseconds:N2}", GetTimeColor(world.TickPlayer.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Entity:            {world.TickEntity.DisplayedMilliseconds:N2}", GetTimeColor(world.TickEntity.DisplayedMilliseconds));
             m_renderTextPad++;
@@ -238,6 +239,7 @@ public partial class WorldLayer
             DrawDebugLine(hud, $"World:             {render.World.DisplayedMilliseconds:N2}", GetTimeColor(render.World.DisplayedMilliseconds));
             DrawDebugLine(hud, $"World Flood Fill:  {render.WorldFloodFill.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldFloodFill.DisplayedMilliseconds));
             DrawDebugLine(hud, $"World Geometry:    {render.WorldGeometry.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldGeometry.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"World Skies:       {render.WorldSkies.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldSkies.DisplayedMilliseconds));
             DrawDebugLine(hud, $"World Transparent: {render.WorldTransparent.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTransparent.DisplayedMilliseconds));
             DrawDebugLine(hud, $"World Traversal:   {render.WorldTraversal.DisplayedMilliseconds:N2}", GetTimeColor(render.WorldTraversal.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Swap Buffers:      {render.SwapBuffers.DisplayedMilliseconds:N2}", GetTimeColor(render.SwapBuffers.DisplayedMilliseconds));

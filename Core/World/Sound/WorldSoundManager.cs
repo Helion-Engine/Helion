@@ -5,6 +5,7 @@ using Helion.Resources.Definitions.SoundInfo;
 using Helion.Strings;
 using Helion.Util;
 using Helion.Util.Configs.Components;
+using Helion.Util.Profiling;
 using Helion.Util.RandomGenerators;
 using Helion.World.Entities;
 using Helion.World.Entities.Players;
@@ -14,11 +15,13 @@ namespace Helion.World.Sound;
 public class WorldSoundManager : SoundManager, ITickable
 {
     private readonly SpanString m_spanString = new();
+    private readonly ProfilerStopwatch m_profiler;
     private IWorld m_world;
 
-    public WorldSoundManager(IWorld world, IAudioSystem audioSystem) : base(audioSystem, world.ArchiveCollection)
+    public WorldSoundManager(IWorld world, IAudioSystem audioSystem, ProfilerStopwatch profiler) : base(audioSystem, world.ArchiveCollection)
     {
         m_world = world;
+        m_profiler = profiler;
         InitSoundConfig(world);
         RegisterEvents(world);
     }
@@ -241,15 +244,21 @@ public class WorldSoundManager : SoundManager, ITickable
         if (m_world.IsDisposed)
             return;
 
+        m_profiler.Start();
         var listener = m_world.GetListener();
         AudioManager.SetListener(listener.Position, listener.Angle, listener.Pitch);
         UpdateWaitingSounds();
         PlaySounds();
         AudioManager.Tick();
 
-        if (PlayingSounds.Count == 0)
-            return;
+        if (PlayingSounds.Count >= 0)
+            HandlePlayingSounds(listener);
 
+        m_profiler.Stop();
+    }
+
+    private void HandlePlayingSounds(ListenerParams listener)
+    {
         var node = PlayingSounds.Head;
         IAudioSource? nextNode;
         while (node != null)

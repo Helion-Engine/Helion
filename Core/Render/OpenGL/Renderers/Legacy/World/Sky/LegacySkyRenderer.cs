@@ -85,6 +85,7 @@ public class LegacySkyRenderer(ArchiveCollection archiveCollection, WorldRenderP
         if (m_skyComponentsList.Count == 0)
             return;
 
+        m_renderProfiler.WorldSkies.Start();
         GL.Enable(EnableCap.StencilTest);
         GL.StencilMask(0xFF);
         GL.StencilOp(StencilOp.Keep, StencilOp.Keep, StencilOp.Replace);
@@ -116,6 +117,7 @@ public class LegacySkyRenderer(ArchiveCollection archiveCollection, WorldRenderP
         }
 
         GL.Disable(EnableCap.StencilTest);
+        m_renderProfiler.WorldSkies.Stop();
     }
 
     public void Dispose()
