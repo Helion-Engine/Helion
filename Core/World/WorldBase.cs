@@ -405,7 +405,7 @@ public abstract partial class WorldBase : IWorld
             return LastWorldSoundManager;
         }
 
-        LastWorldSoundManager = new WorldSoundManager(this, AudioSystem);
+        LastWorldSoundManager = new WorldSoundManager(this, AudioSystem, Profiler.World.TickSound);
         return LastWorldSoundManager;
     }
 

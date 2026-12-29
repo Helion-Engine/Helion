@@ -29,6 +29,7 @@ public class RenderProfiler : ProfileComponent<RenderProfiler>
     public readonly ProfilerStopwatch WorldTraversal = new();
     public readonly ProfilerStopwatch WorldTransparent = new();
     public readonly ProfilerStopwatch WorldFloodFill = new();
+    public readonly ProfilerStopwatch WorldSkies = new();
     public readonly ProfilerStopwatch Automap = new();
 
     public DrawCounts DrawCounts;
@@ -52,6 +53,7 @@ public class RenderProfiler : ProfileComponent<RenderProfiler>
         Profilers.Add(new(this, "Render.WorldTraversal", WorldTraversal));
         Profilers.Add(new(this, "Render.WorldTransparent", WorldTransparent));
         Profilers.Add(new(this, "Render.WorldFloodFill", WorldFloodFill));
+        Profilers.Add(new(this, "Render.WorldSkies", WorldSkies));
         Profilers.Add(new(this, "Render.Automap", Automap));
     }
 
@@ -67,6 +69,7 @@ public class RenderProfiler : ProfileComponent<RenderProfiler>
         WorldTraversal.Reset();
         WorldTransparent.Reset();
         WorldFloodFill.Reset();
+        WorldSkies.Reset();
         Automap.Reset();
 
         if (ProfilerStopwatch.ElapsedMilliseconds - m_lastUpdate >= ProfilerStopwatch.UpdateFrequency.Milliseconds)
