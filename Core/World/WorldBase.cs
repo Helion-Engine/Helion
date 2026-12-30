@@ -4675,6 +4675,13 @@ public abstract partial class WorldBase : IWorld
         sector.Gravity = gravity;
     }
 
+    public void SetSectorFriction(Sector sector, double friction)
+    {
+        if (friction != Constants.DefaultFriction)
+            WorldStatic.SectorFriction = true;
+        sector.SetFriction(friction);
+    }
+
     public void SetSectorSound(Sector sector, ReadOnlySpan<char> sound, float volume)
     {
         SoundManager.CreateSoundOn(sector, sound, new SoundParams(sector, volume: volume));

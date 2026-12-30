@@ -42,6 +42,7 @@
 - Fix A_SeekTracer angles to not use movement from A_Tracer.
 - Fix sky transfer not flipping sky from a save if the map wasn't loaded first.
 - Fix mirror corpse with vile ghost compat not being cleared.
+- Fix sector friction not being restored correctly from saves.
 
 ## Misc:
 - General blockmap traversal improvements.

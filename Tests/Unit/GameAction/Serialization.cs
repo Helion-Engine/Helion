@@ -288,7 +288,7 @@ public class Serialization : IDisposable
             sector.ActiveCeilingMove?.Sector.Id.Should().Be(newSector.ActiveCeilingMove?.Sector.Id);
             sector.SectorSpecialType.Should().Be(newSector.SectorSpecialType);
             sector.Secret.Should().Be(newSector.Secret);
-            sector.DamageAmount .Should().Be(newSector.DamageAmount);
+            sector.DamageAmount.Should().Be(newSector.DamageAmount);
             sector.DataChanges.Should().Be(newSector.DataChanges);
             sector.SoundTarget.Get()?.Id.Should().Be(newSector.SoundTarget.Get()?.Id);
             sector.KillEffect.Should().Be(newSector.KillEffect);
@@ -297,15 +297,32 @@ public class Serialization : IDisposable
             sector.CeilingSkyTextureHandle.Should().Be(newSector.CeilingSkyTextureHandle);
             sector.Friction.Should().Be(newSector.Friction);
 
-            if (sector.SectorDamageSpecial != null)
-                sector.SectorDamageSpecial.Equals(newSector.SectorDamageSpecial).Should().BeTrue();
-
-            if (sector.ActiveFloorMove != null)
-                sector.ActiveFloorMove.Equals(newSector.ActiveFloorMove).Should().BeTrue();
-
-            if (sector.ActiveCeilingMove != null)
-                sector.ActiveCeilingMove.Equals(newSector.ActiveCeilingMove).Should().BeTrue();
+            sector.SectorDamageSpecial?.Equals(newSector.SectorDamageSpecial).Should().BeTrue();
+            sector.ActiveFloorMove?.Equals(newSector.ActiveFloorMove).Should().BeTrue();
+            sector.ActiveCeilingMove?.Equals(newSector.ActiveCeilingMove).Should().BeTrue();
         }
+
+        AssertSectorFriction(world);
+    }
+
+    private static void AssertSectorFriction(SinglePlayerWorld world)
+    {
+        var frictionSector = GameActions.GetSectorByTag(world, 8);
+        frictionSector.Should().NotBeNull();
+        frictionSector.Friction.Should().BeApproximately(0.849, 0.001);
+        frictionSector.SectorEffect.Should().Be(SectorEffect.Friction);
+
+        var playerPos = world.Player.Position;
+        var playerVelocity = world.Player.Velocity;
+
+        world.Player.Velocity = Vec3D.Zero;
+        GameActions.SetEntityPosition(world, world.Player, (-224, 320, frictionSector.Floor.Z));
+        var moveFactor = PhysicsManager.GetMoveFactor(world.Player);
+        moveFactor.Friction.Should().BeApproximately(0.849, 0.001);
+        moveFactor.Factor.Should().Be(0.015625);
+
+        world.Player.Velocity = playerVelocity;
+        GameActions.SetEntityPosition(world, world.Player, playerPos);
     }
 
     private void AssertEntitiesEqual(SinglePlayerWorld world)
