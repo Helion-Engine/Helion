@@ -568,9 +568,9 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
             }
 
             if ((DataChanges & SectorDataTypes.Friction) != 0 && sectorModel.Friction.HasValue)
-                Friction = sectorModel.Friction.Value;
+                world.SetSectorFriction(this, sectorModel.Friction.Value);
             if ((DataChanges & SectorDataTypes.Gravity) != 0 && sectorModel.Gravity.HasValue)
-                Gravity = sectorModel.Gravity.Value;
+                world.SetSectorGravity(this, sectorModel.Gravity.Value);
 
             if (sectorModel.Secret.HasValue)
                 SetSecret(sectorModel.Secret.Value);

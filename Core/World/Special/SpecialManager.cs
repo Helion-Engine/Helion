@@ -29,7 +29,6 @@ using Helion.World.Stats;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using static Helion.World.Entities.EntityManager;
 
 namespace Helion.World.Special;
 
@@ -1120,19 +1119,15 @@ public sealed class SpecialManager : ITickable, IDisposable
         var sectors = GetSectorsFromSpecialLine(line, SectorTagOptions.IncludeZero);
         var length = line.Args.Arg1 == 0 ? line.GetLength() : line.Args.Arg1;
         var setFlag = line.Args.Arg1 != 0;
+        var friction = Math.Clamp((0x1EB8 * length / 0x80 + 0xD000) / 65536.0, 0.0, 1.0);
 
         for (int i = 0; i < sectors.Count; i++)
         {
             var sector = sectors.GetSector(i);
-            sector.SetFriction(Math.Clamp((0x1EB8 * length / 0x80 + 0xD000) / 65536.0, 0.0, 1.0));
+            m_world.SetSectorFriction(sector, friction);
 
             if (setFlag)
-            {
-                sector.SectorEffect |= SectorEffect.Friction;
-                sector.DataChanges |= SectorDataTypes.SectorEffect;
-            }
-
-            WorldStatic.SectorFriction = true;
+                m_world.SetSectorEffect(sector, SectorEffect.Friction);
         }
     }
 

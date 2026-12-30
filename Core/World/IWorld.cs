@@ -207,6 +207,7 @@ public interface IWorld : IDisposable
     void SetSectorPlaneAngle(SectorPlane plane, double angleRadians);
     void SetSectorPlaneScale(SectorPlane plane, Vec2D scale);
     void SetSectorGravity(Sector sector, double gravity);
+    void SetSectorFriction(Sector sector, double friction);
     void SetSectorSound(Sector sector, ReadOnlySpan<char> sound, float volume);
     void SetEntityPosition(Entity entity, Vec3D pos);
     void SetEntitySound(Entity entity, ReadOnlySpan<char> sound, float volume);
