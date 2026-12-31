@@ -6,7 +6,7 @@ public class LevelCheat : ICheat
 {
     public string CheatOn { get; private set; }
     public string CheatOff => string.Empty;
-    public string? ConsoleCommand => null;
+    public string[] ConsoleCommands => [];
     public CheatType CheatType { get; private set; }
     public bool Activated { get; set; }
     public bool IsToggleCheat => false;

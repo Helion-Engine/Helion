@@ -187,9 +187,8 @@ public partial class Client
             .OrderBy(x => x.command))
             yield return command;
 
-        foreach (ICheat cheat in CheatManager.Cheats.OrderBy(x => x.ConsoleCommand))
-            if (cheat.ConsoleCommand != null)
-                yield return cheat.ConsoleCommand;
+        foreach (var command in CheatManager.GetSortedByConsoleCommand().Select(x => x.ConsoleCommands.First()))
+            yield return command;
 
         foreach (string path in m_config.GetComponents().Keys.OrderBy(x => x))
             yield return path;
@@ -803,7 +802,7 @@ public partial class Client
         if (players == null || players.Empty())
             return false;
 
-        return m_layerManager.WorldLayer.World.CheatManager.HandleCommand(players[0], args.Command);
+        return m_layerManager.WorldLayer.World.CheatManager.HandleCommand(players[0], args.Text);
     }
 
     private bool TryHandleConsoleCommand(ConsoleCommandEventArgs args)

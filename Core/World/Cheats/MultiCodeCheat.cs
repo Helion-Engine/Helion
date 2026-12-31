@@ -8,18 +8,18 @@ public class MultiCodeCheat : ICheat
 
     public string CheatOn { get; }
     public string CheatOff { get; }
-    public string? ConsoleCommand { get; }
+    public string[] ConsoleCommands { get; }
     public CheatType CheatType { get; }
     public bool Activated { get; set; }
     public bool IsToggleCheat { get; private set; }
     public bool ClearTypedCheatString { get; private set; }
 
-    public MultiCodeCheat(string on, string off, string[] codes, string consoleCommand, CheatType cheatType, bool canToggle = true,
+    public MultiCodeCheat(string on, string off, string[] codes, string[] consoleCommands, CheatType cheatType, bool canToggle = true,
         bool clearTypedCheatString = true)
     {
         CheatOn = on;
         CheatOff = off;
-        ConsoleCommand = consoleCommand;
+        ConsoleCommands = consoleCommands;
         m_codes = codes;
         CheatType = cheatType;
         IsToggleCheat = canToggle;
