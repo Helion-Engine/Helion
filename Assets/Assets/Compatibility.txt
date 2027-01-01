@@ -140,3 +140,23 @@
 		maxdistanceovveridetag 64;
 	}
 }
+
+// AV.WAD - Nukage pool secret
+"6006c3a370aa1dc0be04e0f3976f1ca4"
+{
+    map "MAP01"
+    {
+        subsector 743 37;
+        subsector 534 37;
+    }
+}
+
+// GD.WAD - Voodoo closet
+"2407179860e05ac5c6f2d75f02aec231"
+{
+    map "MAP21"
+    {
+        subsector 4319 144;
+        subsector 4317 144;
+    }
+}

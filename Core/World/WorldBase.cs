@@ -21,6 +21,7 @@ using Helion.Resources;
 using Helion.Resources.Archives.Collection;
 using Helion.Resources.Archives.Entries;
 using Helion.Resources.Definitions.Compatibility;
+using Helion.Resources.Definitions.Compatibility.Subsectors;
 using Helion.Resources.Definitions.Locks;
 using Helion.Resources.Definitions.MapInfo;
 using Helion.Resources.Definitions.MusInfo;
@@ -281,6 +282,9 @@ public abstract partial class WorldBase : IWorld
         if (m_spawnMulti == SpawnMulti.SinglePlayerAndCoop && CompatibilityMapDefinition != null && CompatibilityMapDefinition.Parent.SetSpawnMultiToCoopOnly)
             m_spawnMulti = SpawnMulti.CoopOnly;
 
+        if (CompatibilityMapDefinition != null && CompatibilityMapDefinition.Subsectors.Count > 0)
+            ApplySubsectorCompatibility(CompatibilityMapDefinition.Subsectors);
+
         m_defaultDamageAction = DefaultDamage;
         m_radiusExplosionEntityAction = HandleRadiusExplosionEntity;
         m_radiusExplosionLineAction = HandleRadiusExplosionLine;
@@ -334,6 +338,17 @@ public abstract partial class WorldBase : IWorld
 
         if (!SameAsPreviousMap)
             SpecialManager.InitSectors3D();
+    }
+
+    private void ApplySubsectorCompatibility(List<ISubsectorDefinition> subsectors)
+    {
+        HelionLog.Info($"Applying compatibility for {subsectors.Count} subsectors");
+        foreach (var subsector in subsectors)
+        {
+            if ((uint)subsector.Id >= BspTree.Subsectors.Length || (uint)subsector.SectorId >= Sectors.Count)
+                continue;
+            BspTree.Subsectors[subsector.Id].Sector = Sectors[subsector.SectorId];
+        }
     }
 
     private void LoadAcsState(uint hubId, uint mapId, ReadOnlyMemory<byte> acsState)

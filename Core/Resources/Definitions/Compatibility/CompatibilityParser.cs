@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Helion.Resources.Definitions.Compatibility.Lines;
 using Helion.Resources.Definitions.Compatibility.Sides;
+using Helion.Resources.Definitions.Compatibility.Subsectors;
 using Helion.Util.Extensions;
 using Helion.Util.Parser;
 using NLog;
@@ -49,6 +50,8 @@ public class CompatibilityParser : ParserBase
             ConsumeLineMapElement();
         else if (ConsumeIf("SIDE"))
             ConsumeSideMapElement();
+        else if (ConsumeIf("SUBSECTOR"))
+            ConsumeSubsectorMapElement();
         else if (ConsumeIf("midtexturehacksector"))
         {
             m_mapDefinition.MidTextureHackSectors.Add(ConsumeInteger());
@@ -74,6 +77,14 @@ public class CompatibilityParser : ParserBase
             m_mapDefinition.MaxDistanceOverrideTags.Add(ConsumeInteger());
             Consume(';');
         }
+    }
+
+    private void ConsumeSubsectorMapElement()
+    {
+        var id = ConsumeInteger();
+        var sectorId = ConsumeInteger();
+        Consume(';');
+        m_mapDefinition.Subsectors.Add(new SubsectorSetDefinition(id, sectorId));
     }
 
     private void ConsumeLineMapElement()
