@@ -43,6 +43,7 @@
 - Fix sky transfer not flipping sky from a save if the map wasn't loaded first.
 - Fix mirror corpse with vile ghost compat not being cleared.
 - Fix sector friction not being restored correctly from saves.
+- Fix subsector in compatibility file for Alien Vendetta MAP01 secret and Going Down MAP21 Voodoo closet.
 
 ## Misc:
 - General blockmap traversal improvements.
