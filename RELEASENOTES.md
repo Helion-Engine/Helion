@@ -55,3 +55,4 @@
 - Moved entity id mapping to only script activators and as dictionary lookup. Helps with maps that create a lot of entities since the previous lookup would just keep expanding and removes overhead on entity creation.
 - Always use framebuffer size for rendering since it can differ from the client size on certain systems.
 - Make 128 sounds and same sound limit 4 defaults.
+- Add killem cheat and support kill monsters in addition to killmonsters in console.
