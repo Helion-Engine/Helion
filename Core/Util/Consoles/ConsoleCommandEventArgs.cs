@@ -17,6 +17,8 @@ public class ConsoleCommandEventArgs : EventArgs
     /// </remarks>
     public readonly string Command = "";
 
+    public readonly string Text = "";
+
     /// <summary>
     /// The arguments (if any) that came with the command.
     /// </summary>
@@ -29,6 +31,7 @@ public class ConsoleCommandEventArgs : EventArgs
     /// </param>
     public ConsoleCommandEventArgs(string text)
     {
+        Text = text;
         var tokens = text.Contains('"') ? GetCommandLineArgs(text) : text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (tokens.Count == 0)
             return;

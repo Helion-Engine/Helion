@@ -7,7 +7,7 @@ public interface ICheat
 {
     string CheatOn { get; }
     string CheatOff { get; }
-    string? ConsoleCommand { get; }
+    string[] ConsoleCommands { get; }
     CheatType CheatType { get; }
     bool IsToggleCheat { get; }
     bool ClearTypedCheatString { get; }

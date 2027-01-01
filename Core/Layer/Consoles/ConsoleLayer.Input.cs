@@ -123,9 +123,8 @@ public partial class ConsoleLayer
             AssignIfBest(input, command);
         foreach (var component in m_config.GetComponents().Where(x => !x.Value.Attribute.Legacy && !x.Value.Attribute.AppInternal).OrderBy(x => x.Key))
             AssignIfBestPath(input, component.Key);
-        foreach (ICheat cheat in CheatManager.Cheats.OrderBy(x => x.ConsoleCommand))
-            if (cheat.ConsoleCommand != null)
-                AssignIfBest(input, cheat.ConsoleCommand);
+        foreach (var cmd in CheatManager.GetSortedByConsoleCommand().SelectMany(x => x.ConsoleCommands))
+                AssignIfBest(input, cmd);
 
         if (m_bestOptions.Count > 0)
         {
@@ -231,21 +230,20 @@ public partial class ConsoleLayer
 
         void SearchCheats()
         {
-            foreach (ICheat cheat in CheatManager.Cheats.OrderBy(x => x.ConsoleCommand))
+            foreach (ICheat cheat in CheatManager.GetSortedByConsoleCommand())
             {
-                string? cmd = cheat.ConsoleCommand;
-                if (cmd == null)
-                    continue;
-
-                if (cmd.EqualsIgnoreCase(input))
+                foreach (var cmd in cheat.ConsoleCommands)
                 {
-                    foundAtLeastOne = true;
-                    EmitMessage((Color.SaddleBrown, cheat.CheatType.ToString()));
-                }
-                else if (cmd.StartsWith(input, StringComparison.OrdinalIgnoreCase))
-                {
-                    foundAtLeastOne = true;
-                    EmitMessage((Color.RosyBrown, $"  {cmd}"));
+                    if (cmd.EqualsIgnoreCase(input))
+                    {
+                        foundAtLeastOne = true;
+                        EmitMessage((Color.SaddleBrown, cheat.CheatType.ToString()));
+                    }
+                    else if (cmd.StartsWith(input, StringComparison.OrdinalIgnoreCase))
+                    {
+                        foundAtLeastOne = true;
+                        EmitMessage((Color.RosyBrown, $"  {cmd}"));
+                    }
                 }
             }
         }

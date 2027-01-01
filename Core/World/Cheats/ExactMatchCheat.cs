@@ -8,7 +8,7 @@ public class ExactMatchCheat : ICheat
 
     public string CheatOn { get; }
     public string CheatOff { get; }
-    public string? ConsoleCommand { get; }
+    public string[] ConsoleCommands { get; }
     public CheatType CheatType { get; }
     public bool Activated { get; set; }
     public bool IsToggleCheat { get; private set; }
@@ -16,16 +16,16 @@ public class ExactMatchCheat : ICheat
 
     public ExactMatchCheat(string on, string off, string code, CheatType cheatType, bool canToggle = true,
         bool clearTypedCheatString = true) :
-        this(on, off, code, "", cheatType, canToggle, clearTypedCheatString)
+        this(on, off, code, [], cheatType, canToggle, clearTypedCheatString)
     {
     }
 
-    public ExactMatchCheat(string on, string off, string code, string consoleCommand, CheatType cheatType, bool canToggle = true,
+    public ExactMatchCheat(string on, string off, string code, string[] consoleCommands, CheatType cheatType, bool canToggle = true,
         bool clearTypedCheatString = true)
     {
         CheatOn = on;
         CheatOff = off;
-        ConsoleCommand = consoleCommand;
+        ConsoleCommands = consoleCommands;
         m_code = code;
         CheatType = cheatType;
         IsToggleCheat = canToggle;

@@ -11,20 +11,22 @@ public class CheatManager
 {
     private const string BeholdActivated = "$STSTR_BEHOLDX";
 
+    public static IEnumerable<ICheat> GetSortedByConsoleCommand() => Cheats.Where(x => x.ConsoleCommands.Length > 0).OrderBy(x => x.ConsoleCommands[0]);
+
     public static readonly ICheat[] Cheats =
     {
         new LevelCheat(string.Empty, "idclev", CheatType.ChangeLevel),
         new LevelCheat("$STSTR_MUS", "idmus", CheatType.ChangeMusic),
-        new MultiCodeCheat("$STSTR_NCON", "$STSTR_NCOFF", ["idclip", "idspispopd"], "noclip", CheatType.NoClip),
-        new ExactMatchCheat(string.Empty, string.Empty, "idmypos", "showposition", CheatType.ShowPosition),
+        new MultiCodeCheat("$STSTR_NCON", "$STSTR_NCOFF", ["idclip", "idspispopd"], ["noclip"], CheatType.NoClip),
+        new ExactMatchCheat(string.Empty, string.Empty, "idmypos", ["showposition"], CheatType.ShowPosition),
         new AutoMapCheat(string.Empty, "iddt", CheatType.AutomapMode),
-        new ExactMatchCheat("$STSTR_DQDON", "$STSTR_DQDOFF", "iddqd", "god", CheatType.God),
-        new ExactMatchCheat("$STSTR_FLY", "Fly mode off", "fly", "fly", CheatType.Fly),
-        new ExactMatchCheat("$STSTR_DIE", string.Empty, string.Empty, "kill", CheatType.Kill, canToggle: false),
-        new ExactMatchCheat("$STSTR_MONSTERSKILLED", string.Empty, string.Empty, "killmonsters", CheatType.KillAllMonsters, canToggle: false),
-        new ExactMatchCheat("$STSTR_RES", string.Empty, string.Empty, "resurrect", CheatType.Resurrect, canToggle: false),
-        new ExactMatchCheat("$STSTR_FAADDED", string.Empty, "idfa", "idfa", CheatType.GiveAllNoKeys, canToggle: false),
-        new ExactMatchCheat("$STSTR_KFAADDED", string.Empty, "idkfa", "idkfa", CheatType.GiveAll, canToggle: false),
+        new ExactMatchCheat("$STSTR_DQDON", "$STSTR_DQDOFF", "iddqd", ["god"], CheatType.God),
+        new ExactMatchCheat("$STSTR_FLY", "Fly mode off", "fly", ["fly"], CheatType.Fly),
+        new ExactMatchCheat("$STSTR_DIE", string.Empty, string.Empty, ["kill"], CheatType.Kill, canToggle: false),
+        new ExactMatchCheat("$STSTR_MONSTERSKILLED", string.Empty, "killem", ["killmonsters", "kill monsters"], CheatType.KillAllMonsters, canToggle: false),
+        new ExactMatchCheat("$STSTR_RES", string.Empty, string.Empty, ["resurrect"], CheatType.Resurrect, canToggle: false),
+        new ExactMatchCheat("$STSTR_FAADDED", string.Empty, "idfa", ["idfa"], CheatType.GiveAllNoKeys, canToggle: false),
+        new ExactMatchCheat("$STSTR_KFAADDED", string.Empty, "idkfa", ["idkfa"], CheatType.GiveAll, canToggle: false),
         new ExactMatchCheat("$STSTR_CHOPPERS", string.Empty, "idchoppers", CheatType.Chainsaw, canToggle: false),
 
         new ExactMatchCheat("$STSTR_BEHOLD", string.Empty, "idbehold", CheatType.Behold, canToggle: false,
@@ -36,9 +38,9 @@ public class CheatManager
         new ExactMatchCheat(BeholdActivated, string.Empty, "idbeholdl", CheatType.BeholdLightAmp, canToggle: false),
         new ExactMatchCheat(BeholdActivated, string.Empty, "idbeholds", CheatType.BeholdBerserk, canToggle: false),
 
-        new ExactMatchCheat("Exit", string.Empty, "exitlevel", "exitlevel", CheatType.Exit, canToggle: false),
-        new ExactMatchCheat("Exit Secret", string.Empty, "exitlevelsecret", "exitlevelsecret", CheatType.ExitSecret, canToggle: false),
-        new ExactMatchCheat("End Game", string.Empty, "endgame", "endgame", CheatType.EndGame, canToggle: false),
+        new ExactMatchCheat("Exit", string.Empty, "exitlevel", ["exitlevel"], CheatType.Exit, canToggle: false),
+        new ExactMatchCheat("Exit Secret", string.Empty, "exitlevelsecret", ["exitlevelsecret"], CheatType.ExitSecret, canToggle: false),
+        new ExactMatchCheat("End Game", string.Empty, "endgame", ["endgame"], CheatType.EndGame, canToggle: false),
     };
 
     private readonly Dictionary<CheatType, ICheat> m_cheatLookup;
@@ -103,11 +105,23 @@ public class CheatManager
     {
         for (int i = 0; i < Cheats.Length; i++)
         {
-            if (!command.Equals(Cheats[i].ConsoleCommand, StringComparison.OrdinalIgnoreCase) && !Cheats[i].IsMatch(command))
+            var cheat = Cheats[i];
+            if (!cheat.IsMatch(command) && !HasCommand(cheat, command))
                 continue;
 
-            ActivateCheat(player, Cheats[i].CheatType);
+            ActivateCheat(player, cheat.CheatType);
             return true;
+        }
+
+        return false;
+    }
+
+    private static bool HasCommand(ICheat cheat, string command)
+    {
+        foreach (var cheatCommand in cheat.ConsoleCommands)
+        {
+            if (command.Equals(cheatCommand, StringComparison.OrdinalIgnoreCase))
+                return true;
         }
 
         return false;
